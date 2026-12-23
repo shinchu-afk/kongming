@@ -591,11 +591,30 @@ textarea.inp{min-height:52px;resize:none}
 .c.mv{box-shadow:inset 0 0 0 2px var(--sun);border-radius:8px}
 .c .cv{font-size:10px;line-height:1.3;color:#fff;background:var(--sun);border-radius:4px;padding:0 3px;white-space:nowrap;margin:1px 0}
 /* 記一筆固定高度 */
-.sheet.fixh{height:min(90dvh,900px);max-height:none}
+.sheet,.sheet.ds,.sheet.fixh{height:var(--shH,90dvh);max-height:none}
 #nav button{min-width:0}
 .card h3 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 0 8px;vertical-align:middle}
 .ftab tr.phr th,.ftab tr.phr td{border-top:1px dashed var(--line)}.ftab tr.phr td b{color:var(--pri);font-weight:700}
 .mseg{margin-bottom:12px}
+
+/* 質感：漣漪、發光、過場 */
+button{-webkit-tap-highlight-color:transparent;transition:background-color .22s,color .22s,border-color .22s,box-shadow .3s,transform .14s}
+button:active{transform:scale(.97)}
+.rpw{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.rp{position:absolute;border-radius:50%;background:currentColor;opacity:.16;transform:scale(0);animation:rp .6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rp{to{transform:scale(1);opacity:0}}
+.glow{animation:glow .7s ease-out}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(47,120,183,.55),0 0 14px 2px rgba(47,120,183,.45);filter:brightness(1.12)}100%{box-shadow:0 0 0 12px rgba(47,120,183,0),0 0 0 0 rgba(47,120,183,0);filter:none}}
+:root[data-style=gold] .glow{animation-name:glowG}@keyframes glowG{0%{box-shadow:0 0 0 0 rgba(201,162,90,.6),0 0 16px 3px rgba(201,162,90,.45);filter:brightness(1.15)}100%{box-shadow:0 0 0 12px rgba(201,162,90,0);filter:none}}
+.btn.p,.etsv,#fs{box-shadow:0 2px 10px -4px rgba(47,120,183,.55)}
+.pane.swin{animation:swin .36s cubic-bezier(.16,1,.3,1)}
+@keyframes swin{from{opacity:0;transform:translateY(10px)}}
+.ghostwrap{position:fixed;inset:0;z-index:40;pointer-events:none;background:rgba(0,0,0,.35);animation:gfade .3s ease forwards}
+.ghost{animation:gdown .3s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes gfade{to{background:rgba(0,0,0,0)}}@keyframes gdown{to{transform:translateY(60px);opacity:0}}
+.scrim.on{animation:sfade .25s ease}@keyframes sfade{from{background:rgba(0,0,0,0)}}
+.tychips button.on{box-shadow:0 0 0 1px var(--pri),0 4px 14px -6px rgba(47,120,183,.6)}
+@media (prefers-reduced-motion: reduce){.rp,.glow,.pane.swin,.ghost,.ghostwrap{animation:none!important}}
 </style>
 </head>
 <body>
@@ -627,7 +646,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.7', BUILD='2026-12-23 15:27';
+const APPVER='v2.8', BUILD='2026-12-23 15:33';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -728,8 +747,16 @@ function isMed(e){return MEDT.includes(e.type)}
 
 /* ---------- 小工具 ---------- */
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
-function openSheet(html,cls){const s=$('#sheet');s.className='sheet'+(cls?' '+cls:'');s.innerHTML=html;$('#scrim').classList.add('on');s.scrollTop=0;return s}
-function closeSheet(){const back=S.form&&S.form.back;$('#scrim').classList.remove('on');const old=$('#sheet');const n=old.cloneNode(false);n.className='sheet';n.removeAttribute('style');old.replaceWith(n);S.form=null;S.dayOpen=back||null;if(back)setTimeout(()=>{if(!$('#scrim').classList.contains('on'))openDay(back)},30)}
+/* 收合的絲滑過場（統一） */
+const EASE='height .34s cubic-bezier(.16,1,.3,1)';
+function slideOpen(el){if(!el)return;el.hidden=false;el.style.overflow='hidden';el.style.transition='none';el.style.height='0px';el.offsetHeight;const h=el.scrollHeight;el.style.transition=EASE;el.style.height=h+'px';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.height='auto';el.style.overflow=''},360)}
+function slideClose(el,cb){if(!el)return;clearTimeout(el._t);el.style.overflow='hidden';el.style.transition='none';el.style.height=el.offsetHeight+'px';el.offsetHeight;el.style.transition=EASE;el.style.height='0px';el._t=setTimeout(()=>{el.hidden=true;el.style.height='';el.style.transition='';cb&&cb()},350)}
+function setShH(){const mn=document.querySelector('#ttl .mn')||$('#ttl');const top=mn?mn.getBoundingClientRect().bottom+4:0;const h=Math.round(window.innerHeight-top);document.documentElement.style.setProperty('--shH',(top>0&&h>320?h+'px':'90dvh'))}
+window.addEventListener('resize',()=>setShH());
+function openSheet(html,cls){setShH();const s=$('#sheet');s.className='sheet'+(cls?' '+cls:'');s.innerHTML=html;$('#scrim').classList.add('on');s.scrollTop=0;return s}
+function closeSheet(){const back=S.form&&S.form.back;const sc=$('#scrim');const old=$('#sheet');
+  if(sc.classList.contains('on')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{const r=old.getBoundingClientRect();const g=document.createElement('div');g.className='ghostwrap';const gs=old.cloneNode(true);gs.removeAttribute('id');gs.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));gs.classList.add('ghost');gs.style.cssText+=';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0';g.appendChild(gs);document.body.appendChild(g);setTimeout(()=>g.remove(),330)}catch(e){}}
+  sc.classList.remove('on');const n=old.cloneNode(false);n.className='sheet';n.removeAttribute('style');old.replaceWith(n);S.form=null;S.dayOpen=back||null;if(back)setTimeout(()=>{if(!$('#scrim').classList.contains('on'))openDay(back)},30)}
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 function dayLabel(d){const t=ymd(new Date());if(d===t)return '今天';if(d===addD(t,-1))return '昨天';const x=pd(d);return (x.getMonth()+1)+'/'+x.getDate()+' 週'+WD[x.getDay()]}
 const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>';
@@ -744,7 +771,7 @@ function render(){
   const cb=$('#catbar');if(S.meta.cats.length>1){cb.hidden=false;cb.innerHTML=S.meta.cats.map(c=>'<button data-cat="'+c.id+'" class="'+(c.id===S.cat?'on':'')+'">🐾 '+esc(c.name)+'</button>').join('')}else cb.hidden=true;
   setSumBar();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
-  ['today','cal','stat','food','med'].forEach(v=>$('#p'+PN[v]).classList.toggle('on',v===S.view));
+  ['today','cal','stat','food','med'].forEach(v=>{const pn=$('#p'+PN[v]);const was=pn.classList.contains('on');pn.classList.toggle('on',v===S.view);if(v===S.view&&!was){pn.classList.remove('swin');pn.offsetWidth;pn.classList.add('swin')}});
   if(S.view==='today')renderToday();else if(S.view==='cal')renderCal();else if(S.view==='food')renderFood();else if(S.view==='med')renderMed();else renderStat();foot();
   const pn=$('#p'+PN[S.view]);const key=S.view+S.day+S.ym.join('-');
   if(pn&&render.last!==key){stagger(pn);render.last=key}else if(pn)pn.querySelectorAll('.itw,.card,.tile,.hero').forEach(el=>el.style.animation='none');
@@ -848,7 +875,6 @@ function dayBody(k){const L=dayList(k);const s=dayStats(k);const ab=[];s.abn.for
 function openDay(k,cell,dir){S.dayOpen=k;S.selDay=k;
   const isOpen=$('#scrim').classList.contains('on')&&$('#sheet').classList.contains('ds');
   if(!isOpen){const sh=openSheet('<div class="grab"></div><div class="dhd" id="dyH">'+dayHead(k)+'</div><div id="dyList">'+dayBody(k)+'</div><div class="dyadd"><button class="nv" data-dn="-1" aria-label="前一天">‹</button><button id="dyAdd">在這天記一筆</button><button class="nv" data-dn="1" aria-label="後一天">›</button></div>','ds');
-    {const mn=document.querySelector('#ttl .mn')||$('#ttl');const top=mn?mn.getBoundingClientRect().bottom+4:0;const h=Math.round(window.innerHeight-top);if(top>0&&h>320)sh.style.height=h+'px'}
     if(cell){const r=sh.getBoundingClientRect(),c=cell.getBoundingClientRect();sh.style.transformOrigin=(c.left+c.width/2-r.left)+'px '+(c.top+c.height/2-r.top)+'px';sh.classList.add('zoom');setTimeout(()=>sh.classList.remove('zoom'),560)}
     bindDay(sh)}
   else{$('#dyH').innerHTML=dayHead(k);const L=$('#dyList');L.innerHTML=dayBody(k);if(dir){L.classList.remove('sl','sr');L.offsetWidth;L.classList.add(dir>0?'sl':'sr');const n=$('#dyN');n&&n.classList.add('flip')}}
@@ -934,8 +960,8 @@ function drawForm(){const f=S.form;if(!f)return;const multi=f.pend&&f.pi<0;
   const tt=r30(f.time||hm(new Date()));const th=+tt.slice(0,2),tm=tt.slice(3,5);
   h+='<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" id="fDate" value="'+esc(f.date)+'"></label><div class="fld"><span>時間</span><div style="display:flex;gap:6px"><select class="sel" id="fH" style="margin:0;flex:1.4">'+Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(i===th?' selected':'')+'>'+(i<12?'上午 ':'下午 ')+((i%12)||12)+' 點</option>').join('')+'</select><select class="sel" id="fM" style="margin:0;flex:1">'+['00','30'].map(m=>'<option'+(m===tm?' selected':'')+'>'+m+'</option>').join('')+'</select><span style="align-self:center;color:var(--mute)">分</span></div></div></div>';
   if(!f.edit&&f.pi<0)h+=cartHtml(f);
-  if(!f.edit){const isK=k=>KIND.includes(k);const cc=k=>(f.cart||[]).filter(x=>isK(k)?x.type==='food'&&x.kind===k:x.type===k).length;const on=k=>isK(k)?f.type==='food'&&f.food.kind===k:f.type===k;
-    h+='<div class="sec2">'+(f.cart&&f.cart.length?'再記一項':'要記什麼？（一次可以記好幾項）')+'</div><div class="chips tychips">'+ADDCH.map(([k,n])=>'<button data-ty="'+k+'" class="'+(on(k)?'on':'')+'"><b>'+(isK(k)?KICON[k]:ICON[k])+'</b>'+n+(cc(k)?'<i class="cn">'+cc(k)+'</i>':'')+'</button>').join('')+'</div>'}
+  {const isK=k=>KIND.includes(k);const cc=k=>(f.cart||[]).filter(x=>isK(k)?x.type==='food'&&x.kind===k:x.type===k).length;const on=k=>isK(k)?f.type==='food'&&f.food.kind===k:f.type===k;
+    h+='<div class="sec2">'+(f.edit?'記的是什麼（點別的可以改）':f.pi>=0?'記的是什麼':f.cart&&f.cart.length?'再記一項':'要記什麼？（一次可以記好幾項）')+'</div><div class="chips tychips">'+ADDCH.map(([k,n])=>'<button data-ty="'+k+'" class="'+(on(k)?'on':'')+'"><b>'+(isK(k)?KICON[k]:ICON[k])+'</b>'+n+(cc(k)?'<i class="cn">'+cc(k)+'</i>':'')+'</button>').join('')+'</div>'}
   h+=typeBody(f);
   if(f.type!=='note')h+='<label class="fld"><span>備註（可不填）</span><input class="inp" id="fText" value="'+esc(f.text)+'"></label>';
   if(!f.edit&&f.pi<0)h+='<button class="add2" id="fAdd">＋ 加入這一筆，再記下一項</button><div class="small" style="text-align:center;margin:-4px 0 10px">都記好了就按右上「儲存」，清單和這一項會一起存</div>';
@@ -950,7 +976,7 @@ function paint(h){const sh=$('#sheet');const st=sh.scrollTop;const same=$('#scri
 function typeBody(f){const t=f.type;if(t==='food'&&!foodsOf(f.food.kind).length){const nf=newFood(f.food.kind,f.food.kind+'（未指定牌子）');f.food.food=nf.id}let h='';const s=Object.assign({},dayStats(f.date));(f.cart||[]).forEach(x=>{if(x.type==='food')s.kcal+=x.g*ekpg(x);if(x.type==='water')s.water+=x.ml});
   if(t==='food'){const F=f.food;const fs=foodsOf(F.kind);const fo=foodOf(F.food);const un=unitOf(F.kind,fo),kp=kpgOf(F.kind,fo);const g=F.u*un;const old=f.edit?S.entries.find(x=>x.id===f.edit):null;
     const after=s.kcal-(old&&old.type==='food'?old.g*ekpg(old):0)+g*kp;
-    if(f.edit||f.pi>=0)h+='<div class="tg">'+KIND.map(k=>'<button data-kind="'+k+'" aria-pressed="'+(F.kind===k)+'">'+k+'</button>').join('')+'</div>';else h+='<div class="kh">'+KICON[F.kind]+' '+F.kind+'</div>';
+    h+='<div class="kh">'+KICON[F.kind]+' '+F.kind+'</div>';
     h+='<span class="fl">牌子</span><select class="sel" id="fFood">'+fs.map(x=>'<option value="'+x.id+'"'+(x.id===F.food?' selected':'')+'>'+esc(foodLabel(x))+'</option>').join('')+'<option value="__new">＋ 新增牌子…</option></select>';
     if(f.adding==='food')h+='<div class="addrow"><input class="inp" id="addv" placeholder="牌子（口味可以一起打）"><button class="btn p" data-addok="food">加入</button><button class="btn" data-addno="1">取消</button></div>';
     h+='<span class="fl">克數（每按一下 '+fmt(un)+' g）</span><div class="stp"><button class="pm" data-fu="-1">−</button><div class="sv"><b id="fg">'+fmt(g)+'</b><small>g · '+fmt(F.u)+' 單位</small></div><button class="pm" data-fu="1">＋</button></div>'+
@@ -995,7 +1021,7 @@ function bindForm(){const s=$('#sheet'),f=S.form;
     if(d.ce!=null){readForm();const cur=formToEntry(f,true);const x=f.cart.splice(+d.ce,1)[0];if(cur)f.cart.push(cur);const dt=f.date,tm=f.time;resetItem(f);loadEntry(f,x);f.date=dt;f.time=tm;ferr('');return drawForm()}
     if(d.t){const t=d.t;if(t==='voice')return startVoice();if(t==='paste')return pasteClip();return pickImg(t)}
     readForm();
-    if(d.ty){if(KIND.includes(d.ty)){const ch=f.type!=='food'||f.food.kind!==d.ty;f.type='food';if(ch){f.food.kind=d.ty;const fs=foodsOf(d.ty);const lf=S.cfg.lastFood&&S.cfg.lastFood[d.ty];f.food.food=lf&&fs.some(x=>x.id===lf)?lf:(fs[0]?fs[0].id:'');f.food.u=0}}else f.type=d.ty;f.adding=null;f.touched.type=1;return drawForm()}
+    if(d.ty){if(KIND.includes(d.ty)){const ch=f.type!=='food'||f.food.kind!==d.ty;f.type='food';if(ch){const g0=f.type==='food'?f.food.u*unitOf(f.food.kind,foodOf(f.food.food)):0;f.food.kind=d.ty;const fs=foodsOf(d.ty);const lf=S.cfg.lastFood&&S.cfg.lastFood[d.ty];f.food.food=lf&&fs.some(x=>x.id===lf)?lf:(fs[0]?fs[0].id:'');f.food.u=f.edit&&g0>0?Math.round(g0/unitOf(d.ty,foodOf(f.food.food))*100)/100:0}}else f.type=d.ty;f.adding=null;f.touched.type=1;return drawForm()}
     if(d.kind){f.food.kind=d.kind;const fs=foodsOf(d.kind);const lf=S.cfg.lastFood&&S.cfg.lastFood[d.kind];f.food.food=lf&&fs.some(x=>x.id===lf)?lf:(fs[0]?fs[0].id:'');f.food.u=0;f.adding=null;return drawForm()}
     if(d.fu){f.food.u=Math.max(0,Math.round((f.food.u+Number(d.fu))*100)/100);return drawForm()}
     if(d.fu0){f.food.u=0;return drawForm()}
@@ -1191,8 +1217,8 @@ function refreshAcc(s,k){const a=s.querySelector('.acc[data-k="'+k+'"] .acch em'
 function bindSettings(s){
   s.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
     if(b.id==='sx')return closeSheet();
-    if(b.id==='goFood'){const bx=$('#fBoxSet');const open=bx.hidden;bx.hidden=!open;b.setAttribute('aria-expanded',open);if(open){if(!bx.dataset.b){bindFood(bx);bx.dataset.b=1}fOpen=null;renderFood(bx)}else bx.innerHTML='';return}
-    if(b.id==='stNetRow'){const nb=$('#stNetBox');const open=nb.hidden;nb.hidden=!open;b.setAttribute('aria-expanded',open);return}
+    if(b.id==='goFood'){const bx=$('#fBoxSet');const open=bx.hidden;b.setAttribute('aria-expanded',open);if(open){if(!bx.dataset.b){bindFood(bx);bx.dataset.b=1}fOpen=null;bx.hidden=false;renderFood(bx);slideOpen(bx)}else slideClose(bx,()=>{bx.innerHTML=''});return}
+    if(b.id==='stNetRow'){const nb=$('#stNetBox');const open=nb.hidden;b.setAttribute('aria-expanded',open);open?slideOpen(nb):slideClose(nb);return}
     if(d.st!=null){S.cfg.style=d.st;save();theme();s.querySelectorAll('#stSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st===d.st));refreshAcc(s,'style');render.last='';render();return}
     if(d.th){S.cfg.theme=d.th;save();theme();s.querySelectorAll('#thSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===d.th));refreshAcc(s,'theme');render();return}
     if(b.id==='catAdd'){S.meta.cats.push({id:uid('c'),name:'貓咪'+(S.meta.cats.length+1),target:200,water:0});metaChanged();$('#catBox').innerHTML=catRows();refreshAcc(s,'cats');render();return}
@@ -1327,16 +1353,18 @@ function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').sl
   }
   h+='<input type="file" accept="image/*" id="medIn" hidden>';
   $('#pMed').innerHTML=h;const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
+function openMedCard(w){const e=S.entries.find(x=>x.id===w.dataset.mid);if(!e)return;const x=w.querySelector('.mdx');x.innerHTML='<div class="fxin">'+medEdit(e)+'</div>';w.classList.add('open');mOpen=e.id;slideOpen(x)}
+function closeMedCard(w){const x=w.querySelector('.mdx');w.classList.remove('open');if(mOpen===w.dataset.mid)mOpen=null;slideClose(x,()=>{if(!w.classList.contains('open')){x.innerHTML='';x.hidden=false}})}
 function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:'',cat:S.cat,src:'手動'};commit(e);save();soonSync();return e}
 let mT=null;
 $('#pMed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.mt){S.mtab=d.mt;mOpen=null;renderMed();return}
-  const card=b.closest('.mcard');if(card){const w=card.closest('.mdb');mOpen=mOpen===w.dataset.mid?null:w.dataset.mid;renderMed();if(mOpen){const n=document.querySelector('#pMed .mdb.open');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'})}return}
-  if(d.mn==='vet'||d.mn==='lab'){S.mtab='list';const e=newMed(d.mn);mOpen=e.id;render();const n=document.querySelector('#pMed .mdb.open');if(n&&n.scrollIntoView)n.scrollIntoView({block:'center'});return}
+  if(d.mt){if(S.mtab===d.mt||(!S.mtab&&d.mt==='list'))return;S.mtab=d.mt;mOpen=null;renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
+  const card=b.closest('.mcard');if(card){const w=card.closest('.mdb');const was=w.classList.contains('open');document.querySelectorAll('#pMed .mdb.open').forEach(o=>{if(o!==w)closeMedCard(o)});was?closeMedCard(w):openMedCard(w);return}
+  if(d.mn==='vet'||d.mn==='lab'){S.mtab='list';const e=newMed(d.mn);mOpen=e.id;render();const n=document.querySelector('#pMed .mdb.open');if(n){slideOpen(n.querySelector('.mdx'));if(n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}return}
   if(d.mn==='shot'||d.mn==='cam'){if(!aiOn()){toast(cloudOn()?'試算表的接收程式還沒設定 Gemini 金鑰，請照設定步驟加上；也可以按「＋ 看醫生」「＋ 血檢指數」手動填':'要先接上雲端試算表和 Gemini 金鑰才能截圖建檔；也可以按「＋ 看醫生」「＋ 血檢指數」手動填');return}
     const fi=$('#medIn');if(d.mn==='cam')fi.setAttribute('capture','environment');else fi.removeAttribute('capture');fi.value='';fi.click();return}
   if(d.xadd){const e=S.entries.find(x=>x.id===d.xadd);const i=document.querySelector('#pMed [data-xn="'+d.xadd+'"]');const n=String(i&&i.value||'').trim().toUpperCase();if(!e||!n)return;e.ext=e.ext||{};if(!e.ext[n])e.ext[n]={v:'',u:'',ref:''};commit(e);save();soonSync();renderMed();const t=document.querySelector('#pMed [data-xk="'+n+'"]');if(t)t.focus();return}
-  if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();clearTimeout(mT);mT=null;mOpen=null;soonSync();render();toast('已儲存');return}
+  if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();if(mT){clearTimeout(mT);mT=null;const e=S.entries.find(x=>x.id===mOpen);if(e){commit(e);save()}}const w=b.closest('.mdb');soonSync();toast('已儲存');if(w){closeMedCard(w);setTimeout(()=>{if(!mOpen)render()},380)}else{mOpen=null;render()}return}
   if(d.mphoto){const e=S.entries.find(x=>x.id===d.mphoto);if(e&&e.photo)window.open(e.photo,'_blank');return}
   if(d.mdel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==d.mdel);delete S.imgs[d.mdel];upsertQ(d.mdel,null);save();soonSync();mOpen=null;render();toast('已刪除');return}});
 function medInput(ev){const i=ev.target;const d=i.dataset;if(!d.me)return;const e=S.entries.find(x=>x.id===d.me);if(!e)return;let v=i.value;
@@ -1446,6 +1474,14 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn())sync(false)},180000);
 S.dayWas=S.day;render();updDot('');
 if(cloudOn())sync(false);else if(!S.entries.length)showBar('資料只存在這支手機，接上試算表換手機也不會不見','設定',()=>openSettings('cloud'));
+
+/* ---------- 點擊漣漪、確認發光 ---------- */
+(function(){const GLOW='.btn.p,.etsv,#fs,#fAdd,#dyAdd,[data-mdone],[data-fdone],#csave,.aib,.add2';
+  document.addEventListener('pointerdown',ev=>{const b=ev.target.closest('button,.chips button,label.fld');if(!b||b.disabled||b.closest('.ghost'))return;
+    if(getComputedStyle(b).position==='static')b.style.position='relative';
+    const r=b.getBoundingClientRect();const d=Math.max(r.width,r.height)*2.2;const w=document.createElement('span');w.className='rpw';const c=document.createElement('i');c.className='rp';
+    c.style.width=c.style.height=d+'px';c.style.left=(ev.clientX-r.left-d/2)+'px';c.style.top=(ev.clientY-r.top-d/2)+'px';w.appendChild(c);b.appendChild(w);setTimeout(()=>w.remove(),620)},{passive:true});
+  document.addEventListener('click',ev=>{const b=ev.target.closest(GLOW);if(!b)return;b.classList.remove('glow');b.offsetWidth;b.classList.add('glow');setTimeout(()=>b.classList.remove('glow'),700)},true)})();
 
 </script>
 </body>
