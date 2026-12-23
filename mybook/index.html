@@ -410,7 +410,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="invIn" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" hidden>
 <script>
 'use strict';
-const APPVER='v2.0', BUILD='2026-12-23 10:56';
+const APPVER='v2.0', BUILD='2026-12-23 10:58';
 const AB=window.AndroidBook||null;
 const PAGES='https://shinchu-afk.github.io/kongming/mybook/'; // 網頁版（沒有 Google 那條警語）
 const WEB=window.__WEB||null; // iPhone／網頁版：由試算表的接收程式直接提供這個畫面（家人權限：WEB.u＝專屬碼，WEB.me＝我是誰）
@@ -1108,7 +1108,8 @@ function openSettings(focus){
         const j=await http({action:'ping'});S.gemini=!!j.gemini;S.sheetUrl=j.sheet||'';gotMe(j.me);
         // 第一次接上：把手機上的資料全部送上去
         if(!prev.url){S.entries.forEach(e=>{if(!S.queue.some(o=>o.id===e.id))S.queue.push({id:e.id,e})})}
-        save();await sync(true);toast('已接上「'+(j.name||'試算表')+'」');closeSheet();render()}
+        if(!AB&&!WEB&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url+(S.cfg.u?'&u='+S.cfg.u:''))}catch(e){}}
+        save();await sync(true);toast('已接上「'+(j.name||'試算表')+'」'+(!AB&&!WEB?'，現在可以「加入主畫面」':''));closeSheet();render()}
       catch(e){S.cfg=prev;S.me=prevMe;save();$('#serr').textContent=/專屬網址/.test(e.message)?e.message:'連不上：'+e.message;b.disabled=false;b.textContent='儲存並同步'}return}
     if(b.id==='sOff'){S.me=null;S.cfg.u='';S.cfg.url='';S.cfg.key='';S.lastSync=0;save();closeSheet();render();toast('已中斷連線，資料留在手機');return}
     if(b.id==='sTest'){b.textContent='測試中…';try{const j=await http({action:'ping'});S.gemini=!!j.gemini;S.sheetUrl=j.sheet||S.sheetUrl;save();b.textContent='連線正常 · 接收程式 '+j.ver+(j.gemini?' · Gemini 可用':' · Gemini 未設定')}catch(e){b.textContent='失敗：'+e.message}return}
