@@ -710,7 +710,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.8', BUILD='2026-12-23 17:54';
+const APPVER='v3.8', BUILD='2026-12-23 17:57';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -848,7 +848,7 @@ function setSumBar(){
   if(S.view==='today'){const s=dayStats(S.day);$('#sL1').textContent='熱量';$('#s1').textContent=fmt(s.kcal)+' kcal';$('#sL2').textContent='達成';$('#s2').textContent=s.target?Math.round(s.pct)+'%':'—';$('#sL3').textContent='喝水';$('#s3').textContent=fmt(s.water)+' ml'}
   else if(S.view==='food'){const fs=S.foods.filter(f=>!f.off);const n=k=>fs.filter(f=>f.kind===k).length+' 種';$('#sL1').textContent='乾乾';$('#s1').textContent=n('乾乾');$('#sL2').textContent='罐罐';$('#s2').textContent=n('罐罐');$('#sL3').textContent='點心';$('#s3').textContent=n('點心')}
   else if(S.view==='led'){const [y,m]=S.ym;const R=spendRows();const mo=R.filter(r=>+r.y===y&&+r.m===m+1);const sum=a=>a.reduce((t,r)=>t+(Number(r.amt)||0),0);
-    $('#sL1').textContent=(m+1)+'月花費';$('#s1').textContent='$'+money(sum(mo));$('#sL2').textContent=(m+1)+'月代墊';$('#s2').textContent='$'+money(sum(mo.filter(r=>r.acct==='墊')));$('#sL3').textContent='還沒結的代墊';$('#s3').textContent='$'+money(sum(R.filter(r=>r.acct==='墊'&&!r.done)))}
+    $('#sL1').textContent=(m+1)+'月花費';$('#s1').textContent='$'+money(sum(mo));$('#sL2').textContent=(m+1)+'月未結代墊';$('#s2').textContent='$'+money(sum(mo.filter(r=>r.acct==='墊'&&!r.done)));$('#sL3').textContent='還沒結的代墊';$('#s3').textContent='$'+money(sum(R.filter(r=>r.acct==='墊'&&!r.done)))}
   else if(S.view==='med'){const L=medList();const v=L.filter(e=>e.type==='vet'),b=L.filter(e=>e.type==='lab');$('#sL1').textContent='看醫生';$('#s1').textContent=v.length+' 次';$('#sL2').textContent='血檢';$('#s2').textContent=b.length+' 次';$('#sL3').textContent='最近一次';$('#s3').textContent=L[0]?(+L[0].date.slice(5,7))+'/'+(+L[0].date.slice(8)):'—'}
   else{const [y,m]=S.ym;const n=new Date(y,m+1,0).getDate();let k=0,w=0,dn=0,hit=0;for(let i=1;i<=n;i++){const s=dayStats(y+'-'+pad(m+1)+'-'+pad(i));if(s.list.length){dn++;k+=s.kcal;w+=s.water;if(s.target&&s.pct>=100)hit++}}
     $('#sL1').textContent='平均熱量';$('#s1').textContent=dn?fmt(k/dn)+' kcal':'—';$('#sL2').textContent='達標天數';$('#s2').textContent=hit+' / '+dn;$('#sL3').textContent='平均喝水';$('#s3').textContent=dn?fmt(w/dn)+' ml':'—'}}
@@ -1447,10 +1447,10 @@ function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.y
 function ledStat(){const R=spendRows();if(!ledRows().length)return '<div class="empty" style="padding:22px 0">還沒有記帳資料</div>';
   const months=[...new Set(R.map(r=>(+r.y)+'-'+pad(+r.m)))].sort().reverse();const cats=ledOpts('cat',LCAT).filter(c=>R.some(r=>(r.cat||'')===c));const hasBlank=R.some(r=>!r.cat);
   const cols=cats.concat(hasBlank?['（未分類）']:[]);const sum=(f)=>R.filter(f).reduce((t,r)=>t+(Number(r.amt)||0),0);
-  let h='<div class="sech">每月花費（依類別）</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">月份</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>合計</th><th>代墊</th></tr></thead><tbody>';
+  let h='<div class="sech">每月花費（依類別）</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">月份</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>合計</th><th>未結代墊</th></tr></thead><tbody>';
   months.forEach(k=>{const [yy,mm]=k.split('-').map(Number);const inM=r=>+r.y===yy&&+r.m===mm;
-    h+='<tr><th class="st">'+yy+'/'+mm+'</th>'+cols.map(c=>{const v=sum(r=>inM(r)&&(c==='（未分類）'?!r.cat:r.cat===c));return '<td class="'+(v?'':'na')+'">'+(v?money(v):'—')+'</td>'}).join('')+'<td><b>'+money(sum(inM))+'</b></td><td>'+money(sum(r=>inM(r)&&r.acct==='墊'))+'</td></tr>'});
-  h+='<tr class="tot"><th class="st">總和</th>'+cols.map(c=>'<td><b>'+money(sum(r=>c==='（未分類）'?!r.cat:r.cat===c))+'</b></td>').join('')+'<td><b>'+money(sum(()=>true))+'</b></td><td><b>'+money(sum(r=>r.acct==='墊'))+'</b></td></tr></tbody></table></div>';
+    h+='<tr><th class="st">'+yy+'/'+mm+'</th>'+cols.map(c=>{const v=sum(r=>inM(r)&&(c==='（未分類）'?!r.cat:r.cat===c));return '<td class="'+(v?'':'na')+'">'+(v?money(v):'—')+'</td>'}).join('')+'<td><b>'+money(sum(inM))+'</b></td><td class="'+(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)?'':'na')+'">'+(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)?money(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)):'—')+'</td></tr>'});
+  h+='<tr class="tot"><th class="st">總和</th>'+cols.map(c=>'<td><b>'+money(sum(r=>c==='（未分類）'?!r.cat:r.cat===c))+'</b></td>').join('')+'<td><b>'+money(sum(()=>true))+'</b></td><td><b>'+money(sum(r=>r.acct==='墊'&&!r.done))+'</b></td></tr></tbody></table></div>';
   const open=ledOpen();const cr=Number(S.meta.ledCredit)||0;h+='<div class="sech">還沒結的代墊</div>'+(cr?'<div class="small" style="margin:-4px 0 6px">上次還款剩下的餘額 <b>$'+money(cr)+'</b>，下次結帳會一起算</div>':'')+(open.length?'<div class="lpaybar"><button class="btn p" data-lpay="1">收到還款，一次結帳</button></div><div class="lpayx" hidden></div>':'')+(open.length?'<div class="card"><div class="small">共 '+open.length+' 筆，$'+money(open.reduce((t,r)=>t+(Number(r.amt)||0),0))+'</div>'+open.map(r=>'<div class="lrow"><span class="ld">'+yymd(r)+'</span><span class="li">'+esc([r.brand,r.item].filter(Boolean).join(' ')||r.cat||'')+'</span><span class="la">$'+money(r.amt)+'</span></div>').join('')+'</div>':'<div class="small">代墊都結清了</div>');
   const pays=ledRows().filter(isPay).slice().sort((a,b)=>((+b.y)-(+a.y))||((+b.m)-(+a.m))||((+b.d)-(+a.d)));if(pays.length)h+='<div class="sech">還款紀錄</div><div class="card">'+pays.map(r=>'<div class="lrow"><span class="ld">'+yymd(r)+'</span><span class="li">'+esc(r.note||r.item||'還款')+'</span><span class="la" style="color:var(--inc)">$'+money(r.amt)+'</span></div>').join('')+'</div>';
   return h}
