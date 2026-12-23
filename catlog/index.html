@@ -661,6 +661,15 @@ button:active{transform:scale(.97)}
 :root[data-style] .ldb{border-radius:3px}:root[data-style=sky] .ldb{border-radius:12px;background:#fff;border-color:#d6e8f7}
 #nav button{font-size:clamp(12px,3.4vw,14px);letter-spacing:.08em}
 .lpic{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.lpic img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}.lpic .btn{font-size:13px;padding:8px 10px;display:flex;gap:4px;align-items:center}.lpic svg{width:16px;height:16px}
+
+/* 月曆格：日期＋看醫生、熱量／水、消費 */
+.c .cr1{display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%}
+.c .cvb{font-style:normal;font-size:10px;line-height:1.4;color:#fff;background:var(--sun);border-radius:4px;padding:0 3px;white-space:nowrap}
+.c .cvb b{font-weight:600;margin-left:1px}
+.c .cl2{display:flex;gap:3px;justify-content:center;font-size:10.5px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c .cl2 em{font-style:normal}.c .cl2 .k{color:var(--ink)}.c .cl2 .k.full{color:var(--inc);font-weight:700}.c .cl2 .w{color:var(--sat)}
+.c .cm{font-size:10.5px;line-height:1.35;color:#c8571f;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:520px){.c .cvb b{display:none}.c .cl2{flex-direction:column;gap:0}}
 </style>
 </head>
 <body>
@@ -692,7 +701,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.4', BUILD='2026-12-23 17:19';
+const APPVER='v3.4', BUILD='2026-12-23 17:20';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -908,9 +917,13 @@ function expAction(btn){const w=btn.closest('.itw');const e=S.entries.find(x=>x.
 function renderCal(){const [y,m]=S.ym;const first=new Date(y,m,1);const start=new Date(y,m,1-first.getDay());const today=ymd(new Date());
   if(!S.selDay.startsWith(y+'-'+pad(m+1)))S.selDay=today.startsWith(y+'-'+pad(m+1))?today:y+'-'+pad(m+1)+'-01';
   const weeks=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);let h='';
+  const ledDay={};ledRows().forEach(r=>{if(!r.d)return;const kk=(+r.y)+'-'+pad(+r.m)+'-'+pad(+r.d);ledDay[kk]=(ledDay[kk]||0)+(Number(r.amt)||0)});
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);const s=dayStats(k);
-    h+='<button class="c'+(d.getMonth()!==m?' o':'')+(d.getDay()===0?' su':d.getDay()===6?' sa':'')+(k===today?' t':'')+(k===S.selDay?' sel':'')+(s.medv?' mv':'')+'" data-d="'+k+'"><span class="d">'+d.getDate()+'</span>'+
-      (s.medv?'<span class="cv">'+(s.medv.some(e=>e.type==='vet')?'🏥看醫生':'🧪血檢')+'</span>':'')+(s.list.some(e=>!isMed(e))?'<span class="cl'+(s.target&&s.pct>=100?' full':'')+'">熱量'+(s.target?Math.round(s.pct)+'%':fmt(s.kcal))+'</span><span class="cl w">喝水'+fmt(s.water)+'ml</span>':'')+
+    const lsp=ledDay[k];const food=s.list.some(e=>!isMed(e));
+    h+='<button class="c'+(d.getMonth()!==m?' o':'')+(d.getDay()===0?' su':d.getDay()===6?' sa':'')+(k===today?' t':'')+(k===S.selDay?' sel':'')+(s.medv?' mv':'')+'" data-d="'+k+'"><span class="cr1"><span class="d">'+d.getDate()+'</span>'+
+      (s.medv?'<i class="cvb">'+(s.medv.some(e=>e.type==='vet')?'🏥<b>看醫生</b>':'🧪<b>血檢</b>')+'</i>':'')+'</span>'+
+      (food?'<span class="cl2"><em class="k'+(s.target&&s.pct>=100?' full':'')+'">'+(s.target?Math.round(s.pct)+'%':fmt(s.kcal))+'</em><em class="w">'+fmt(s.water)+'ml</em></span>':'')+
+      (lsp?'<span class="cm">$'+money(lsp)+'</span>':'')+
       (s.abn.length?'<i class="ab"></i>':'')+'</button>'}
   $('#month').innerHTML=h;
   const L=dayList(S.selDay);const s=dayStats(S.selDay);const dt=pd(S.selDay);
