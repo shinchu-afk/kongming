@@ -701,7 +701,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.4', BUILD='2026-12-23 17:20';
+const APPVER='v3.4', BUILD='2026-12-23 17:22';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1263,7 +1263,7 @@ function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx"
   const netOn=cloudOn()&&(WEB||S.lastSync);
   if(!netOn)h+=grp('cloud','雲端試算表','',cloudHtml());
   h+=grp('data','資料','','<div class="acts"><button class="btn" id="csv">匯出 CSV</button></div>');
-  if(netOn)h+=grp('net','連線','','<button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+'</span><i>›</i></button><div id="stNetBox" class="fbox2"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>');
+  if(netOn)h+=grp('net','連線','','<button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+(S.recvVer?'・接收程式 '+esc(S.recvVer):'')+'</span><i>›</i></button><div id="stNetBox" class="fbox2"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>');
   h+='<div class="sver">健康多多 '+APPVER+'（'+BUILD+'）'+(S.lastSync?'・上次同步 '+new Date(S.lastSync).toLocaleString('zh-TW',{hour12:false}):'')+'</div>';
   const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sgrp[data-k="'+focus+'"]')||s.querySelector('#stNetRow');if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
 function nrow(path,label,u){const [a,b]=path.split('.');return '<div class="nrow"><span>'+label+'</span><input class="inp" inputmode="decimal" data-meta="'+path+'" value="'+esc(S.meta[a][b])+'"><i>'+u+'</i></div>'}
@@ -1422,7 +1422,7 @@ function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.y
     const old=/不認得的動作/.test(S.ledErr||'');
     h+='<div class="empty" style="padding:22px 6px;line-height:1.8">'+(!cloudOn()?'記帳要先接上雲端試算表<br><span class="small">照「設定步驟」接好試算表後，記帳會存在同一份試算表的「記帳」頁。</span>':
       lBusy||!S.ledErr?'正在讀取記帳資料…':
-      old?'手機連到的還是舊版的接收程式<br><span class="small">程式碼已經貼好了，還差一步：Apps Script 右上「部署」→「管理部署作業」→ 點目前那個部署右邊的鉛筆 →「版本」選「新版本」→ 部署。<br>做完回來按右上的同步。</span>':
+      old?'手機連到的還是舊版的接收程式'+(S.recvVer?'（'+esc(S.recvVer)+'）':'')+'<br><span class="small">手機現在連的網址結尾是 <b>…'+esc(String(S.cfg.url||'').replace(/\/exec.*$/,'').slice(-8))+'</b>。<br>到 Apps Script「部署」→「管理部署作業」，看你剛更新成新版本的那個部署，網址結尾是不是一樣。<br>不一樣的話，按那個部署網址下面的「複製」，回 APP 右上齒輪 → 最下面「連線」點開 → 貼上網址 →「儲存並連線」。<br>一樣的話，確認版本有選「新版本」，再按右上的同步。</span>':
       '記帳讀不到<br><span class="small">'+esc(S.ledErr)+'</span><br><span class="small">如果剛換了接收程式，請到「管理部署作業」把版本改成「新版本」並允許授權，再按右上的同步。</span>')+'</div>';P.innerHTML=h;return}
   if(tab==='list'){h+='<div class="lbar"><button class="btn p" data-lnew="1">＋ 記一筆帳</button><span class="small">'+(S.ledger&&S.ledger.name?esc(S.ledger.name):'')+(S.ledger&&S.ledger.at?'・'+hm(new Date(S.ledger.at)):'')+'</span><button class="btn" data-lsync="1">同步</button></div>';
     const L=ledSorted().filter(r=>+r.y===y&&+r.m===m+1);
@@ -1629,7 +1629,7 @@ async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if
     const lf={};S.foods.filter(f=>S.dirtyFoods.includes(f.id)).forEach(f=>lf[f.id]=f);if(r.foods)S.foods=r.foods.filter(f=>!lf[f.id]).concat(Object.values(lf));
     if(r.meta&&r.meta.data){const su=Number(r.meta.upd)||0;if(su===S.metaUpd)S.metaDirty=false;else if(su>S.metaUpd&&!(S.metaUpd>sentMeta)){S.meta=Object.assign(defMeta(),r.meta.data);S.metaUpd=su;S.metaDirty=false}}
     if(!S.meta.cats.some(c=>c.id===S.cat))S.cat=S.meta.cats[0].id;
-    S.sheetName=r.name||S.sheetName;S.sheetUrl=r.sheet||S.sheetUrl;S.gemini=!!r.gemini;S.ledOn=!!r.ledger;if(r.ledger)setTimeout(()=>ledgerSync(false),50);S.lastSync=Date.now();S.lastErr='';save();updDot('ok');hideBar();
+    S.sheetName=r.name||S.sheetName;S.sheetUrl=r.sheet||S.sheetUrl;S.gemini=!!r.gemini;S.ledOn=!!r.ledger;S.recvVer=r.ver||'';if(r.ledger)setTimeout(()=>ledgerSync(false),50);S.lastSync=Date.now();S.lastErr='';save();updDot('ok');hideBar();
     if(!WEB&&S.cfg.url&&PAGES&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url)}catch(e){}}
     if(loud)toast('同步好了');
     // 正在改食物資料時不要重畫（會把正在打的字洗掉）
