@@ -685,7 +685,7 @@ button:active{transform:scale(.97)}
 .dmed .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:20px}.dmed .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dmed b{font-size:15px}.dmed b small{font-weight:400;color:var(--mute);margin-left:4px}
 .dmed i{font-style:normal;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmed em{font-style:normal;font-size:13px;font-weight:700;color:#c8571f;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 7px;align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dled .lrest{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dled b{flex:none;font-size:15px}
-.dtot .sp b{color:#c8571f}
+.dtot .dsp b{color:#c8571f}
 .lgt tr.lmr{cursor:pointer}.lgt tr.lmr:active td,.lgt tr.lmr:active th{background:rgba(47,120,183,.06)}
 .lmc{display:inline-block;margin-right:6px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lgt tr.lmr.open .lmc{transform:rotate(90deg);color:var(--pri)}
 .lgt tr.lmx td{padding:0;border-bottom:0;text-align:left}.lgt tr.lmr.open th,.lgt tr.lmr.open td{border-bottom-color:transparent}
@@ -967,7 +967,7 @@ function lunarTxt(d){try{const ps=new Intl.DateTimeFormat('en-u-ca-chinese',{mon
   const D=dy<=10?'初'+C[dy-1]:dy<20?'十'+C[dy-11]:dy===20?'二十':dy<30?'廿'+C[dy-21]:'三十';return '農曆'+(leap?'閏':'')+M+D}catch(e){return ''}}
 function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date());
   return '<span class="dbig'+(k===today?' t':'')+'" id="dyN">'+d.getDate()+'</span><span class="dmeta"><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+(k===today?'<em>今天</em>':'')+'</b><span>'+lunarTxt(d)+((s.list.length+dayLed(k).length)?'　'+(s.list.length+dayLed(k).length)+' 筆':'')+'</span>'+
-    '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span>'+(()=>{const t=dayLed(k).filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);return t?'<span class="sp"><i>消費</i><b>$'+money(t)+'</b></span>':''})()+'</span></span>'}
+    '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span>'+(()=>{const t=dayLed(k).filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);return t?'<span class="dsp"><i>消費</i><b>$'+money(t)+'</b></span>':''})()+'</span></span>'}
 function dayLed(k){const d=pd(k);return ledRows().filter(r=>+r.y===d.getFullYear()&&+r.m===d.getMonth()+1&&+r.d===d.getDate())}
 function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):(e.symptom||'');const rx=!t&&(e.drugs||e.advice)?[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　'):'';
   return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
