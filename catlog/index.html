@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="貓咪日常">
+<meta name="apple-mobile-web-app-title" content="健康多多">
 <meta name="theme-color" content="#c2e1ff">
-<title>貓咪日常</title>
+<title>健康多多</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
@@ -669,7 +669,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.0', BUILD='2026-12-23 16:26';
+const APPVER='v3.1', BUILD='2026-12-23 16:31';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -789,7 +789,7 @@ function render(){
   const st=styleNow();
   if(S.view==='today'){const d=pd(S.day);const tail=d.getFullYear()+' · 週'+WD[d.getDay()]+(S.day===ymd(new Date())?' · 今天':'')+' · '+curCat().name;
     $('#ttl').innerHTML=st?'<span class="mh"><b class="mn">'+d.getDate()+'</b><span class="mt"><em>'+ENM[d.getMonth()]+'</em><i>'+esc(tail)+'</i></span></span>':'<small>'+(d.getMonth()+1)+'月</small>'+d.getDate()+'日 <small>'+esc(curCat().name)+'</small>'}
-  else{const [y,m]=S.ym;$('#ttl').innerHTML=st?'<span class="mh"><b class="mn">'+(m+1)+'</b><span class="mt"><em>'+ENM[m]+'</em><i>'+y+' · 貓咪日常 · '+esc(curCat().name)+'</i></span></span>':'<small>'+y+'年</small>'+(m+1)+'月'}
+  else{const [y,m]=S.ym;$('#ttl').innerHTML=st?'<span class="mh"><b class="mn">'+(m+1)+'</b><span class="mt"><em>'+ENM[m]+'</em><i>'+y+' · 健康多多 · '+esc(curCat().name)+'</i></span></span>':'<small>'+y+'年</small>'+(m+1)+'月'}
   $('#prev').style.visibility=$('#next').style.visibility=(S.view==='stat'||S.view==='food'||S.view==='med')?'hidden':'visible';
   const cb=$('#catbar');if(S.meta.cats.length>1){cb.hidden=false;cb.innerHTML=S.meta.cats.map(c=>'<button data-cat="'+c.id+'" class="'+(c.id===S.cat?'on':'')+'">🐾 '+esc(c.name)+'</button>').join('')}else cb.hidden=true;
   setSumBar();
@@ -1222,7 +1222,7 @@ function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx"
   if(!netOn)h+=grp('cloud','雲端試算表','',cloudHtml());
   h+=grp('data','資料','','<div class="acts"><button class="btn" id="csv">匯出 CSV</button></div>');
   if(netOn)h+=grp('net','連線','','<button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+'</span><i>›</i></button><div id="stNetBox" class="fbox2"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>');
-  h+='<div class="sver">貓咪日常 '+APPVER+'（'+BUILD+'）'+(S.lastSync?'・上次同步 '+new Date(S.lastSync).toLocaleString('zh-TW',{hour12:false}):'')+'</div>';
+  h+='<div class="sver">健康多多 '+APPVER+'（'+BUILD+'）'+(S.lastSync?'・上次同步 '+new Date(S.lastSync).toLocaleString('zh-TW',{hour12:false}):'')+'</div>';
   const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sgrp[data-k="'+focus+'"]')||s.querySelector('#stNetRow');if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
 function nrow(path,label,u){const [a,b]=path.split('.');return '<div class="nrow"><span>'+label+'</span><input class="inp" inputmode="decimal" data-meta="'+path+'" value="'+esc(S.meta[a][b])+'"><i>'+u+'</i></div>'}
 function catRows(){return S.meta.cats.map(c=>'<div class="crow"><label class="fld"><span>名字</span><input class="inp" data-cat="'+c.id+'" data-f="name" value="'+esc(c.name)+'"></label><label class="fld"><span>熱量目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="target" value="'+esc(c.target)+'"></label><label class="fld"><span>喝水目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="water" value="'+esc(c.water||0)+'"></label>'+(S.meta.cats.length>1?'<button class="x" data-catdel="'+c.id+'" aria-label="刪除">×</button>':'<span></span>')+'</div>').join('')}
@@ -1263,7 +1263,7 @@ function exportCsv(){const H=['日期','時間','貓咪','類別','項目','份�
   S.entries.filter(e=>!e.del).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(e=>{let it='',q='',u='',k='';if(e.type==='food'){it=e.kind+' '+(foodLabel(foodOf(e.food))||e.brand);q=e.g;u='g';k=fmt(e.g*ekpg(e))}if(e.type==='water'){q=e.ml;u='ml'}if(e.type==='weight'){q=e.kg;u='kg'}if(e.type==='med')it=e.mk+' '+(e.items||[]).join('、');
     rows.push([e.date,e.time,catName(catOfE(e)),TNAME[e.type],it,q,u,k,e.type==='poop'&&e.poo?e.poo+(e.tex?'・'+e.tex:''):'',e.type==='poop'?e.pee||'':'',e.type==='abn'?(e.items||[]).join('、'):'',[e.dose,e.text].filter(Boolean).join('；'),e.src||''])});
   const csv='\ufeff'+rows.map(r=>r.map(c=>{c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='貓咪日常_'+ymd(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='健康多多_'+ymd(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
 
 /* ---------- 食物資料庫（卡片＋成分表，點一張原地展開修改） ---------- */
 const FNUM=['protein','fat','carb','moist','phos','na','fiber','ash','kcal100','size','unit'];
