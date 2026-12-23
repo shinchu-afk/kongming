@@ -503,7 +503,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="fileIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v1.1', BUILD='2026-12-23 13:01';
+const APPVER='v1.2', BUILD='2026-12-23 13:25';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1002,10 +1002,13 @@ function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx"
   h+='<div class="sec" data-k="kpg">熱量換算（食物資料庫沒填時用這個）</div>'+nrow('kpg.dry','乾乾 1 g ＝','kcal')+nrow('kpg.wet','罐罐 1 g ＝','kcal');
   h+='<div class="sec" data-k="foods">食物資料庫（每個牌子的成分）</div><div id="foodBox">'+foodRows()+'</div><button class="add" id="foodAdd">＋ 新增食物</button><div class="small">包裝寫「每 100 g 380 kcal」就填 3.8。'+(cloudOn()?'也可以直接在試算表「食物資料庫」那一頁改。':'')+'</div>';
   h+='<div class="sec" data-k="lists">品項清單</div>'+[['sup','保健品'],['med','藥品'],['abn','異常狀況']].map(([k,n])=>'<span class="fl">'+n+'</span><div class="ilist">'+S.meta[k].map((v,i)=>'<span>'+esc(v)+'<button data-idel="'+k+'" data-i="'+i+'" aria-label="移除">×</button></span>').join('')+'<input data-iadd="'+k+'" placeholder="＋ 新增"></div>').join('');
-  h+='<div class="sec" data-k="cloud">雲端試算表</div>'+cloudHtml();
+  const netOn=cloudOn()&&(WEB||S.lastSync);
+  if(!netOn)h+='<div class="sec" data-k="cloud">雲端試算表</div>'+cloudHtml();
   h+='<div class="sec" data-k="data">資料</div><div class="acts"><button class="btn" id="csv">匯出 CSV</button></div>';
+  // 連上之後，連線設定收到最下面一列，點了原地展開（同記帳）
+  if(netOn)h+='<div class="sec">連線</div><button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+'</span><i>›</i></button><div id="stNetBox"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>';
   h+='<div class="sver">貓咪日常 '+APPVER+'（'+BUILD+'）'+(S.lastSync?'・上次同步 '+new Date(S.lastSync).toLocaleString('zh-TW',{hour12:false}):'')+'</div>';
-  const s=openSheet(h);accSettings(s,focus);bindSettings(s)}
+  const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sec[data-k="'+focus+'"]')||s.querySelector('#stNetRow');if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
 function nrow(path,label,u){const [a,b]=path.split('.');return '<div class="nrow"><span>'+label+'</span><input class="inp" inputmode="decimal" data-meta="'+path+'" value="'+esc(S.meta[a][b])+'"><i>'+u+'</i></div>'}
 function catRows(){return S.meta.cats.map(c=>'<div class="crow"><label class="fld"><span>名字</span><input class="inp" data-cat="'+c.id+'" data-f="name" value="'+esc(c.name)+'"></label><label class="fld"><span>熱量目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="target" value="'+esc(c.target)+'"></label><label class="fld"><span>喝水目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="water" value="'+esc(c.water||0)+'"></label>'+(S.meta.cats.length>1?'<button class="x" data-catdel="'+c.id+'" aria-label="刪除">×</button>':'<span></span>')+'</div>').join('')}
 function foodRows(){return KIND.map(k=>S.foods.filter(f=>f.kind===k).map(f=>'<div class="fdb" data-fid="'+f.id+'"><button class="fdh"><span class="tag">'+k+'</span><b>'+esc(foodLabel(f))+'</b><span>'+(f.off?'已停用':fmt(kpgOf(k,f))+' kcal/g'+(f.kpg===''?'（預設）':''))+'</span>'+CHEV+'</button><div class="fdx"></div></div>').join('')).join('')}
@@ -1028,7 +1031,7 @@ function refreshAcc(s,k){const a=s.querySelector('.acc[data-k="'+k+'"] .acch em'
 function bindSettings(s){
   s.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
     if(b.id==='sx')return closeSheet();
-    if(d.acc)return accOpen(s,d.acc);
+    if(b.id==='stNetRow'){const nb=$('#stNetBox');const open=nb.hidden;nb.hidden=!open;b.setAttribute('aria-expanded',open);return}
     if(d.st!=null){S.cfg.style=d.st;save();theme();s.querySelectorAll('#stSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st===d.st));refreshAcc(s,'style');render.last='';render();return}
     if(d.th){S.cfg.theme=d.th;save();theme();s.querySelectorAll('#thSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===d.th));refreshAcc(s,'theme');render();return}
     if(b.id==='catAdd'){S.meta.cats.push({id:uid('c'),name:'貓咪'+(S.meta.cats.length+1),target:200,water:0});metaChanged();$('#catBox').innerHTML=catRows();refreshAcc(s,'cats');render();return}
