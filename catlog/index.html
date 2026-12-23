@@ -567,6 +567,11 @@ textarea.inp{min-height:52px;resize:none}
 .add2{display:block;width:100%;margin:6px 0 10px;padding:12px;border:1px dashed var(--pri);border-radius:12px;background:none;color:var(--pri);font:inherit;font-size:15px;font-weight:600}
 :root[data-style] .cart,:root[data-style] .add2{border-radius:3px}
 :root[data-style=sky] .cart{border-radius:12px;background:#fff;border-color:#d6e8f7}:root[data-style=sky] .add2{border-radius:12px;color:#2f78b7;border-color:#2f78b7}
+
+/* 列表以時間為標題 */
+.it .t1.tm{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.it .t1.tm+.t2,.mi .t1.tm+.t2{font-size:14px;color:var(--ink);opacity:.78;margin-top:1px}
+.mi .t1.tm{font-weight:600;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -598,7 +603,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.1', BUILD='2026-12-23 14:28';
+const APPVER='v2.2', BUILD='2026-12-23 14:29';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -743,8 +748,8 @@ function renderToday(){const d=S.day;const L=dayList(d);
 let openId=null;
 const PN={today:'Today',cal:'Cal',stat:'Stat',food:'Food'};
 function itemHtml(e){const t=entTitle(e);const un=cloudOn()&&S.queue.some(o=>o.id===e.id);
-  const sub=[e.time,t[1],e.text&&e.type!=='note'?e.text:'',e.src&&e.src!=='手動'?e.src:''].filter(Boolean).join(' · ');
-  return '<div class="itw" data-id="'+esc(e.id)+'"><button class="it">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+ICON[e.type]+'</span><span class="tx"><div class="t1">'+esc(t[0])+(e.photo||S.imgs[e.id]?' 📎':'')+'</div><div class="t2">'+esc(sub)+'</div></span><span class="am">'+esc(entAmt(e))+'</span>'+CHEV+'</button><div class="ix"></div></div>'}
+  const sub=[t[0],t[1],e.text&&e.type!=='note'?e.text:'',e.src&&e.src!=='手動'?e.src:''].filter(Boolean).join(' · ');
+  return '<div class="itw" data-id="'+esc(e.id)+'"><button class="it">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+ICON[e.type]+'</span><span class="tx"><div class="t1 tm">'+esc(e.time||'—')+(e.photo||S.imgs[e.id]?' 📎':'')+'</div><div class="t2">'+esc(sub)+'</div></span><span class="am">'+esc(entAmt(e))+'</span>'+CHEV+'</button><div class="ix"></div></div>'}
 function expHtml(e){const dt=pd(e.date);const rows=[['時間',(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+(e.time?'　'+e.time:'')]];
   if(e.type==='food'){const f=foodOf(e.food);rows.push(['食物',e.kind+'　'+(f?foodLabel(f):e.brand||'')],['份量',fmt(e.g)+' g（'+fmt(e.g/unitOf(e.kind,f))+' 單位）'],['熱量',fmt(e.g*ekpg(e))+' kcal（每克 '+fmt(ekpg(e))+'）']);
     if(f&&f.protein!=='')rows.push(['蛋白質',fmt(e.g*f.protein/100)+' g']);if(f&&f.fat!=='')rows.push(['脂肪',fmt(e.g*f.fat/100)+' g'])}
@@ -878,7 +883,7 @@ function drawForm(){const f=S.form;if(!f)return;const multi=f.pend&&f.pi<0;
       '<button class="aib" id="aiBtn" '+(f.quick.trim().length>=2&&aiOn()?'':'hidden')+'>'+ICO.ai+'交給 AI 辨識（可一次辨識很多筆）</button>'}
   h+='<div class="rec" id="rec"><div class="pulse">'+ICO.mic+'</div><div id="recTx">錄音中，講完按「好了」</div><div class="acts" style="width:100%"><button class="btn" id="recX">取消</button><button class="btn p" id="recOk">好了</button></div></div>';
   h+='<div class="busy" id="busy"><i class="sp"></i><span id="busyTx">AI 辨識中…</span></div><div class="err" id="ferr"></div><div class="note" id="fnote">'+esc(f.note||'')+'</div>';
-  if(multi){h+='<div class="mh"><span>勾選要存的，點「改」可以逐筆修改</span><span></span></div><div class="multi">'+f.pend.map((x,i)=>'<div class="mi"><input type="checkbox" data-pc="'+i+'" '+(x._on?'checked':'')+'><span class="tx"><div class="t1">'+esc(pendTitle(x))+'</div><div class="t2">'+esc([dayLabel(x.date),x.time,entTitle(x)[1],x.text].filter(Boolean).join(' · '))+'</div></span><span class="am">'+esc(entAmt(x))+'</span><button class="ed" data-pe="'+i+'">改</button></div>').join('')+'</div>';
+  if(multi){h+='<div class="mh"><span>勾選要存的，點「改」可以逐筆修改</span><span></span></div><div class="multi">'+f.pend.map((x,i)=>'<div class="mi"><input type="checkbox" data-pc="'+i+'" '+(x._on?'checked':'')+'><span class="tx"><div class="t1 tm">'+esc([dayLabel(x.date),x.time].filter(Boolean).join(' '))+'</div><div class="t2">'+esc([pendTitle(x),entTitle(x)[1],x.text].filter(Boolean).join(' · '))+'</div></span><span class="am">'+esc(entAmt(x))+'</span><button class="ed" data-pe="'+i+'">改</button></div>').join('')+'</div>';
     if(f.img)h+='<div class="ph"><img src="data:image/jpeg;base64,'+f.img+'"><span class="small">照片會附在第一筆</span></div>';
     paint(h);return}
   if(f.pi>=0)h+='<button class="back" id="pback">‹ 回到 '+f.pend.length+' 筆清單</button>';
