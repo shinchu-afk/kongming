@@ -615,6 +615,24 @@ button:active{transform:scale(.97)}
 .scrim.on{animation:sfade .25s ease}@keyframes sfade{from{background:rgba(0,0,0,0)}}
 .tychips button.on{box-shadow:0 0 0 1px var(--pri),0 4px 14px -6px rgba(47,120,183,.6)}
 @media (prefers-reduced-motion: reduce){.rp,.glow,.pane.swin,.ghost,.ghostwrap{animation:none!important}}
+
+/* 血檢矩陣 */
+.lgw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.lgt{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+.lgt th,.lgt td{padding:8px 10px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.lgt .st{position:sticky;left:0;z-index:2;background:var(--bg);text-align:left;min-width:66px;font-weight:600;box-shadow:1px 0 0 var(--line)}
+.lgt th.st small{display:block;font-size:10.5px;font-weight:400;color:var(--mute)}
+.lgt .rf{color:var(--mute);font-size:12px;border-right:1px solid var(--line)}.lgt .rf small{display:block;font-size:10px}
+.lgt thead th{font-size:12px;color:var(--mute);font-weight:500;background:var(--bg);position:sticky;top:0;z-index:1}
+.lgt thead th.st{z-index:3}
+.lgt th.dt button{background:none;border:0;font:inherit;color:var(--mute);padding:0;line-height:1.25}.lgt th.dt b{display:block;font-size:14px;color:var(--pri);font-weight:700}
+.lgt td.hi{color:var(--sun);font-weight:700;background:rgba(214,84,61,.07)}.lgt td.lo{color:#2f78b7;font-weight:700;background:rgba(47,120,183,.07)}
+.lgt td i{font-style:normal;font-size:11px;margin-left:1px}
+.lgt td.na{color:var(--line)}
+.lgt tr.sep td{background:var(--soft,rgba(0,0,0,.03));font-size:12px;color:var(--mute);padding:5px 10px;text-align:left}
+.lgt tr.sep .st{background:var(--soft,#f4f7fb)}
+.lgt tbody tr:last-child th,.lgt tbody tr:last-child td{border-bottom:0}
+:root[data-style=sky] .lgw{background:#fff;border-color:#d6e8f7}:root[data-style=sky] .lgt .st,:root[data-style=sky] .lgt thead th{background:#fff}
 </style>
 </head>
 <body>
@@ -646,7 +664,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.8', BUILD='2026-12-23 15:33';
+const APPVER='v2.9', BUILD='2026-12-23 16:12';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1332,14 +1350,14 @@ function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'
   if(S.imgs[e.id])h+='<div class="ph"><img src="data:image/jpeg;base64,'+S.imgs[e.id]+'"></div>';else if(e.photo)h+='<button class="lnk" data-mphoto="'+e.id+'">打開雲端上的照片</button>';
   return h+'<div class="acts"><button class="btn d" data-mdel="'+e.id+'">刪除</button><button class="btn p" data-mdone="1">完成</button></div>'}
 function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').slice().reverse(),vets=L.filter(e=>e.type==='vet');
-  const tab=S.mtab||'list';let h='<div class="seg mseg">'+[['list','清單'],['trend','趨勢']].map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
+  const tab=S.mtab||'list';let h='<div class="seg mseg">'+[['list','清單'],['trend','趨勢'],['grid','檢驗表']].map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
   if(tab==='list')h+='<div class="fbar mbar"><button class="btn p" data-mn="shot">'+ICO.pic+' 截圖建檔</button><button class="btn" data-mn="cam">'+ICO.cam+' 拍照</button><button class="btn" data-mn="vet">＋ 看醫生</button><button class="btn" data-mn="lab">＋ 血檢指數</button></div>'+
     '<div class="small" style="margin:-2px 0 10px">'+(aiOn()?'截一張檢驗單或看診單，會自動分成「看醫生」或「血檢指數」並填好。':cloudOn()?'截圖建檔還不能用：接收程式還沒讀到 Gemini 金鑰。金鑰加好後，請換上新版接收程式並按右上的同步。':'接上雲端試算表和 Gemini 金鑰後，就能截圖建檔。')+'</div><div class="busy mbusy"><i class="sp"></i><span>讀取中…</span></div>';
   const mk=(e)=>'<div class="mdb'+(mOpen===e.id?' open':'')+'" data-mid="'+e.id+'">'+medCard(e)+'<div class="mdx">'+(mOpen===e.id?'<div class="fxin">'+medEdit(e)+'</div>':'')+'</div></div>';
   if(tab==='list'){
   h+='<div class="sech">看醫生紀錄</div>'+(vets.length?vets.map(mk).join(''):'<div class="small" style="padding:6px 0 10px">還沒有看醫生的紀錄</div>');
   h+='<div class="sech">血檢紀錄</div>'+(labs.length?labs.slice().reverse().map(mk).join(''):'<div class="small" style="padding:6px 0 10px">還沒有血檢紀錄</div>');
-  }else{
+  }else if(tab==='grid'){h+=labGrid(labs)}else{
   if(labs.length===1)h+='<div class="small" style="margin:4px 0 6px">目前只有 '+labs.length+' 次血檢，記到第二次以後就會連成趨勢線。</div>';
   const core=LABK.filter(x=>x[0]!=='kg'&&labs.some(e=>isFinite(parseFloat(e[x[0]]))));
   const extN=[];labs.forEach(e=>Object.keys(e.ext||{}).forEach(k=>{if(!extN.includes(k)&&isFinite(parseFloat(e.ext[k].v)))extN.push(k)}));
@@ -1352,12 +1370,27 @@ function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').sl
   if(wpts.length)h+='<div class="card"><h3>體重<small>kg・<i class="dot" style="background:var(--sun)"></i>看醫生 <i class="dot" style="background:var(--pri)"></i>平常記錄</small></h3>'+trendSvg(wpts,null)+'</div>';
   }
   h+='<input type="file" accept="image/*" id="medIn" hidden>';
-  $('#pMed').innerHTML=h;const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
+  $('#pMed').innerHTML=h;{const g=document.querySelector('#pMed .lgw');if(g)g.scrollLeft=g.scrollWidth}const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
 function openMedCard(w){const e=S.entries.find(x=>x.id===w.dataset.mid);if(!e)return;const x=w.querySelector('.mdx');x.innerHTML='<div class="fxin">'+medEdit(e)+'</div>';w.classList.add('open');mOpen=e.id;slideOpen(x)}
 function closeMedCard(w){const x=w.querySelector('.mdx');w.classList.remove('open');if(mOpen===w.dataset.mid)mOpen=null;slideClose(x,()=>{if(!w.classList.contains('open')){x.innerHTML='';x.hidden=false}})}
+/* 血檢矩陣：列＝檢查項目（主要在前、其他在後），欄＝每一次 */
+function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding:18px 0">還沒有血檢紀錄<br>截一張檢驗單就會排進這張表</div>';
+  const cols=labs.slice();const rows=[];
+  LABK.forEach(x=>{rows.push({k:x[0],n:x[1].replace(/^(.*) (\w+)$/,'$2'),sub:x[1].replace(/ \w+$/,''),u:x[2],main:1})});
+  const ext=[];cols.forEach(e=>Object.keys(e.ext||{}).forEach(k=>{if(!ext.includes(k))ext.push(k)}));ext.forEach(k=>rows.push({x:k,n:k,sub:'',u:'',main:0}));
+  const cell=(e,r)=>{if(r.x){const o=(e.ext||{})[r.x];if(!o||o.v===''||o.v==null)return '<td class="na">—</td>';const f=extFlag(o);return '<td class="'+(f==='↑'?'hi':f==='↓'?'lo':'')+'">'+o.v+(f?'<i>'+f+'</i>':'')+'</td>'}
+    const v=e[r.k];if(v===undefined||v==='')return '<td class="na">—</td>';const f=labFlag(e,r.k);return '<td class="'+(f==='↑'?'hi':f==='↓'?'lo':'')+'">'+v+(f?'<i>'+f+'</i>':'')+'</td>'};
+  const refOf=r=>{if(r.x){const o=cols.slice().reverse().map(e=>(e.ext||{})[r.x]).find(o=>o&&o.ref);return o?o.ref:''}const last=cols.slice().reverse().find(e=>e[r.k]!==undefined&&e[r.k]!=='')||cols[cols.length-1];const rf=labRef(last,r.k);return rf?rf[0]+'–'+rf[1]:''};
+  const unitOf2=r=>{if(!r.x)return r.u;const o=cols.slice().reverse().map(e=>(e.ext||{})[r.x]).find(o=>o&&o.u);return o?o.u:''};
+  let h='<div class="small" style="margin:0 0 8px">紅色＝高於正常、藍色＝低於正常。左右滑可以看更早的。點日期可以到清單修改。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">正常範圍</th>'+
+    cols.map(e=>{const d=pd(e.date);return '<th class="dt"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
+  let sep=false;rows.forEach(r=>{if(!r.main&&!sep){sep=true;h+='<tr class="sep"><td class="st" colspan="2">其他項目</td>'+cols.map(()=>'<td></td>').join('')+'</tr>'}
+    h+='<tr class="'+(r.main?'mn':'')+'"><th class="st">'+esc(r.n)+(r.sub&&r.sub!==r.n?'<small>'+esc(r.sub)+'</small>':'')+'</th><td class="rf">'+esc(refOf(r))+'<small>'+esc(unitOf2(r))+'</small></td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'});
+  return h+'</tbody></table></div>'}
 function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:'',cat:S.cat,src:'手動'};commit(e);save();soonSync();return e}
 let mT=null;
 $('#pMed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.lgo){S.mtab='list';mOpen=d.lgo;renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');const n=P.querySelector('.mdb.open');if(n){slideOpen(n.querySelector('.mdx'));if(n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}return}
   if(d.mt){if(S.mtab===d.mt||(!S.mtab&&d.mt==='list'))return;S.mtab=d.mt;mOpen=null;renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
   const card=b.closest('.mcard');if(card){const w=card.closest('.mdb');const was=w.classList.contains('open');document.querySelectorAll('#pMed .mdb.open').forEach(o=>{if(o!==w)closeMedCard(o)});was?closeMedCard(w):openMedCard(w);return}
   if(d.mn==='vet'||d.mn==='lab'){S.mtab='list';const e=newMed(d.mn);mOpen=e.id;render();const n=document.querySelector('#pMed .mdb.open');if(n){slideOpen(n.querySelector('.mdx'));if(n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}return}
