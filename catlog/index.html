@@ -692,7 +692,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.3', BUILD='2026-12-23 17:13';
+const APPVER='v3.4', BUILD='2026-12-23 17:19';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1377,13 +1377,13 @@ function ledQueue(op){op.cid=op.cid||uid('l');S.lq=S.lq||[];
   S.lq.push(op);ledApplyLocal(op);save();soonLed()}
 let ledT=null;function soonLed(){clearTimeout(ledT);ledT=setTimeout(()=>ledgerSync(false),800)}
 async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops=(S.lq||[]).slice();
-  try{const r=await call({action:'ledger',ops});S.ledOn=!!r.on;
+  try{const r=await call({action:'ledger',ops});S.ledOn=!!r.on;S.ledErr='';
     if(r.on){const bad=(r.res||[]).filter(x=>!x.ok);const done=new Set((r.res||[]).map(x=>x.cid));S.lq=(S.lq||[]).filter(o=>!done.has(o.cid));
       S.ledger={on:1,name:r.name,url:r.url,rows:r.rows||[],at:Date.now()};(S.lq||[]).forEach(ledApplyLocal);
       if(bad.length)toast('記帳有 '+bad.length+' 筆沒存進去：'+bad[0].err);else if(loud)toast('記帳同步好了')}
     else{S.ledger=S.ledger||{rows:[]};S.ledger.on=0}
     save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
-  catch(e){if(loud)toast('記帳還沒同步：'+e.message)}finally{lBusy=false}}
+  catch(e){S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
 function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
 function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=(+r.m)+'/'+(r.d||'?')+(r.d?' 週'+WD[d.getDay()]:'');
   return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i>'+esc(ledLine(r))+'</i>'+(r.note?'<i class="ln">'+esc(r.note)+'</i>':'')+'</span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
@@ -1404,7 +1404,13 @@ function ledEdit(r,isNew){const D=lDraft;const dv=D.y?D.y+'-'+pad(+D.m||1)+'-'+p
   return h+'<div class="acts">'+(isNew?'<button class="btn" data-lcancel="1">取消</button>':'<button class="btn d" data-ldel="1">刪除</button>')+'<button class="btn p" data-ldone2="1">完成</button></div>'}
 function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.ym;
   let h='<div class="seg mseg">'+[['list','清單'],['stat','統計']].map(([k,t])=>'<button data-ltab="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
-  if(!cloudOn()||(!S.ledOn&&!(S.ledger&&S.ledger.on))){h+='<div class="empty" style="padding:22px 6px;line-height:1.8">'+(cloudOn()?'記帳要換上新版接收程式才能用<br><span class="small">換好後按右上的同步。舊的記帳資料可以在試算表選「貓咪日常 &gt; 匯入舊的記帳試算表」一次搬過來。</span>':'記帳要先接上雲端試算表<br><span class="small">照「設定步驟」接好試算表後，記帳會存在同一份試算表的「記帳」頁。</span>')+'</div>';P.innerHTML=h;return}
+  if(!cloudOn()||(!S.ledOn&&!(S.ledger&&S.ledger.on))){
+    if(cloudOn()&&!lBusy&&(!renderLed.t||Date.now()-renderLed.t>8000)){renderLed.t=Date.now();setTimeout(()=>ledgerSync(false),30)}
+    const old=/不認得的動作/.test(S.ledErr||'');
+    h+='<div class="empty" style="padding:22px 6px;line-height:1.8">'+(!cloudOn()?'記帳要先接上雲端試算表<br><span class="small">照「設定步驟」接好試算表後，記帳會存在同一份試算表的「記帳」頁。</span>':
+      lBusy||!S.ledErr?'正在讀取記帳資料…':
+      old?'手機連到的還是舊版的接收程式<br><span class="small">程式碼已經貼好了，還差一步：Apps Script 右上「部署」→「管理部署作業」→ 點目前那個部署右邊的鉛筆 →「版本」選「新版本」→ 部署。<br>做完回來按右上的同步。</span>':
+      '記帳讀不到<br><span class="small">'+esc(S.ledErr)+'</span><br><span class="small">如果剛換了接收程式，請到「管理部署作業」把版本改成「新版本」並允許授權，再按右上的同步。</span>')+'</div>';P.innerHTML=h;return}
   if(tab==='list'){h+='<div class="lbar"><button class="btn p" data-lnew="1">＋ 記一筆帳</button><span class="small">'+(S.ledger&&S.ledger.name?esc(S.ledger.name):'')+(S.ledger&&S.ledger.at?'・'+hm(new Date(S.ledger.at)):'')+'</span><button class="btn" data-lsync="1">同步</button></div>';
     const L=ledSorted().filter(r=>+r.y===y&&+r.m===m+1);
     if(lOpen==='new')h+='<div class="ldb open new" data-lk="new"><div class="ldx"><div class="fxin">'+ledEdit({},true)+'</div></div></div>';
