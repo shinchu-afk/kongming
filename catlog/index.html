@@ -657,7 +657,7 @@ button:active{transform:scale(.97)}
 .lflags{display:flex;align-items:flex-end;gap:8px;margin:4px 0 10px}.lflags>button{border:1px solid var(--line);border-radius:10px;padding:10px 10px;background:none;font:inherit;font-size:13.5px;color:var(--ink);white-space:nowrap}
 .lflags>button.on{border-color:#c8571f;color:#c8571f;background:rgba(232,120,60,.10);font-weight:600}
 .lgt tr.tot th,.lgt tr.tot td{border-top:2px solid var(--line)}
-.lrow{display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}.lrow b{font-variant-numeric:tabular-nums}
+.lrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}.lrow .ld{flex:none;font-variant-numeric:tabular-nums;color:var(--mute);min-width:5.6em}.lrow .li{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lrow .la{flex:none;font-weight:700;font-variant-numeric:tabular-nums;color:#c8571f}
 :root[data-style] .ldb{border-radius:3px}:root[data-style=sky] .ldb{border-radius:12px;background:#fff;border-color:#d6e8f7}
 #nav button{font-size:clamp(12px,3.4vw,14px);letter-spacing:.08em}
 .lpic{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.lpic img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}.lpic .btn{font-size:13px;padding:8px 10px;display:flex;gap:4px;align-items:center}.lpic svg{width:16px;height:16px}
@@ -701,7 +701,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.4', BUILD='2026-12-23 17:22';
+const APPVER='v3.5', BUILD='2026-12-23 17:31';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1398,7 +1398,8 @@ async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops
     save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
   catch(e){S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
 function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
-function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=(+r.m)+'/'+(r.d||'?')+(r.d?' 週'+WD[d.getDay()]:'');
+function yymd(r){return String(r.y).slice(-2)+'/'+pad(+r.m||0)+(r.d?'/'+pad(+r.d):'')}
+function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=yymd(r)+(r.d?' 週'+WD[d.getDay()]:'');
   return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i>'+esc(ledLine(r))+'</i>'+(r.note?'<i class="ln">'+esc(r.note)+'</i>':'')+'</span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
 function ledOpts(k,extra){const set=new Set(extra||[]);ledRows().forEach(r=>{if(r[k])set.add(String(r[k]))});return [...set].filter(Boolean)}
 function ledEdit(r,isNew){const D=lDraft;const dv=D.y?D.y+'-'+pad(+D.m||1)+'-'+pad(+D.d||1):ymd(new Date());
@@ -1437,7 +1438,7 @@ function ledStat(){const R=ledRows();if(!R.length)return '<div class="empty" sty
   months.forEach(k=>{const [yy,mm]=k.split('-').map(Number);const inM=r=>+r.y===yy&&+r.m===mm;
     h+='<tr><th class="st">'+yy+'/'+mm+'</th>'+cols.map(c=>{const v=sum(r=>inM(r)&&(c==='（未分類）'?!r.cat:r.cat===c));return '<td class="'+(v?'':'na')+'">'+(v?money(v):'—')+'</td>'}).join('')+'<td><b>'+money(sum(inM))+'</b></td><td>'+money(sum(r=>inM(r)&&r.acct==='墊'))+'</td></tr>'});
   h+='<tr class="tot"><th class="st">總和</th>'+cols.map(c=>'<td><b>'+money(sum(r=>c==='（未分類）'?!r.cat:r.cat===c))+'</b></td>').join('')+'<td><b>'+money(sum(()=>true))+'</b></td><td><b>'+money(sum(r=>r.acct==='墊'))+'</b></td></tr></tbody></table></div>';
-  const open=R.filter(r=>r.acct==='墊'&&!r.done);h+='<div class="sech">還沒結的代墊</div>'+(open.length?'<div class="card"><div class="small">共 '+open.length+' 筆，$'+money(open.reduce((t,r)=>t+(Number(r.amt)||0),0))+'</div>'+open.map(r=>'<div class="lrow"><span>'+(+r.m)+'/'+r.d+'　'+esc([r.brand,r.item].filter(Boolean).join(' ')||r.cat||'')+'</span><b>$'+money(r.amt)+'</b></div>').join('')+'</div>':'<div class="small">代墊都結清了</div>');
+  const open=R.filter(r=>r.acct==='墊'&&!r.done);h+='<div class="sech">還沒結的代墊</div>'+(open.length?'<div class="card"><div class="small">共 '+open.length+' 筆，$'+money(open.reduce((t,r)=>t+(Number(r.amt)||0),0))+'</div>'+open.map(r=>'<div class="lrow"><span class="ld">'+yymd(r)+'</span><span class="li">'+esc([r.brand,r.item].filter(Boolean).join(' ')||r.cat||'')+'</span><span class="la">$'+money(r.amt)+'</span></div>').join('')+'</div>':'<div class="small">代墊都結清了</div>');
   return h}
 function ledRefreshPic(w){const x=w.querySelector('.fxin');if(!x)return;const r=ledRows().find(y=>y.key===w.dataset.lk)||{};ledReadDraft(w);const keep=Object.assign({},lDraft);x.innerHTML=ledEdit(r,w.dataset.lk==='new');lDraft=keep}
 function ledNew(){if(S.view!=='led'){S.view='led';render()}S.ltab='list';const t=new Date();const [y,m]=S.ym;const sameM=t.getFullYear()===y&&t.getMonth()===m;
