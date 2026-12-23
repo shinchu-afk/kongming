@@ -506,7 +506,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="fileIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v1.3', BUILD='2026-12-23 13:48';
+const APPVER='v1.4', BUILD='2026-12-23 13:52';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -515,7 +515,10 @@ const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>new Date(s+'T12:00:00');
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
-const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const hm0=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+// 時間的「分」只用 00 和 30（四捨五入到最近的半小時）
+function r30(t){const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);if(!m)return t||'';let h=+m[1],mi=+m[2];if(mi<15)mi=0;else if(mi<45)mi=30;else{mi=0;h=(h+1)%24}return pad(h)+':'+pad(mi)}
+const hm=d=>r30(hm0(d));
 const fmt=n=>{n=Number(n)||0;return Math.abs(n-Math.round(n))<0.05?String(Math.round(n)):(Math.round(n*10)/10).toFixed(1)};
 const kg2=n=>String(Math.round((Number(n)||0)*100)/100);
 const WD='日一二三四五六';
@@ -754,7 +757,7 @@ function hbars(o,color,pct){const a=Object.entries(o).sort((x,y)=>y[1]-x[1]);con
 function newForm(d){const k='乾乾';const fs=foodsOf(k);const lf=S.cfg.lastFood&&S.cfg.lastFood[k];
   return {date:d||(S.view==='cal'?S.selDay:S.view==='today'?S.day:ymd(new Date())),time:hm(new Date()),type:'food',edit:null,src:'手動',quick:'',img:null,pend:null,pi:-1,note:'',adding:null,touched:{},
     food:{kind:k,food:lf&&fs.some(f=>f.id===lf)?lf:(fs[0]?fs[0].id:''),u:0},water:{u:0},poop:{poo:'',tex:'',pee:''},med:{mk:'保健品',items:[],dose:''},abn:{items:[]},weight:{kg:''},text:''}}
-function loadEntry(f,e){f.type=e.type;f.date=e.date||f.date;f.time=e.time||f.time;f.text=e.text||'';
+function loadEntry(f,e){f.type=e.type;f.date=e.date||f.date;f.time=r30(e.time||f.time);f.text=e.text||'';
   if(e.type==='food'){f.food.kind=e.kind||'乾乾';const fo=foodOf(e.food);f.food.food=fo?e.food:f.food.food;if(!fo&&e.brand){const m=matchFood(e.brand,f.food.kind);if(m)f.food.food=m.id}f.food.u=Math.round((Number(e.g)||0)/unitOf(f.food.kind,foodOf(f.food.food))*100)/100}
   if(e.type==='water')f.water.u=Math.round((Number(e.ml)||0)/(Number(S.meta.unit.water)||5)*100)/100;
   if(e.type==='poop')f.poop={poo:e.poo||'',tex:e.tex||'',pee:e.pee||''};
@@ -786,7 +789,8 @@ function drawForm(){const f=S.form;if(!f)return;const multi=f.pend&&f.pi<0;
     paint(h);return}
   if(f.pi>=0)h+='<button class="back" id="pback">‹ 回到 '+f.pend.length+' 筆清單</button>';
   if(!f.edit)h+='<div class="chips tychips">'+TYPES.map(t=>'<button data-ty="'+t+'" class="'+(f.type===t?'on':'')+'"><b>'+ICON[t]+'</b>'+TNAME[t]+'</button>').join('')+'</div>';
-  h+='<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" id="fDate" value="'+esc(f.date)+'"></label><label class="fld"><span>時間</span><input class="inp" type="time" id="fTime" value="'+esc(f.time)+'"></label></div>';
+  const tt=r30(f.time||hm(new Date()));const th=+tt.slice(0,2),tm=tt.slice(3,5);
+  h+='<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" id="fDate" value="'+esc(f.date)+'"></label><div class="fld"><span>時間</span><div style="display:flex;gap:6px"><select class="sel" id="fH" style="margin:0;flex:1.4">'+Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(i===th?' selected':'')+'>'+(i<12?'上午 ':'下午 ')+((i%12)||12)+' 點</option>').join('')+'</select><select class="sel" id="fM" style="margin:0;flex:1">'+['00','30'].map(m=>'<option'+(m===tm?' selected':'')+'>'+m+'</option>').join('')+'</select><span style="align-self:center;color:var(--mute)">分</span></div></div></div>';
   h+=typeBody(f);
   if(f.type!=='note')h+='<label class="fld"><span>備註（可不填）</span><input class="inp" id="fText" value="'+esc(f.text)+'"></label>';
   const photo=f.img||(f.edit&&S.imgs[f.edit]);
@@ -823,7 +827,7 @@ function typeBody(f){const t=f.type;let h='';const s=dayStats(f.date);
   if(t==='note')h+='<label class="fld"><span>內容</span><textarea class="inp" id="fText" rows="3" placeholder="今天想記下的事">'+esc(f.text)+'</textarea></label>';
   return h}
 function readForm(){const f=S.form;if(!f)return;const g=id=>$('#'+id);
-  if(g('fDate'))f.date=g('fDate').value||f.date;if(g('fTime'))f.time=g('fTime').value;if(g('fText'))f.text=g('fText').value;if(g('fDose'))f.med.dose=g('fDose').value;if(g('fKg'))f.weight.kg=g('fKg').value}
+  if(g('fDate'))f.date=g('fDate').value||f.date;if(g('fH'))f.time=pad(+g('fH').value)+':'+g('fM').value;if(g('fText'))f.text=g('fText').value;if(g('fDose'))f.med.dose=g('fDose').value;if(g('fKg'))f.weight.kg=g('fKg').value}
 function bindForm(){const s=$('#sheet'),f=S.form;
   s.onclick=ev=>{const b=ev.target.closest('button,input[type=checkbox]');if(!b)return;const d=b.dataset;
     if(b.id==='fx')return closeSheet();
@@ -878,7 +882,7 @@ function formToEntry(f,lax){const e={date:f.date,time:f.time||hm(new Date()),cat
   if(f.type==='weight'){const kg=parseFloat(f.weight.kg);if(!(kg>0))return err('請填體重');e.kg=kg}
   if(f.type==='note'){if(!String(f.text).trim())return err('請先打字');e.text=f.text.trim()}
   return e}
-function commit(e,img){const now=Date.now();const old=e.id?S.entries.find(x=>x.id===e.id):null;e.id=e.id||uid();e.ts=old?old.ts:now;e.upd=now;if(old){e.cat=old.cat||e.cat;if(e.photo===undefined&&old.photo)e.photo=old.photo}
+function commit(e,img){const now=Date.now();if(e.time)e.time=r30(e.time);const old=e.id?S.entries.find(x=>x.id===e.id):null;e.id=e.id||uid();e.ts=old?old.ts:now;e.upd=now;if(old){e.cat=old.cat||e.cat;if(e.photo===undefined&&old.photo)e.photo=old.photo}
   delete e._on;S.entries=S.entries.filter(x=>x.id!==e.id);S.entries.push(e);if(img)S.imgs[e.id]=img;
   if(e.type==='food'){S.cfg.lastFood=S.cfg.lastFood||{};S.cfg.lastFood[e.kind]=e.food}upsertQ(e.id,e)}
 async function saveForm(){const f=S.form;if(!f)return;readForm();
@@ -898,7 +902,7 @@ function cnNum(s){const m={零:0,〇:0,一:1,二:2,兩:2,三:3,四:4,五:5,六:6
   for(const ch of s){if(ch in m)t=m[ch];else if(ch==='十'){n+=(t||1)*10;t=0}else if(ch==='百'){n+=(t||1)*100;t=0}else if(ch==='半')return n+t+0.5}return n+t}
 const NUM='(\\d+(?:\\.\\d+)?|[零〇一二兩三四五六七八九十百半]+)';
 function timeOf(s){let m=s.match(/(凌晨|早上|上午|中午|下午|傍晚|晚上|睡前)?\s*(\d{1,2})\s*[點:：時]\s*(半|\d{1,2})?/);
-  if(m){let h=+m[2],mi=m[3]==='半'?30:(m[3]?+m[3]:0);if(/下午|傍晚|晚上|睡前/.test(m[1]||'')&&h<12)h+=12;if(m[1]==='中午'&&h<11)h+=12;return pad(h)+':'+pad(mi)}
+  if(m){let h=+m[2],mi=m[3]==='半'?30:(m[3]?+m[3]:0);if(/下午|傍晚|晚上|睡前/.test(m[1]||'')&&h<12)h+=12;if(m[1]==='中午'&&h<11)h+=12;return r30(pad(h%24)+':'+pad(mi))}
   const w=s.match(/凌晨|早上|上午|中午|下午|傍晚|晚上|睡前/);if(w)return {凌晨:'05:00',早上:'08:00',上午:'10:00',中午:'12:00',下午:'15:00',傍晚:'18:00',晚上:'20:00',睡前:'22:00'}[w[0]];return ''}
 function parseLocal(text,today){today=today||ymd(new Date());const out=[];if(!text||!text.trim())return out;
   let date=today;if(/前天/.test(text))date=addD(today,-2);else if(/昨天|昨晚|昨日/.test(text))date=addD(today,-1);
