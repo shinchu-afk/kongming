@@ -710,7 +710,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.7', BUILD='2026-12-23 17:47';
+const APPVER='v3.8', BUILD='2026-12-23 17:54';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1401,13 +1401,13 @@ function ledQueue(op){op.cid=op.cid||uid('l');S.lq=S.lq||[];
   S.lq.push(op);ledApplyLocal(op);save();soonLed()}
 let ledT=null;function soonLed(){clearTimeout(ledT);ledT=setTimeout(()=>ledgerSync(false),800)}
 async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops=(S.lq||[]).slice();
-  try{const r=await call({action:'ledger',ops});S.ledOn=!!r.on;S.ledErr='';
+  try{const r=await call({action:'ledger',ops});S.ledOn=!!r.on;S.ledErr='';ledgerSync.retry=0;
     if(r.on){const bad=(r.res||[]).filter(x=>!x.ok);const done=new Set((r.res||[]).map(x=>x.cid));S.lq=(S.lq||[]).filter(o=>!done.has(o.cid));
       S.ledger={on:1,name:r.name,url:r.url,rows:r.rows||[],at:Date.now()};(S.lq||[]).forEach(ledApplyLocal);
-      if(bad.length)toast('記帳有 '+bad.length+' 筆沒存進去：'+bad[0].err);else if(loud)toast('記帳同步好了')}
+      if(bad.length)toast('記帳有 '+bad.length+' 筆沒存進去：'+bad[0].err);else if(loud&&!r.busy)toast('記帳同步好了');if(r.busy&&(S.lq||[]).length)setTimeout(()=>ledgerSync(false),8000)}
     else{S.ledger=S.ledger||{rows:[]};S.ledger.on=0}
     save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
-  catch(e){S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
+  catch(e){if(/鎖定|lock/i.test(e.message)&&(ledgerSync.retry=(ledgerSync.retry||0)+1)<=4){lBusy=false;setTimeout(()=>ledgerSync(loud),5000);return}ledgerSync.retry=0;S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
 function ledLine2(r){const tag=[r.cat||'未分類',r.brand].filter(Boolean).join(' ');const rest=[r.item,[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean).join(' · ');return '<span class="ltag">'+esc(tag)+'</span>'+(rest?'<span class="lrest">'+esc(rest)+'</span>':'')}
 function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
 function yymd(r){return String(r.y).slice(-2)+'/'+pad(+r.m||0)+(r.d?'/'+pad(+r.d):'')}
