@@ -626,7 +626,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.5', BUILD='2026-12-23 15:12';
+const APPVER='v2.5', BUILD='2026-12-23 15:16';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1302,7 +1302,7 @@ function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'
   return h+'<div class="acts"><button class="btn d" data-mdel="'+e.id+'">刪除</button><button class="btn p" data-mdone="1">完成</button></div>'}
 function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').slice().reverse(),vets=L.filter(e=>e.type==='vet');
   let h='<div class="fbar mbar"><button class="btn p" data-mn="shot">'+ICO.pic+' 截圖建檔</button><button class="btn" data-mn="cam">'+ICO.cam+' 拍照</button><button class="btn" data-mn="vet">＋ 看醫生</button><button class="btn" data-mn="lab">＋ 血檢指數</button></div>'+
-    '<div class="small" style="margin:-2px 0 10px">截一張檢驗單或看診單，會自動分成「看醫生」或「血檢指數」並填好（需要 Gemini 金鑰）。</div><div class="busy mbusy"><i class="sp"></i><span>讀取中…</span></div>';
+    '<div class="small" style="margin:-2px 0 10px">'+(aiOn()?'截一張檢驗單或看診單，會自動分成「看醫生」或「血檢指數」並填好。':cloudOn()?'截圖建檔還不能用：接收程式還沒讀到 Gemini 金鑰。金鑰加好後，請換上新版接收程式並按右上的同步。':'接上雲端試算表和 Gemini 金鑰後，就能截圖建檔。')+'</div><div class="busy mbusy"><i class="sp"></i><span>讀取中…</span></div>';
   h+='<div class="sech">指數趨勢</div>';
   const core=LABK.filter(x=>x[0]!=='kg'&&labs.some(e=>isFinite(parseFloat(e[x[0]]))));
   const extN=[];labs.forEach(e=>Object.keys(e.ext||{}).forEach(k=>{if(!extN.includes(k)&&isFinite(parseFloat(e.ext[k].v)))extN.push(k)}));
