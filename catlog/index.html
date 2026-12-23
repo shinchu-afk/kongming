@@ -680,6 +680,12 @@ button:active{transform:scale(.97)}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;background:var(--pri);color:#fff;border:0;border-radius:20px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;box-shadow:0 6px 20px -6px rgba(0,0,0,.35);animation:swin .4s cubic-bezier(.16,1,.3,1)}
 :root[data-style=sky] #updBar{background:#2f78b7}
 .ltag.to{color:#c8571f;background:rgba(232,120,60,.12)}.ltag.tb{color:#2667b5;background:rgba(47,120,183,.12)}.ltag.tr{color:#c0392b;background:rgba(192,57,43,.11)}.ltag.tg{color:#2e8b57;background:rgba(46,139,87,.12)}.ltag.tp{color:#7b4bb7;background:rgba(123,75,183,.12)}.ltag.ty{color:#a07800;background:rgba(214,170,0,.15)}.ltag.tn{color:#6b7280;background:rgba(107,114,128,.12)}
+.dsec{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.08em;margin:14px 2px 6px}.dsec:first-child{margin-top:2px}.dsec span{color:#c8571f;letter-spacing:0}
+.dmed,.dled{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;color:var(--ink)}
+.dmed .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:20px}.dmed .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dmed b{font-size:15px}.dmed b small{font-weight:400;color:var(--mute);margin-left:4px}
+.dmed i{font-style:normal;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmed em{font-style:normal;font-size:13px;font-weight:700;color:#c8571f;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 7px;align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dled .lrest{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dled b{flex:none;font-size:15px}
+.dtot .sp b{color:#c8571f}
 </style>
 </head>
 <body>
@@ -711,7 +717,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.8', BUILD='2026-12-23 18:05';
+const APPVER='v3.9', BUILD='2026-12-23 18:09';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -937,16 +943,25 @@ function renderCal(){const [y,m]=S.ym;const first=new Date(y,m,1);const start=ne
       (s.abn.length?'<i class="ab"></i>':'')+'</button>'}
   $('#month').innerHTML=h;
   const L=dayList(S.selDay);const s=dayStats(S.selDay);const dt=pd(S.selDay);
-  $('#calDay').innerHTML='<div class="dh"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+'</span><small>'+(s.kcal?fmt(s.kcal)+' kcal'+(s.target?'（'+Math.round(s.pct)+'%）':''):'')+(s.water?'　水 '+fmt(s.water)+' ml':'')+'</small></div>'+(L.map(itemHtml).join('')||'<div class="empty" style="padding:10px">這天沒有記錄，按「＋」可以補記這天</div>')}
+  $('#calDay').innerHTML='<div class="dh"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+'</span><small>'+(s.kcal?fmt(s.kcal)+' kcal'+(s.target?'（'+Math.round(s.pct)+'%）':''):'')+(s.water?'　水 '+fmt(s.water)+' ml':'')+'</small></div>'+dayAll(S.selDay,'<div class="empty" style="padding:10px">這天沒有記錄，按「＋」可以補記這天</div>')}
 function lunarTxt(d){try{const ps=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'}).formatToParts(d);const mp=(ps.find(p=>p.type==='month')||{}).value||'';const dy=parseInt((ps.find(p=>p.type==='day')||{}).value,10);
   const mn=parseInt(String(mp).replace(/\D/g,''),10);if(!mn||!dy)return '';const leap=/bis|L/i.test(mp);
   const M=['正','二','三','四','五','六','七','八','九','十','冬','臘'][mn-1]+'月';const C=['一','二','三','四','五','六','七','八','九','十'];
   const D=dy<=10?'初'+C[dy-1]:dy<20?'十'+C[dy-11]:dy===20?'二十':dy<30?'廿'+C[dy-21]:'三十';return '農曆'+(leap?'閏':'')+M+D}catch(e){return ''}}
 function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date());
-  return '<span class="dbig'+(k===today?' t':'')+'" id="dyN">'+d.getDate()+'</span><span class="dmeta"><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+(k===today?'<em>今天</em>':'')+'</b><span>'+lunarTxt(d)+(s.list.length?'　'+s.list.length+' 筆':'')+'</span>'+
-    '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span></span></span>'}
+  return '<span class="dbig'+(k===today?' t':'')+'" id="dyN">'+d.getDate()+'</span><span class="dmeta"><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+(k===today?'<em>今天</em>':'')+'</b><span>'+lunarTxt(d)+((s.list.length+dayLed(k).length)?'　'+(s.list.length+dayLed(k).length)+' 筆':'')+'</span>'+
+    '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span>'+(()=>{const t=dayLed(k).filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);return t?'<span class="sp"><i>消費</i><b>$'+money(t)+'</b></span>':''})()+'</span></span>'}
+function dayLed(k){const d=pd(k);return ledRows().filter(r=>+r.y===d.getFullYear()&&+r.m===d.getMonth()+1&&+r.d===d.getDate())}
+function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):(e.symptom||'');const rx=!t&&(e.drugs||e.advice)?[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　'):'';
+  return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
+function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag tg">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest">'+esc([r.item,r.note].filter(Boolean).join(' · '))+'</span><b>$'+money(r.amt)+'</b>')+'</button>'}
+function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.filter(e=>!isMed(e));const lr=dayLed(k);let h='';
+  if(med.length)h+='<div class="dsec">🏥 醫療</div>'+med.map(medRow).join('');
+  if(oth.length)h+=(med.length||lr.length?'<div class="dsec">🍽 日常</div>':'')+oth.map(itemHtml).join('');
+  if(lr.length){const t=lr.filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);h+='<div class="dsec">💰 消費'+(t?'<span>$'+money(t)+'</span>':'')+'</div>'+lr.map(ledRow).join('')}
+  return h||emptyMsg}
 function dayBody(k){const L=dayList(k);const s=dayStats(k);const ab=[];s.abn.forEach(e=>(e.items||[]).forEach(i=>ab.push(i)));
-  return (ab.length?'<div class="tg2" style="margin:0 0 8px">'+ab.map(a=>'<span class="bad">'+esc(a)+'</span>').join('')+'</div>':'')+(L.length?L.map(itemHtml).join(''):'<div class="empty">這天沒有記錄<br>按下面「在這天記一筆」可以補記</div>')}
+  return (ab.length?'<div class="tg2" style="margin:0 0 8px">'+ab.map(a=>'<span class="bad">'+esc(a)+'</span>').join('')+'</div>':'')+dayAll(k,'<div class="empty">這天沒有記錄<br>按下面「在這天記一筆」可以補記</div>')}
 function openDay(k,cell,dir){S.dayOpen=k;S.selDay=k;
   const isOpen=$('#scrim').classList.contains('on')&&$('#sheet').classList.contains('ds');
   if(!isOpen){const sh=openSheet('<div class="grab"></div><div class="dhd" id="dyH">'+dayHead(k)+'</div><div id="dyList">'+dayBody(k)+'</div><div class="dyadd"><button class="nv" data-dn="-1" aria-label="前一天">‹</button><button id="dyAdd">在這天記一筆</button><button class="nv" data-dn="1" aria-label="後一天">›</button></div>','ds');
@@ -956,8 +971,10 @@ function openDay(k,cell,dir){S.dayOpen=k;S.selDay=k;
   $('#dyList').querySelectorAll('.itw').forEach((w,i)=>w.style.setProperty('--d',(dir||isOpen?40:220)+Math.min(i,8)*55+'ms'));
   restoreExp()}
 function shiftDay(n){const k=addD(S.dayOpen,n);openId=null;openDay(k,null,n);const d=pd(k);if(d.getMonth()!==S.ym[1]){S.ym=[d.getFullYear(),d.getMonth()];render()}}
+function dayGo(t){const m=t.closest('[data-mgo]');if(m){const id=m.dataset.mgo;if($('#scrim').classList.contains('on'))closeSheet();mOpen=id;S.mtab='list';S.view='med';render();setTimeout(()=>{const c=document.querySelector('#pMed .mdb.open');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})},80);return true}
+  const l=t.closest('[data-lgoto]');if(l){const k=l.dataset.lgoto;if($('#scrim').classList.contains('on'))closeSheet();S.view='led';S.ltab='list';lOpen=null;render();setTimeout(()=>{const w=document.querySelector('#pLed .ldb[data-lk="'+CSS.escape(k)+'"]');if(w){ledOpenCard(w);if(w.scrollIntoView)w.scrollIntoView({block:'center'})}},80);return true}return false}
 function bindDay(sh){
-  sh.onclick=ev=>{const xb=ev.target.closest('.xa button,.xr button');if(xb)return expAction(xb);const it=ev.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
+  sh.onclick=ev=>{if(dayGo(ev.target))return;const xb=ev.target.closest('.xa button,.xr button');if(xb)return expAction(xb);const it=ev.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
     const nv=ev.target.closest('[data-dn]');if(nv)return shiftDay(+nv.dataset.dn);if(ev.target.closest('#dyAdd')){const k=S.dayOpen;openAdd({date:k});S.form.back=k}};
   let x0=0,y0=0,ax='',top0=0;
   sh.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;ax='';top0=$('#dyList')?$('#dyList').scrollTop:0},{passive:true});
@@ -1692,6 +1709,7 @@ $('#ttl').onclick=()=>{const t=new Date();S.day=ymd(t);S.ym=[t.getFullYear(),t.g
 $('#bSet').onclick=()=>openSettings();$('#bSync').onclick=()=>sync(true);
 $('#fab').onclick=()=>{if(S.view==='led')return ledNew();openAdd({})};$('#mic').onclick=()=>openAdd({start:'voice'});
 document.querySelector('main').addEventListener('click',e=>{
+  if(e.target.closest('#calDay')&&dayGo(e.target))return;
   const xb=e.target.closest('.xa button,.xr button');if(xb)return expAction(xb);
   const it=e.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
   const sn=e.target.closest('[data-sn]');if(sn){S.statN=+sn.dataset.sn;render.last='';render();return}
