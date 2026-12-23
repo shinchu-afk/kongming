@@ -642,6 +642,25 @@ button:active{transform:scale(.97)}
 .ford button{width:28px;height:26px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--mute);font-size:10px;line-height:1}
 .ford button:hover{color:var(--pri);border-color:var(--pri)}
 .fct{padding-right:70px}
+
+/* 記帳 */
+.lbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lbar .small{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldb{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}.ldb.open{border-color:var(--pri)}
+.lcard{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:none;border:0;font:inherit;color:var(--ink);text-align:left}
+.ltx{flex:1;min-width:0;display:flex;flex-direction:column}.ltx b{font-size:16px;font-variant-numeric:tabular-nums}.ltx i{font-style:normal;font-size:13.5px;color:var(--ink);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ltx i.ln{color:var(--mute);opacity:1;font-size:12.5px}
+.lp{font-style:normal;font-size:11px;color:var(--sun);font-weight:500;margin-left:8px}
+.lam{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.lam b{font-size:17px;font-variant-numeric:tabular-nums}.lam b.neg{color:var(--inc)}
+.lt{font-style:normal;font-size:11px;padding:1px 6px;border-radius:8px;background:rgba(232,120,60,.12);color:#c8571f}.lt.ok{background:rgba(60,150,90,.12);color:var(--inc)}
+.ldb .chev{width:16px;height:16px;color:var(--mute);transition:transform .2s}.ldb.open .chev{transform:rotate(90deg)}
+.ldx .fxin{padding:10px 12px 12px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px}
+.lflags{display:flex;align-items:flex-end;gap:8px;margin:4px 0 10px}.lflags>button{border:1px solid var(--line);border-radius:10px;padding:10px 10px;background:none;font:inherit;font-size:13.5px;color:var(--ink);white-space:nowrap}
+.lflags>button.on{border-color:#c8571f;color:#c8571f;background:rgba(232,120,60,.10);font-weight:600}
+.lgt tr.tot th,.lgt tr.tot td{border-top:2px solid var(--line)}
+.lrow{display:flex;justify-content:space-between;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}.lrow b{font-variant-numeric:tabular-nums}
+:root[data-style] .ldb{border-radius:3px}:root[data-style=sky] .ldb{border-radius:12px;background:#fff;border-color:#d6e8f7}
+#nav button{font-size:clamp(12px,3.4vw,14px);letter-spacing:.08em}
+.lpic{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.lpic img{width:100%;max-height:220px;object-fit:contain;border-radius:8px;border:1px solid var(--line)}.lpic .btn{font-size:13px;padding:8px 10px;display:flex;gap:4px;align-items:center}.lpic svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -653,7 +672,7 @@ button:active{transform:scale(.97)}
   <button class="ib" id="bSync" aria-label="同步"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12A8 8 0 0 1 18.3 7.1"/><path d="M18.5 3v4.3h-4.3M5.5 21v-4.3h4.3"/></svg><i class="dot" id="syncDot"></i></button>
   <button class="ib" id="bSet" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4z"/></svg></button>
 </header>
-<nav id="nav"><button data-v="today" aria-pressed="true">今日</button><button data-v="cal" aria-pressed="false">月曆</button><button data-v="stat" aria-pressed="false">統計</button><button data-v="food" aria-pressed="false">食物</button><button data-v="med" aria-pressed="false">醫療</button></nav>
+<nav id="nav"><button data-v="today" aria-pressed="true">今日</button><button data-v="cal" aria-pressed="false">月曆</button><button data-v="stat" aria-pressed="false">統計</button><button data-v="food" aria-pressed="false">食物</button><button data-v="med" aria-pressed="false">醫療</button><button data-v="led" aria-pressed="false">記帳</button></nav>
 <div class="catbar" id="catbar" hidden></div>
 <div id="sum"><div><span id="sL1">熱量</span><b id="s1">0</b></div><div class="i"><span id="sL2">達成</span><b id="s2">0</b></div><div><span id="sL3">喝水</span><b id="s3">0</b></div></div>
 <div id="bar"><span id="barTx"></span><button id="barBtn"></button></div>
@@ -661,7 +680,7 @@ button:active{transform:scale(.97)}
   <div class="pane on" id="pToday"></div>
   <div class="pane" id="pCal"><div class="wk"><span class="s0">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="s6">六</span></div><div id="month"></div><div id="calDay"></div></div>
   <div class="pane" id="pStat"></div>
-  <div class="pane" id="pFood"></div><div class="pane" id="pMed"></div>
+  <div class="pane" id="pFood"></div><div class="pane" id="pMed"></div><div class="pane" id="pLed"></div>
   <button id="mic" aria-label="用說的記"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button id="fab" aria-label="記一筆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   <footer id="foot"></footer>
@@ -673,7 +692,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.2', BUILD='2026-12-23 16:35';
+const APPVER='v3.3', BUILD='2026-12-23 17:13';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -802,14 +821,16 @@ function render(){
   const cb=$('#catbar');if(S.meta.cats.length>1){cb.hidden=false;cb.innerHTML=S.meta.cats.map(c=>'<button data-cat="'+c.id+'" class="'+(c.id===S.cat?'on':'')+'">🐾 '+esc(c.name)+'</button>').join('')}else cb.hidden=true;
   setSumBar();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
-  ['today','cal','stat','food','med'].forEach(v=>{const pn=$('#p'+PN[v]);const was=pn.classList.contains('on');pn.classList.toggle('on',v===S.view);if(v===S.view&&!was){pn.classList.remove('swin');pn.offsetWidth;pn.classList.add('swin')}});
-  if(S.view==='today')renderToday();else if(S.view==='cal')renderCal();else if(S.view==='food')renderFood();else if(S.view==='med')renderMed();else renderStat();foot();
+  ['today','cal','stat','food','med','led'].forEach(v=>{const pn=$('#p'+PN[v]);const was=pn.classList.contains('on');pn.classList.toggle('on',v===S.view);if(v===S.view&&!was){pn.classList.remove('swin');pn.offsetWidth;pn.classList.add('swin')}});
+  if(S.view==='today')renderToday();else if(S.view==='cal')renderCal();else if(S.view==='food')renderFood();else if(S.view==='med')renderMed();else if(S.view==='led')renderLed();else renderStat();foot();
   const pn=$('#p'+PN[S.view]);const key=S.view+S.day+S.ym.join('-');
   if(pn&&render.last!==key){stagger(pn);render.last=key}else if(pn)pn.querySelectorAll('.itw,.card,.tile,.hero').forEach(el=>el.style.animation='none');
   restoreExp()}
 function setSumBar(){
   if(S.view==='today'){const s=dayStats(S.day);$('#sL1').textContent='熱量';$('#s1').textContent=fmt(s.kcal)+' kcal';$('#sL2').textContent='達成';$('#s2').textContent=s.target?Math.round(s.pct)+'%':'—';$('#sL3').textContent='喝水';$('#s3').textContent=fmt(s.water)+' ml'}
   else if(S.view==='food'){const fs=S.foods.filter(f=>!f.off);const n=k=>fs.filter(f=>f.kind===k).length+' 種';$('#sL1').textContent='乾乾';$('#s1').textContent=n('乾乾');$('#sL2').textContent='罐罐';$('#s2').textContent=n('罐罐');$('#sL3').textContent='點心';$('#s3').textContent=n('點心')}
+  else if(S.view==='led'){const [y,m]=S.ym;const R=ledRows();const mo=R.filter(r=>+r.y===y&&+r.m===m+1);const sum=a=>a.reduce((t,r)=>t+(Number(r.amt)||0),0);
+    $('#sL1').textContent=(m+1)+'月花費';$('#s1').textContent='$'+money(sum(mo));$('#sL2').textContent=(m+1)+'月代墊';$('#s2').textContent='$'+money(sum(mo.filter(r=>r.acct==='墊')));$('#sL3').textContent='還沒結的代墊';$('#s3').textContent='$'+money(sum(R.filter(r=>r.acct==='墊'&&!r.done)))}
   else if(S.view==='med'){const L=medList();const v=L.filter(e=>e.type==='vet'),b=L.filter(e=>e.type==='lab');$('#sL1').textContent='看醫生';$('#s1').textContent=v.length+' 次';$('#sL2').textContent='血檢';$('#s2').textContent=b.length+' 次';$('#sL3').textContent='最近一次';$('#s3').textContent=L[0]?(+L[0].date.slice(5,7))+'/'+(+L[0].date.slice(8)):'—'}
   else{const [y,m]=S.ym;const n=new Date(y,m+1,0).getDate();let k=0,w=0,dn=0,hit=0;for(let i=1;i<=n;i++){const s=dayStats(y+'-'+pad(m+1)+'-'+pad(i));if(s.list.length){dn++;k+=s.kcal;w+=s.water;if(s.target&&s.pct>=100)hit++}}
     $('#sL1').textContent='平均熱量';$('#s1').textContent=dn?fmt(k/dn)+' kcal':'—';$('#sL2').textContent='達標天數';$('#s2').textContent=hit+' / '+dn;$('#sL3').textContent='平均喝水';$('#s3').textContent=dn?fmt(w/dn)+' ml':'—'}}
@@ -841,7 +862,7 @@ function renderToday(){const d=S.day;const L=dayList(d);
 
 /* 一筆：點了原地展開／收合（同記帳） */
 let openId=null;
-const PN={today:'Today',cal:'Cal',stat:'Stat',food:'Food',med:'Med'};
+const PN={today:'Today',cal:'Cal',stat:'Stat',food:'Food',med:'Med',led:'Led'};
 function itemHtml(e){const t=entTitle(e);const un=cloudOn()&&S.queue.some(o=>o.id===e.id);
   const sub=[t[0],t[1],e.text&&e.type!=='note'?e.text:'',e.src&&e.src!=='手動'?e.src:''].filter(Boolean).join(' · ');
   return '<div class="itw" data-id="'+esc(e.id)+'"><button class="it">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+(e.type==='food'&&KICON[e.kind]||ICON[e.type])+'</span><span class="tx"><div class="t1 tm">'+esc(e.time||'—')+(e.photo||S.imgs[e.id]?' 📎':'')+'</div><div class="t2">'+esc(sub)+'</div></span><span class="am">'+esc(entAmt(e))+'</span>'+CHEV+'</button><div class="ix"></div></div>'}
@@ -1341,6 +1362,90 @@ el.addEventListener('change',ev=>{const i=ev.target;const d=i.dataset;
 bindFood($('#pFood'));
 
 
+
+/* ---------- 多多記帳（接另一份記帳試算表的「總表」） ---------- */
+const LCAT=['飲食','醫療','用品','交通','其他'];
+let lOpen=null,lDraft=null,lBusy=false;
+function money(n){n=Math.round((Number(n)||0)*100)/100;return n.toLocaleString('en-US')}
+function ledRows(){const L=(S.ledger&&S.ledger.rows)||[];return L}
+function ledSorted(){return ledRows().slice().sort((a,b)=>((+b.y)-(+a.y))||((+b.m)-(+a.m))||((+b.d||0)-(+a.d||0))||String(b.inv||'').localeCompare(String(a.inv||''),undefined,{numeric:true})||(b.row||0)-(a.row||0))}
+function ledApplyLocal(op){S.ledger=S.ledger||{rows:[]};const R=S.ledger.rows;
+  if(op.op==='add')R.push(Object.assign({key:'c:'+op.cid,pend:1,_img:op.img?1:0},op.data));
+  else{const i=R.findIndex(r=>r.key===op.key);if(i<0)return;if(op.op==='del')R.splice(i,1);else Object.assign(R[i],op.data,{pend:1})}}
+function ledQueue(op){op.cid=op.cid||uid('l');S.lq=S.lq||[];
+  if(op.key&&op.key.startsWith('c:')){const a=S.lq.find(o=>o.op==='add'&&'c:'+o.cid===op.key);if(a){if(op.op==='del')S.lq=S.lq.filter(o=>o!==a);else Object.assign(a.data,op.data);ledApplyLocal(op);save();soonLed();return}}
+  S.lq.push(op);ledApplyLocal(op);save();soonLed()}
+let ledT=null;function soonLed(){clearTimeout(ledT);ledT=setTimeout(()=>ledgerSync(false),800)}
+async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops=(S.lq||[]).slice();
+  try{const r=await call({action:'ledger',ops});S.ledOn=!!r.on;
+    if(r.on){const bad=(r.res||[]).filter(x=>!x.ok);const done=new Set((r.res||[]).map(x=>x.cid));S.lq=(S.lq||[]).filter(o=>!done.has(o.cid));
+      S.ledger={on:1,name:r.name,url:r.url,rows:r.rows||[],at:Date.now()};(S.lq||[]).forEach(ledApplyLocal);
+      if(bad.length)toast('記帳有 '+bad.length+' 筆沒存進去：'+bad[0].err);else if(loud)toast('記帳同步好了')}
+    else{S.ledger=S.ledger||{rows:[]};S.ledger.on=0}
+    save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
+  catch(e){if(loud)toast('記帳還沒同步：'+e.message)}finally{lBusy=false}}
+function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
+function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=(+r.m)+'/'+(r.d||'?')+(r.d?' 週'+WD[d.getDay()]:'');
+  return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i>'+esc(ledLine(r))+'</i>'+(r.note?'<i class="ln">'+esc(r.note)+'</i>':'')+'</span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
+function ledOpts(k,extra){const set=new Set(extra||[]);ledRows().forEach(r=>{if(r[k])set.add(String(r[k]))});return [...set].filter(Boolean)}
+function ledEdit(r,isNew){const D=lDraft;const dv=D.y?D.y+'-'+pad(+D.m||1)+'-'+pad(+D.d||1):ymd(new Date());
+  const inp=(k,n,ph,list,mode)=>'<label class="fld"><span>'+n+'</span><input class="inp" data-lf="'+k+'" value="'+esc(D[k]==null?'':D[k])+'" placeholder="'+(ph||'')+'"'+(list?' list="dl_'+k+'"':'')+(mode?' inputmode="'+mode+'"':'')+'></label>';
+  const cats=ledOpts('cat',LCAT);
+  let h='<div class="fedh">'+(isNew?'記一筆帳（填好按最下面「完成」）':'修改這一筆（改完按最下面「完成」）')+'</div>';
+  h+='<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" data-lf="date" value="'+dv+'"></label>'+inp('amt','金額','例如 529','', 'decimal')+'</div>';
+  h+='<span class="fl">類別</span><div class="pills">'+cats.map(c=>'<button data-lcat="'+esc(c)+'" class="'+(D.cat===c?'on':'')+'">'+esc(c)+'</button>').join('')+'</div>';
+  h+='<div class="row2">'+inp('brand','品牌','例如 皇家',1)+inp('item','品項','例如 11+',1)+'</div>';
+  h+='<div class="row3">'+inp('wt','重量','例如 85g',1)+inp('qty','數量','1','', 'decimal')+inp('plat','平台','例如 momo',1)+'</div>';
+  h+=inp('note','備註（可不填）','例如 42 元/罐');
+  h+='<div class="lflags"><button data-lacct="1" class="'+(D.acct==='墊'?'on':'')+'">代墊（歸帳：墊）</button><label class="fld" style="margin:0;flex:1"><span>已結帳</span><input class="inp" data-lf="done" value="'+esc(D.done||'')+'" placeholder="例如 1214結"></label><button data-ldone="1">今天結</button></div>';
+  h+='<span class="fl">發票照片</span><div class="lpic">'+(typeof D._img==='string'?'<img src="data:image/jpeg;base64,'+D._img+'">':'')+(D.pic&&typeof D._img!=='string'?'<button class="lnk" data-lpicopen="1">打開已存的發票照片</button>':'')+'<button class="btn" data-lpic="cam">'+ICO.cam+' 拍照</button><button class="btn" data-lpic="gal">'+ICO.pic+' 相簿</button>'+(typeof D._img==='string'?'<button class="btn" data-lpicx="1">不附</button>':'')+'</div>';
+  if(!isNew&&r.inv)h+='<div class="small">發票編號 '+esc(r.inv)+'</div>';
+  h+=['brand','item','wt','plat'].map(k=>'<datalist id="dl_'+k+'">'+ledOpts(k,k==='brand'?S.foods.map(f=>f.brand).filter(b=>b&&!/未指定/.test(b)):[]).map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>').join('');
+  return h+'<div class="acts">'+(isNew?'<button class="btn" data-lcancel="1">取消</button>':'<button class="btn d" data-ldel="1">刪除</button>')+'<button class="btn p" data-ldone2="1">完成</button></div>'}
+function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.ym;
+  let h='<div class="seg mseg">'+[['list','清單'],['stat','統計']].map(([k,t])=>'<button data-ltab="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
+  if(!cloudOn()||(!S.ledOn&&!(S.ledger&&S.ledger.on))){h+='<div class="empty" style="padding:22px 6px;line-height:1.8">'+(cloudOn()?'記帳要換上新版接收程式才能用<br><span class="small">換好後按右上的同步。舊的記帳資料可以在試算表選「貓咪日常 &gt; 匯入舊的記帳試算表」一次搬過來。</span>':'記帳要先接上雲端試算表<br><span class="small">照「設定步驟」接好試算表後，記帳會存在同一份試算表的「記帳」頁。</span>')+'</div>';P.innerHTML=h;return}
+  if(tab==='list'){h+='<div class="lbar"><button class="btn p" data-lnew="1">＋ 記一筆帳</button><span class="small">'+(S.ledger&&S.ledger.name?esc(S.ledger.name):'')+(S.ledger&&S.ledger.at?'・'+hm(new Date(S.ledger.at)):'')+'</span><button class="btn" data-lsync="1">同步</button></div>';
+    const L=ledSorted().filter(r=>+r.y===y&&+r.m===m+1);
+    if(lOpen==='new')h+='<div class="ldb open new" data-lk="new"><div class="ldx"><div class="fxin">'+ledEdit({},true)+'</div></div></div>';
+    h+=L.length?L.map(r=>'<div class="ldb'+(lOpen===r.key?' open':'')+'" data-lk="'+esc(r.key)+'">'+ledCard(r)+'<div class="ldx">'+(lOpen===r.key?'<div class="fxin">'+ledEdit(r,false)+'</div>':'')+'</div></div>').join(''):'<div class="empty" style="padding:22px 0">'+(m+1)+' 月還沒有記帳<br>左右滑或按上方箭頭看別的月份</div>'}
+  else h+=ledStat();
+  P.innerHTML=h+'<input type="file" accept="image/*" id="ledIn" hidden>';const fi=$('#ledIn');fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}
+function ledStat(){const R=ledRows();if(!R.length)return '<div class="empty" style="padding:22px 0">還沒有記帳資料</div>';
+  const months=[...new Set(R.map(r=>(+r.y)+'-'+pad(+r.m)))].sort().reverse();const cats=ledOpts('cat',LCAT).filter(c=>R.some(r=>(r.cat||'')===c));const hasBlank=R.some(r=>!r.cat);
+  const cols=cats.concat(hasBlank?['（未分類）']:[]);const sum=(f)=>R.filter(f).reduce((t,r)=>t+(Number(r.amt)||0),0);
+  let h='<div class="sech">每月花費（依類別）</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">月份</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>合計</th><th>代墊</th></tr></thead><tbody>';
+  months.forEach(k=>{const [yy,mm]=k.split('-').map(Number);const inM=r=>+r.y===yy&&+r.m===mm;
+    h+='<tr><th class="st">'+yy+'/'+mm+'</th>'+cols.map(c=>{const v=sum(r=>inM(r)&&(c==='（未分類）'?!r.cat:r.cat===c));return '<td class="'+(v?'':'na')+'">'+(v?money(v):'—')+'</td>'}).join('')+'<td><b>'+money(sum(inM))+'</b></td><td>'+money(sum(r=>inM(r)&&r.acct==='墊'))+'</td></tr>'});
+  h+='<tr class="tot"><th class="st">總和</th>'+cols.map(c=>'<td><b>'+money(sum(r=>c==='（未分類）'?!r.cat:r.cat===c))+'</b></td>').join('')+'<td><b>'+money(sum(()=>true))+'</b></td><td><b>'+money(sum(r=>r.acct==='墊'))+'</b></td></tr></tbody></table></div>';
+  const open=R.filter(r=>r.acct==='墊'&&!r.done);h+='<div class="sech">還沒結的代墊</div>'+(open.length?'<div class="card"><div class="small">共 '+open.length+' 筆，$'+money(open.reduce((t,r)=>t+(Number(r.amt)||0),0))+'</div>'+open.map(r=>'<div class="lrow"><span>'+(+r.m)+'/'+r.d+'　'+esc([r.brand,r.item].filter(Boolean).join(' ')||r.cat||'')+'</span><b>$'+money(r.amt)+'</b></div>').join('')+'</div>':'<div class="small">代墊都結清了</div>');
+  return h}
+function ledRefreshPic(w){const x=w.querySelector('.fxin');if(!x)return;const r=ledRows().find(y=>y.key===w.dataset.lk)||{};ledReadDraft(w);const keep=Object.assign({},lDraft);x.innerHTML=ledEdit(r,w.dataset.lk==='new');lDraft=keep}
+function ledNew(){if(S.view!=='led'){S.view='led';render()}S.ltab='list';const t=new Date();const [y,m]=S.ym;const sameM=t.getFullYear()===y&&t.getMonth()===m;
+  lDraft={y,m:m+1,d:sameM?t.getDate():1,cat:'飲食',qty:1,acct:'墊'};lOpen='new';renderLed();const n=document.querySelector('#pLed .ldb.new');if(n){slideOpen(n.querySelector('.ldx'));if(n.scrollIntoView)n.scrollIntoView({block:'start',behavior:'smooth'})}}
+function ledOpenCard(w){const r=ledRows().find(x=>x.key===w.dataset.lk);if(!r)return;lDraft=Object.assign({},r);lOpen=r.key;const x=w.querySelector('.ldx');x.innerHTML='<div class="fxin">'+ledEdit(r,false)+'</div>';w.classList.add('open');x.hidden=false;slideOpen(x)}
+function ledCloseCard(w,cb){const x=w.querySelector('.ldx');w.classList.remove('open');if(lOpen===w.dataset.lk)lOpen=null;slideClose(x,()=>{x.innerHTML='';x.hidden=false;cb&&cb()})}
+function ledReadDraft(root){const D=lDraft;root.querySelectorAll('[data-lf]').forEach(i=>{const k=i.dataset.lf;let v=i.value;if(k==='date'){if(v){const [a,b,c]=v.split('-').map(Number);D.y=a;D.m=b;D.d=c}return}
+    if(k==='amt'||k==='qty'){v=String(v).replace(/[, $]/g,'');D[k]=v===''?'':(isNaN(parseFloat(v))?D[k]:parseFloat(v))}else D[k]=String(v).trim()})}
+$('#pLed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;const P=$('#pLed');
+  if(d.ltab){if((S.ltab||'list')===d.ltab)return;S.ltab=d.ltab;lOpen=null;renderLed();P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
+  if(d.lsync)return ledgerSync(true);
+  if(d.lnew)return ledNew();
+  const card=b.closest('.lcard');if(card){const w=card.closest('.ldb');const was=w.classList.contains('open');P.querySelectorAll('.ldb.open').forEach(o=>{if(o!==w){if(o.dataset.lk==='new')o.remove();else ledCloseCard(o)}});if(lOpen==='new')lOpen=null;was?ledCloseCard(w):ledOpenCard(w);return}
+  const w=b.closest('.ldb');if(!w)return;
+  if(d.lcat!=null){ledReadDraft(w);lDraft.cat=lDraft.cat===d.lcat?'':d.lcat;w.querySelectorAll('[data-lcat]').forEach(x=>x.classList.toggle('on',x.dataset.lcat===lDraft.cat));return}
+  if(d.lacct){lDraft.acct=lDraft.acct==='墊'?'':'墊';b.classList.toggle('on',lDraft.acct==='墊');return}
+  if(d.ldone){const t=new Date();const i=w.querySelector('[data-lf=done]');i.value=(t.getMonth()+1)+pad(t.getDate())+'結';return}
+  if(d.lpic){ledReadDraft(w);const fi=$('#ledIn');if(d.lpic==='cam')fi.setAttribute('capture','environment');else fi.removeAttribute('capture');fi.value='';fi._w=w;fi.click();return}
+  if(d.lpicx){ledReadDraft(w);delete lDraft._img;ledRefreshPic(w);return}
+  if(d.lpicopen){if(lDraft.pic)window.open(lDraft.pic,'_blank');return}
+  if(d.lcancel){lOpen=null;slideClose(w.querySelector('.ldx'),()=>w.remove());return}
+  if(d.ldel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}const r=ledRows().find(x=>x.key===w.dataset.lk);if(r)ledQueue({op:'del',key:r.key,was:{amt:r.amt,d:r.d,m:r.m}});lOpen=null;slideClose(w.querySelector('.ldx'),()=>{renderLed();setSumBar()});toast('已刪除');return}
+  if(d.ldone2){ledReadDraft(w);const D=lDraft;if(!(D.y&&D.m&&D.d))return toast('請填日期');if(D.amt===''||D.amt==null||isNaN(Number(D.amt)))return toast('請填金額');
+    const data={};['y','m','d','cat','brand','item','wt','qty','amt','plat','note','acct','done'].forEach(k=>{data[k]=D[k]==null?'':D[k]});
+    const img=typeof D._img==='string'?D._img:null;if(w.dataset.lk==='new'){ledQueue({op:'add',data,img})}else{const r=ledRows().find(x=>x.key===w.dataset.lk);if(r)ledQueue({op:'upd',key:r.key,was:{amt:r.amt,d:r.d,m:r.m},data,img})}
+    lOpen=null;const ny=+D.y,nm=+D.m-1;slideClose(w.querySelector('.ldx'),()=>{if(S.ym[0]!==ny||S.ym[1]!==nm)S.ym=[ny,nm];render()});toast(w.dataset.lk==='new'?'已記下，會存進記帳試算表':'已修改');return}});
+
 /* ---------- 醫療追蹤：看醫生（條列）＋ 血檢指數（長期趨勢） ---------- */
 let mOpen=null;
 function medList(){return S.entries.filter(e=>isMed(e)&&(e.cat||S.meta.cats[0].id)===S.cat).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))}
@@ -1505,11 +1610,11 @@ async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if
     const lf={};S.foods.filter(f=>S.dirtyFoods.includes(f.id)).forEach(f=>lf[f.id]=f);if(r.foods)S.foods=r.foods.filter(f=>!lf[f.id]).concat(Object.values(lf));
     if(r.meta&&r.meta.data){const su=Number(r.meta.upd)||0;if(su===S.metaUpd)S.metaDirty=false;else if(su>S.metaUpd&&!(S.metaUpd>sentMeta)){S.meta=Object.assign(defMeta(),r.meta.data);S.metaUpd=su;S.metaDirty=false}}
     if(!S.meta.cats.some(c=>c.id===S.cat))S.cat=S.meta.cats[0].id;
-    S.sheetName=r.name||S.sheetName;S.sheetUrl=r.sheet||S.sheetUrl;S.gemini=!!r.gemini;S.lastSync=Date.now();S.lastErr='';save();updDot('ok');hideBar();
+    S.sheetName=r.name||S.sheetName;S.sheetUrl=r.sheet||S.sheetUrl;S.gemini=!!r.gemini;S.ledOn=!!r.ledger;if(r.ledger)setTimeout(()=>ledgerSync(false),50);S.lastSync=Date.now();S.lastErr='';save();updDot('ok');hideBar();
     if(!WEB&&S.cfg.url&&PAGES&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url)}catch(e){}}
     if(loud)toast('同步好了');
     // 正在改食物資料時不要重畫（會把正在打的字洗掉）
-    const ae=document.activeElement;const editing=(S.view==='food'&&fOpen)||(S.view==='med'&&(mOpen||(ae&&ae.closest&&ae.closest('#pMed')&&/INPUT|TEXTAREA/.test(ae.tagName))));
+    const ae=document.activeElement;const editing=(S.view==='led'&&lOpen)||(S.view==='food'&&fOpen)||(S.view==='med'&&(mOpen||(ae&&ae.closest&&ae.closest('#pMed')&&/INPUT|TEXTAREA/.test(ae.tagName))));
     if(!$('#scrim').classList.contains('on')&&!editing)render();else{foot();setSumBar()}
   }catch(e){S.lastErr=e.message;save();updDot('err');if(loud)toast(e.message);else showBar('還沒同步：'+e.message,'再試',()=>sync(true))}
   finally{syncing=false;if(again){again=false;setTimeout(()=>sync(false),300)}}}
@@ -1521,7 +1626,7 @@ function shift(n){if(S.view==='today'){S.day=addD(S.day,n);openId=null}else{let 
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
 $('#ttl').onclick=()=>{const t=new Date();S.day=ymd(t);S.ym=[t.getFullYear(),t.getMonth()];S.selDay=ymd(t);openId=null;render()};
 $('#bSet').onclick=()=>openSettings();$('#bSync').onclick=()=>sync(true);
-$('#fab').onclick=()=>openAdd({});$('#mic').onclick=()=>openAdd({start:'voice'});
+$('#fab').onclick=()=>{if(S.view==='led')return ledNew();openAdd({})};$('#mic').onclick=()=>openAdd({start:'voice'});
 document.querySelector('main').addEventListener('click',e=>{
   const xb=e.target.closest('.xa button,.xr button');if(xb)return expAction(xb);
   const it=e.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
