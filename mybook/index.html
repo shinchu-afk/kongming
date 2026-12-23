@@ -410,7 +410,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="invIn" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" hidden>
 <script>
 'use strict';
-const APPVER='v2.1', BUILD='2026-12-23 11:07';
+const APPVER='v2.2', BUILD='2026-12-23 11:20';
 const AB=window.AndroidBook||null;
 const PAGES='https://shinchu-afk.github.io/kongming/mybook/'; // 網頁版（沒有 Google 那條警語）
 const WEB=window.__WEB||null; // iPhone／網頁版：由試算表的接收程式直接提供這個畫面（家人權限：WEB.u＝專屬碼，WEB.me＝我是誰）
@@ -477,13 +477,26 @@ function http(body){return new Promise((res,rej)=>{
   const data=JSON.stringify(Object.assign({k:WEB?WEB.key:S.cfg.key,u:WEB?(WEB.u||''):(S.cfg.u||''),url:WEB?'':(S.cfg.url||'')},body));
   if(WEB){google.script.run.withSuccessHandler(t=>done(t,res,rej)).withFailureHandler(e=>rej(new Error('連不上：'+((e&&e.message)||e)))).api(data);return}
   if(AB){const id='c'+(++cbn);cbs[id]={res,rej};AB.http(S.cfg.url,data,id)}
-  else if(useBridge)viaBridge(data).then(t=>done(t,res,rej),e=>rej(new Error('連不上：'+e.message)));
+  else if(netMode==='jsonp')viaJsonp(data).then(t=>done(t,res,rej),e=>rej(new Error('連不上：'+e.message)));
+  else if(netMode==='bridge')viaBridge(data).then(t=>done(t,res,rej),e=>rej(new Error('連不上：'+e.message)));
   else fetch(S.cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:data}).then(r=>r.text()).then(t=>done(t,res,rej),e=>{
-    // 瀏覽器擋跨網站連線：改走背景連線橋
-    useBridge=true;viaBridge(data).then(t=>done(t,res,rej),e2=>rej(new Error('連不上：'+e2.message+'（請確認接收程式已換成最新版並按「新版本」部署）')))});
+    // 瀏覽器擋跨網站連線：先試 JSONP，再試背景連線橋
+    viaJsonp(data).then(t=>{netMode='jsonp';done(t,res,rej)},e2=>viaBridge(data).then(t=>{netMode='bridge';done(t,res,rej)},e3=>rej(new Error('連不上：'+e2.message+'；'+e3.message+'（請確認接收程式已換成 '+APPVER+' 並按「新版本」部署）'))))});
 })}
+/* JSONP：用 <script> 讀接收程式，資料太長就分段 */
+let netMode='',jpN=0;
+function jpOne(params){return new Promise((res,rej)=>{const cb='__bkjp'+(++jpN)+'_'+Date.now().toString(36);const sc=document.createElement('script');let fin=false;
+  const end=()=>{fin=true;clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove()};
+  window[cb]=t=>{end();res(t)};sc.onerror=()=>{if(!fin){end();rej(new Error('試算表沒有回應（第二種連法）'))}};
+  const t=setTimeout(()=>{if(!fin){end();rej(new Error('試算表回應太慢'))}},90000);
+  sc.src=S.cfg.url+'?cb='+cb+Object.keys(params).map(k=>'&'+k+'='+encodeURIComponent(params[k])).join('');document.head.appendChild(sc)})}
+function b64u(str){const b=new TextEncoder().encode(str);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_')}
+async function viaJsonp(data){const CH=6000;const enc=b64u(data);if(enc.length<=CH)return jpOne({b64:1,q:enc});
+  const cid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);const of=Math.ceil(enc.length/CH);let last='';
+  for(let i=0;i<of;i++){const t=await jpOne({b64:1,cid,n:i,of,q:enc.slice(i*CH,(i+1)*CH)});if(i===of-1)last=t;else{let j={};try{j=JSON.parse(t)}catch(e){}if(!j.ok)return t}}
+  return last}
 /* GitHub 網頁版：用隱藏的接收程式頁面當連線橋 */
-let useBridge=false,brWin=null,brWait=null,brN=0;const brQ={};
+let brWin=null,brWait=null,brN=0;const brQ={};
 window.addEventListener('message',ev=>{const d=ev.data;if(!d||!d.__bk)return;
   if(d.ready){brWin=ev.source;if(brWait){brWait.res(brWin);brWait=null}return}
   const q=brQ[d.id];if(!q)return;delete brQ[d.id];clearTimeout(q.t);d.err?q.rej(new Error(d.err)):q.res(d.t)});
@@ -1118,7 +1131,7 @@ function openSettings(focus){
     if(b.dataset.th){S.cfg.theme=b.dataset.th;save();theme();{const e=s.querySelector('.acc[data-k=theme] em');if(e)e.textContent=setSum('theme')}s.querySelectorAll('#thSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
     if(b.id==='sSave'){const v=$('#sCode').value.replace(/\s+/g,'');const m=v.match(/(https:\/\/script\.google\.com\/(?:a\/[^\/]+\/)?macros\/s\/[A-Za-z0-9_-]{20,}\/exec)(?:[?&]u=([A-Za-z0-9]+))?(?:#([A-Za-z0-9]+))?/);
       if(!m){$('#serr').textContent=/script\.go|macros/.test(v)?'網址不完整：要一直複製到最後的「/exec」。請在試算表選「記帳 APP > 顯示手機網址」，按「複製」再貼過來。':'這不是記帳試算表的網址。請在試算表選「記帳 APP > 顯示手機網址」，按「複製」再貼過來。';return}
-      const prev=Object.assign({},S.cfg),prevMe=S.me;if(S.cfg.url!==m[1]){brWin=null}S.cfg.url=m[1];S.cfg.u=m[2]||S.cfg.u||'';S.cfg.key=m[3]||'?';b.disabled=true;b.textContent='連線中…';
+      const prev=Object.assign({},S.cfg),prevMe=S.me;if(S.cfg.url!==m[1]){brWin=null;netMode=''}S.cfg.url=m[1];S.cfg.u=m[2]||S.cfg.u||'';S.cfg.key=m[3]||'?';b.disabled=true;b.textContent='連線中…';
       try{if(!m[3]||m[2]){const h=await http({action:'hello'});S.cfg.key=h.key;gotMe(h.me)}
         const j=await http({action:'ping'});S.gemini=!!j.gemini;S.sheetUrl=j.sheet||'';gotMe(j.me);
         // 第一次接上：把手機上的資料全部送上去
@@ -1178,7 +1191,7 @@ document.querySelector('main').addEventListener('click',e=>{const xb=e.target.cl
   m.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)(dx<0?$('#next'):$('#prev')).click()},{passive:true})})();
 window.__resume=function(){if(cloudOn()&&Date.now()-S.lastSync>60000)sync(true);render()};
 render();updDot();
-if(cloudOn()){sync(true);if(!S.cfg.who)setTimeout(()=>{if(!$('#bar').classList.contains('on'))showBar('全家一起記帳時，先設定你的名字，每筆會標是誰記的。','設定名字',()=>openSettings())},1500)}else if(!LS.get('hintShown',false)){setupHint();LS.set('hintShown',true)}
+if(cloudOn()){sync(true);if(!S.cfg.who&&!S.cfg.u)setTimeout(()=>{if(!$('#bar').classList.contains('on'))showBar('全家一起記帳時，先設定你的名字，每筆會標是誰記的。','設定名字',()=>openSettings())},1500)}else if(!LS.get('hintShown',false)){setupHint();LS.set('hintShown',true)}
 if(AB)setTimeout(window.__shared,60);
 </script>
 </body>
