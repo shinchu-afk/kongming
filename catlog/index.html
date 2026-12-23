@@ -551,6 +551,22 @@ textarea.inp{min-height:52px;resize:none}
 .ugrid em{font-style:normal;color:var(--mute);text-align:center}
 :root[data-style] .sgrp{border-radius:4px}
 :root[data-style=sky] .sgrp{border-radius:14px;background:#fff;border-color:#d6e8f7}
+
+/* 一張多項（像發票） */
+.sec2{font-size:13px;color:var(--mute);margin:12px 0 6px}
+.tychips button{position:relative}
+.tychips .cn{position:absolute;top:4px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:#fff;font-size:11px;font-style:normal;line-height:18px;text-align:center;padding:0 4px}
+:root[data-style=sky] .tychips .cn{background:#2f78b7}
+.cart{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0 4px}
+.cth{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);padding:2px 2px 6px}
+.cli{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line)}
+.clt{flex:1;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 2px;font:inherit;color:var(--ink);background:none;border:0;min-width:0}
+.clt b{font-size:18px;font-weight:400}.clt span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.clt em{font-style:normal;color:var(--mute);font-size:13px;margin-left:8px}
+.clx{width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:18px;background:none;border:0}
+.add2{display:block;width:100%;margin:6px 0 10px;padding:12px;border:1px dashed var(--pri);border-radius:12px;background:none;color:var(--pri);font:inherit;font-size:15px;font-weight:600}
+:root[data-style] .cart,:root[data-style] .add2{border-radius:3px}
+:root[data-style=sky] .cart{border-radius:12px;background:#fff;border-color:#d6e8f7}:root[data-style=sky] .add2{border-radius:12px;color:#2f78b7;border-color:#2f78b7}
 </style>
 </head>
 <body>
@@ -582,7 +598,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.0', BUILD='2026-12-23 14:21';
+const APPVER='v2.1', BUILD='2026-12-23 14:28';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -833,7 +849,7 @@ function hbars(o,color,pct){const a=Object.entries(o).sort((x,y)=>y[1]-x[1]);con
 
 /* ---------- 記一筆 ---------- */
 function newForm(d){const k='乾乾';const fs=foodsOf(k);const lf=S.cfg.lastFood&&S.cfg.lastFood[k];
-  return {date:d||(S.view==='cal'?S.selDay:S.view==='today'?S.day:ymd(new Date())),time:hm(new Date()),type:'food',edit:null,src:'手動',quick:'',img:null,pend:null,pi:-1,note:'',adding:null,touched:{},
+  return {date:d||(S.view==='cal'?S.selDay:S.view==='today'?S.day:ymd(new Date())),time:hm(new Date()),type:'food',edit:null,src:'手動',quick:'',img:null,pend:null,pi:-1,note:'',adding:null,touched:{},cart:[],
     food:{kind:k,food:lf&&fs.some(f=>f.id===lf)?lf:(fs[0]?fs[0].id:''),u:0},water:{u:0},poop:{poo:'',tex:'',pee:''},med:{mk:'保健品',items:[],dose:''},abn:{items:[]},weight:{kg:''},text:''}}
 function loadEntry(f,e){f.type=e.type;f.date=e.date||f.date;f.time=r30(e.time||f.time);f.text=e.text||'';
   if(e.type==='food'){f.food.kind=e.kind||'乾乾';const fo=foodOf(e.food);f.food.food=fo?e.food:f.food.food;if(!fo&&e.brand){const m=matchFood(e.brand,f.food.kind);if(m)f.food.food=m.id}f.food.u=Math.round((Number(e.g)||0)/unitOf(f.food.kind,foodOf(f.food.food))*100)/100}
@@ -854,7 +870,7 @@ const ICO={cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
  ai:'<svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z"/></svg>'};
 function pendTitle(x){const t=entTitle(x);return ICON[x.type]+' '+(x.type==='food'&&!foodOf(x.food)&&x.brand?x.kind+'　'+x.brand:t[0])}
 function drawForm(){const f=S.form;if(!f)return;const multi=f.pend&&f.pi<0;
-  const title=f.edit?'修改':multi?'辨識到 '+f.pend.length+' 筆':'記一筆';
+  const title=f.edit?'修改':multi?'辨識到 '+f.pend.length+' 筆':(f.cart&&f.cart.length?'記一筆（已 '+f.cart.length+' 項）':'記一筆');
   let h='<div class="etb"><button class="etx" id="fx">取消</button><h2>'+title+'</h2><button class="etsv" id="fs">'+(multi?'全部儲存':'儲存')+'</button></div>';
   if(!f.edit&&f.pi<0){
     h+='<div class="qbox"><textarea class="inp" id="qIn" rows="2" placeholder="打字或貼上，例如：早上乾乾 9 克、喝水 20、便便正常">'+esc(f.quick)+'</textarea><button class="qm" id="qMic" aria-label="用說的">'+ICO.mic+'</button></div>'+
@@ -866,17 +882,22 @@ function drawForm(){const f=S.form;if(!f)return;const multi=f.pend&&f.pi<0;
     if(f.img)h+='<div class="ph"><img src="data:image/jpeg;base64,'+f.img+'"><span class="small">照片會附在第一筆</span></div>';
     paint(h);return}
   if(f.pi>=0)h+='<button class="back" id="pback">‹ 回到 '+f.pend.length+' 筆清單</button>';
-  if(!f.edit)h+='<div class="chips tychips">'+TYPES.map(t=>'<button data-ty="'+t+'" class="'+(f.type===t?'on':'')+'"><b>'+ICON[t]+'</b>'+TNAME[t]+'</button>').join('')+'</div>';
   const tt=r30(f.time||hm(new Date()));const th=+tt.slice(0,2),tm=tt.slice(3,5);
   h+='<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" id="fDate" value="'+esc(f.date)+'"></label><div class="fld"><span>時間</span><div style="display:flex;gap:6px"><select class="sel" id="fH" style="margin:0;flex:1.4">'+Array.from({length:24},(_,i)=>'<option value="'+i+'"'+(i===th?' selected':'')+'>'+(i<12?'上午 ':'下午 ')+((i%12)||12)+' 點</option>').join('')+'</select><select class="sel" id="fM" style="margin:0;flex:1">'+['00','30'].map(m=>'<option'+(m===tm?' selected':'')+'>'+m+'</option>').join('')+'</select><span style="align-self:center;color:var(--mute)">分</span></div></div></div>';
+  if(!f.edit&&f.pi<0)h+=cartHtml(f);
+  if(!f.edit){const cc=t=>(f.cart||[]).filter(x=>x.type===t).length;h+='<div class="sec2">'+(f.cart&&f.cart.length?'再記一項':'要記什麼？（一次可以記好幾項）')+'</div><div class="chips tychips">'+TYPES.map(t=>'<button data-ty="'+t+'" class="'+(f.type===t?'on':'')+'"><b>'+ICON[t]+'</b>'+TNAME[t]+(cc(t)?'<i class="cn">'+cc(t)+'</i>':'')+'</button>').join('')+'</div>'}
   h+=typeBody(f);
   if(f.type!=='note')h+='<label class="fld"><span>備註（可不填）</span><input class="inp" id="fText" value="'+esc(f.text)+'"></label>';
+  if(!f.edit&&f.pi<0)h+='<button class="add2" id="fAdd">＋ 加入這一筆，再記下一項</button><div class="small" style="text-align:center;margin:-4px 0 10px">都記好了就按右上「儲存」，清單和這一項會一起存</div>';
   const photo=f.img||(f.edit&&S.imgs[f.edit]);
   if(photo)h+='<div class="ph"><img src="data:image/jpeg;base64,'+photo+'"><button id="phx">不附照片</button></div>';
   if(f.edit)h+='<div class="acts"><button class="btn d" id="fdel">刪除這筆</button></div>';
   paint(h)}
+function cartHtml(f){if(!f.cart||!f.cart.length)return '';
+  return '<div class="cart"><div class="cth"><span>這一筆已經有 '+f.cart.length+' 項</span><span>點一項可以改</span></div>'+f.cart.map((x,i)=>{const t=entTitle(x);return '<div class="cli"><button class="clt" data-ce="'+i+'"><b>'+ICON[x.type]+'</b><span>'+esc(t[0])+(t[1]?'<em>'+esc(t[1])+'</em>':'')+'</span></button><button class="clx" data-cx="'+i+'" aria-label="移除">×</button></div>'}).join('')+'</div>'}
+function resetItem(f){f.food.u=0;f.water.u=0;f.poop={poo:'',tex:'',pee:''};f.med.items=[];f.med.dose='';f.abn.items=[];f.weight.kg='';f.text='';f.adding=null}
 function paint(h){$('#scrim').classList.contains('on')&&!$('#sheet').classList.contains('ds')?($('#sheet').innerHTML=h):openSheet(h);bindForm()}
-function typeBody(f){const t=f.type;let h='';const s=dayStats(f.date);
+function typeBody(f){const t=f.type;let h='';const s=Object.assign({},dayStats(f.date));(f.cart||[]).forEach(x=>{if(x.type==='food')s.kcal+=x.g*ekpg(x);if(x.type==='water')s.water+=x.ml});
   if(t==='food'){const F=f.food;const fs=foodsOf(F.kind);const fo=foodOf(F.food);const un=unitOf(F.kind,fo),kp=kpgOf(F.kind,fo);const g=F.u*un;const old=f.edit?S.entries.find(x=>x.id===f.edit):null;
     const after=s.kcal-(old&&old.type==='food'?old.g*ekpg(old):0)+g*kp;
     h+='<div class="tg">'+KIND.map(k=>'<button data-kind="'+k+'" aria-pressed="'+(F.kind===k)+'">'+k+'</button>').join('')+'</div>';
@@ -919,6 +940,9 @@ function bindForm(){const s=$('#sheet'),f=S.form;
     if(b.id==='recOk')return stopRec(true);
     if(b.id==='phx'){f.img=null;if(f.edit)delete S.imgs[f.edit];f.noPhoto=true;readForm();return drawForm()}
     if(b.id==='pback'){readForm();f.pend[f.pi]=formToEntry(f,true)||f.pend[f.pi];f.pend[f.pi]._on=true;f.pi=-1;return drawForm()}
+    if(b.id==='fAdd'){readForm();const e=formToEntry(f);if(!e)return;f.cart.push(e);resetItem(f);ferr('');toast('已加入，可以再記下一項');return drawForm()}
+    if(d.cx!=null){readForm();f.cart.splice(+d.cx,1);return drawForm()}
+    if(d.ce!=null){readForm();const cur=formToEntry(f,true);const x=f.cart.splice(+d.ce,1)[0];if(cur)f.cart.push(cur);const dt=f.date,tm=f.time;resetItem(f);loadEntry(f,x);f.date=dt;f.time=tm;ferr('');return drawForm()}
     if(d.t){const t=d.t;if(t==='voice')return startVoice();if(t==='paste')return pasteClip();return pickImg(t)}
     readForm();
     if(d.ty){f.type=d.ty;f.adding=null;f.touched.type=1;return drawForm()}
@@ -967,6 +991,9 @@ async function saveForm(){const f=S.form;if(!f)return;readForm();
   if(f.pend&&f.pi<0){const on=f.pend.filter(x=>x._on);if(!on.length)return ferr('沒有勾選任何一筆');
     const img=f.img?await small(f.img):null;on.forEach((x,i)=>{const y=Object.assign({},x);if(y.type==='food'&&!foodOf(y.food)){const fo=matchFood(y.brand,y.kind)||newFood(y.kind||'乾乾',y.brand||(y.kind||'乾乾')+'（未指定牌子）');y.food=fo.id;y.brand=foodLabel(fo);y.kpg=kpgOf(y.kind,fo)}commit(y,i===0?img:null)});
     save();soonSync();const d=on[0].date;closeSheet();S.day=d;render();toast('已存 '+on.length+' 筆');return}
+  if(!f.edit&&f.pi<0&&f.cart&&f.cart.length){const cur=formToEntry(f,true);const all=f.cart.concat(cur?[cur]:[]);const img=f.img?await small(f.img):null;
+    all.forEach((x,i)=>{const y=Object.assign({},x);y.date=f.date;y.time=f.time;commit(y,i===0?img:null)});save();soonSync();closeSheet();S.day=f.date;if(S.view==='cal'){const d=pd(f.date);S.ym=[d.getFullYear(),d.getMonth()];S.selDay=f.date}render();
+    const s=dayStats(f.date);toast('已存 '+all.length+' 項！'+dayLabel(f.date)+' '+fmt(s.kcal)+' kcal'+(s.target?'，達成 '+Math.round(s.pct)+'%':''));return}
   const e=formToEntry(f);if(!e)return;
   if(f.pi>=0){e._on=true;f.pend[f.pi]=e;f.pi=-1;return drawForm()}
   if(f.edit)e.id=f.edit;const img=f.img?await small(f.img):null;if(f.noPhoto&&f.edit)e.photo='';commit(e,img);save();soonSync();
