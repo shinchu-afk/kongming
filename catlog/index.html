@@ -717,7 +717,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.9', BUILD='2026-12-23 18:09';
+const APPVER='v3.9', BUILD='2026-12-23 18:14';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -954,7 +954,7 @@ function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date()
 function dayLed(k){const d=pd(k);return ledRows().filter(r=>+r.y===d.getFullYear()&&+r.m===d.getMonth()+1&&+r.d===d.getDate())}
 function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):(e.symptom||'');const rx=!t&&(e.drugs||e.advice)?[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　'):'';
   return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
-function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag tg">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest">'+esc([r.item,r.note].filter(Boolean).join(' · '))+'</span><b>$'+money(r.amt)+'</b>')+'</button>'}
+function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag tg">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest"></span><b>$'+money(r.amt)+'</b>')+'</button>'}
 function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.filter(e=>!isMed(e));const lr=dayLed(k);let h='';
   if(med.length)h+='<div class="dsec">🏥 醫療</div>'+med.map(medRow).join('');
   if(oth.length)h+=(med.length||lr.length?'<div class="dsec">🍽 日常</div>':'')+oth.map(itemHtml).join('');
@@ -1432,7 +1432,7 @@ function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean)
 function yymd(r){return String(r.y).slice(-2)+'/'+pad(+r.m||0)+(r.d?'/'+pad(+r.d):'')}
 function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=yymd(r)+(r.d?' 週'+WD[d.getDay()]:'');
   if(isPay(r))return '<button class="lcard pay"><span class="ltx"><b>'+ds+'</b><i>💰 '+esc(r.note||'代墊還款')+'</i></span><span class="lam"><b style="color:var(--inc)">+$'+money(r.amt)+'</b><em class="lt ok">還款</em></span>'+CHEV+'</button>';
-  return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i class="l2">'+ledLine2(r)+'</i>'+(r.note?'<i class="ln">'+esc(r.note)+'</i>':'')+'</span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
+  return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i class="l2">'+ledLine2(r)+'</i></span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
 function ledOpts(k,extra){const set=new Set(extra||[]);ledRows().forEach(r=>{if(r[k])set.add(String(r[k]))});return [...set].filter(Boolean)}
 function ledEdit(r,isNew){const D=lDraft;const dv=D.y?D.y+'-'+pad(+D.m||1)+'-'+pad(+D.d||1):ymd(new Date());
   const inp=(k,n,ph,list,mode)=>'<label class="fld"><span>'+n+'</span><input class="inp" data-lf="'+k+'" value="'+esc(D[k]==null?'':D[k])+'" placeholder="'+(ph||'')+'"'+(list?' list="dl_'+k+'"':'')+(mode?' inputmode="'+mode+'"':'')+'></label>';
