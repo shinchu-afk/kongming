@@ -627,7 +627,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.6', BUILD='2026-12-23 15:19';
+const APPVER='v2.7', BUILD='2026-12-23 15:27';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -836,7 +836,10 @@ function renderCal(){const [y,m]=S.ym;const first=new Date(y,m,1);const start=ne
   $('#month').innerHTML=h;
   const L=dayList(S.selDay);const s=dayStats(S.selDay);const dt=pd(S.selDay);
   $('#calDay').innerHTML='<div class="dh"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+'</span><small>'+(s.kcal?fmt(s.kcal)+' kcal'+(s.target?'（'+Math.round(s.pct)+'%）':''):'')+(s.water?'　水 '+fmt(s.water)+' ml':'')+'</small></div>'+(L.map(itemHtml).join('')||'<div class="empty" style="padding:10px">這天沒有記錄，按「＋」可以補記這天</div>')}
-function lunarTxt(d){try{const f=new Intl.DateTimeFormat('zh-TW-u-ca-chinese',{month:'long',day:'numeric'});return '農曆'+f.format(d).replace(/^\d+年/,'')}catch(e){return ''}}
+function lunarTxt(d){try{const ps=new Intl.DateTimeFormat('en-u-ca-chinese',{month:'numeric',day:'numeric'}).formatToParts(d);const mp=(ps.find(p=>p.type==='month')||{}).value||'';const dy=parseInt((ps.find(p=>p.type==='day')||{}).value,10);
+  const mn=parseInt(String(mp).replace(/\D/g,''),10);if(!mn||!dy)return '';const leap=/bis|L/i.test(mp);
+  const M=['正','二','三','四','五','六','七','八','九','十','冬','臘'][mn-1]+'月';const C=['一','二','三','四','五','六','七','八','九','十'];
+  const D=dy<=10?'初'+C[dy-1]:dy<20?'十'+C[dy-11]:dy===20?'二十':dy<30?'廿'+C[dy-21]:'三十';return '農曆'+(leap?'閏':'')+M+D}catch(e){return ''}}
 function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date());
   return '<span class="dbig'+(k===today?' t':'')+'" id="dyN">'+d.getDate()+'</span><span class="dmeta"><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+(k===today?'<em>今天</em>':'')+'</b><span>'+lunarTxt(d)+(s.list.length?'　'+s.list.length+' 筆':'')+'</span>'+
     '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span></span></span>'}
