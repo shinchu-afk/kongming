@@ -686,6 +686,12 @@ button:active{transform:scale(.97)}
 .dmed i{font-style:normal;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmed em{font-style:normal;font-size:13px;font-weight:700;color:#c8571f;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 7px;align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dled .lrest{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dled b{flex:none;font-size:15px}
 .dtot .sp b{color:#c8571f}
+.lgt tr.lmr{cursor:pointer}.lgt tr.lmr:active td,.lgt tr.lmr:active th{background:rgba(47,120,183,.06)}
+.lmc{display:inline-block;margin-right:6px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lgt tr.lmr.open .lmc{transform:rotate(90deg);color:var(--pri)}
+.lgt tr.lmx td{padding:0;border-bottom:0;text-align:left}.lgt tr.lmr.open th,.lgt tr.lmr.open td{border-bottom-color:transparent}
+.lmw{position:sticky;left:0;width:min(100%,calc(100vw - 24px))}.lml{padding:2px 8px 10px;border-bottom:1px solid var(--line)}
+.lmi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px dashed var(--line);padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.lmi:last-child{border-bottom:0}
+.lmi .dt{flex:none;color:var(--mute);font-size:13px;width:44px}.lmi .it{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmi b{flex:none;font-size:14px}.lmi em.lt{flex:none;min-width:34px;text-align:center}.lmi em.nn{visibility:hidden}
 </style>
 </head>
 <body>
@@ -717,7 +723,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.9', BUILD='2026-12-23 18:14';
+const APPVER='v3.9', BUILD='2026-12-23 18:15';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1463,12 +1469,14 @@ function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.y
     h+=L.length?L.map(r=>'<div class="ldb'+(lOpen===r.key?' open':'')+'" data-lk="'+esc(r.key)+'">'+ledCard(r)+'<div class="ldx">'+(lOpen===r.key?'<div class="fxin">'+ledEdit(r,false)+'</div>':'')+'</div></div>').join(''):'<div class="empty" style="padding:22px 0">'+(m+1)+' 月還沒有記帳<br>左右滑或按上方箭頭看別的月份</div>'}
   else h+=ledStat();
   P.innerHTML=h+'<input type="file" accept="image/*" id="ledIn" hidden>';const fi=$('#ledIn');fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}
+function lmList(yy,mm){const L=ledRows().filter(r=>+r.y===yy&&+r.m===mm).sort((a,b)=>(+a.d||0)-(+b.d||0));
+  return '<div class="lml">'+L.map(r=>'<button class="lmi" data-lgoto="'+esc(r.key)+'"><span class="dt">'+pad(mm)+'/'+pad(+r.d||0)+'</span>'+(isPay(r)?'<span class="ltag tg">💰 還款</span><span class="it">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="it">'+esc([r.item,r.wt,r.qty&&r.qty!=1?'×'+r.qty:''].filter(Boolean).join(' '))+'</span><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct==='墊'?'<em class="lt'+(r.done?' ok':'')+'">'+(r.done?'已結':'墊')+'</em>':'<em class="lt nn"></em>'))+'</button>').join('')+'</div>'}
 function ledStat(){const R=spendRows();if(!ledRows().length)return '<div class="empty" style="padding:22px 0">還沒有記帳資料</div>';
   const months=[...new Set(R.map(r=>(+r.y)+'-'+pad(+r.m)))].sort().reverse();const cats=ledOpts('cat',LCAT).filter(c=>R.some(r=>(r.cat||'')===c));const hasBlank=R.some(r=>!r.cat);
   const cols=cats.concat(hasBlank?['（未分類）']:[]);const sum=(f)=>R.filter(f).reduce((t,r)=>t+(Number(r.amt)||0),0);
   let h='<div class="sech">每月花費（依類別）</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">月份</th>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'<th>合計</th><th>未結代墊</th></tr></thead><tbody>';
   months.forEach(k=>{const [yy,mm]=k.split('-').map(Number);const inM=r=>+r.y===yy&&+r.m===mm;
-    h+='<tr><th class="st">'+yy+'/'+mm+'</th>'+cols.map(c=>{const v=sum(r=>inM(r)&&(c==='（未分類）'?!r.cat:r.cat===c));return '<td class="'+(v?'':'na')+'">'+(v?money(v):'—')+'</td>'}).join('')+'<td><b>'+money(sum(inM))+'</b></td><td class="'+(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)?'':'na')+'">'+(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)?money(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)):'—')+'</td></tr>'});
+    const op=(S.lmOpen||{})[k];h+='<tr class="lmr'+(op?' open':'')+'" data-lmo="'+k+'"><th class="st"><span class="lmc">›</span>'+yy+'/'+mm+'</th>'+cols.map(c=>{const v=sum(r=>inM(r)&&(c==='（未分類）'?!r.cat:r.cat===c));return '<td class="'+(v?'':'na')+'">'+(v?money(v):'—')+'</td>'}).join('')+'<td><b>'+money(sum(inM))+'</b></td><td class="'+(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)?'':'na')+'">'+(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)?money(sum(r=>inM(r)&&r.acct==='墊'&&!r.done)):'—')+'</td></tr>'+'<tr class="lmx"><td colspan="'+(cols.length+3)+'"><div class="lmw"'+(op?'':' hidden')+'>'+(op?lmList(yy,mm):'')+'</div></td></tr>'});
   h+='<tr class="tot"><th class="st">總和</th>'+cols.map(c=>'<td><b>'+money(sum(r=>c==='（未分類）'?!r.cat:r.cat===c))+'</b></td>').join('')+'<td><b>'+money(sum(()=>true))+'</b></td><td><b>'+money(sum(r=>r.acct==='墊'&&!r.done))+'</b></td></tr></tbody></table></div>';
   const open=ledOpen();const cr=Number(S.meta.ledCredit)||0;h+='<div class="sech">還沒結的代墊</div>'+(cr?'<div class="small" style="margin:-4px 0 6px">上次還款剩下的餘額 <b>$'+money(cr)+'</b>，下次結帳會一起算　<button class="lnk" data-lcr0="1">歸零</button></div>':'')+(open.length?'<div class="lpaybar"><button class="btn p" data-lpay="1">收到還款，一次結帳</button></div><div class="lpayx" hidden></div>':'')+(open.length?'<div class="card"><div class="small">共 '+open.length+' 筆，$'+money(open.reduce((t,r)=>t+(Number(r.amt)||0),0))+'</div>'+open.map(r=>'<div class="lrow"><span class="ld">'+yymd(r)+'</span><span class="li">'+esc([r.brand,r.item].filter(Boolean).join(' ')||r.cat||'')+'</span><span class="la">$'+money(r.amt)+'</span></div>').join('')+'</div>':'<div class="small">代墊都結清了</div>');
   const pays=ledRows().filter(isPay).slice().sort((a,b)=>((+b.y)-(+a.y))||((+b.m)-(+a.m))||((+b.d)-(+a.d)));if(pays.length)h+='<div class="sech">還款紀錄</div><div class="card">'+pays.map(r=>'<div class="lrow"><span class="ld">'+yymd(r)+'</span><span class="li">'+esc(r.note||r.item||'還款')+'</span><span class="la" style="color:var(--inc)">$'+money(r.amt)+'</span></div>').join('')+'</div>';
@@ -1480,6 +1488,9 @@ function ledOpenCard(w){const r=ledRows().find(x=>x.key===w.dataset.lk);if(!r)re
 function ledCloseCard(w,cb){const x=w.querySelector('.ldx');w.classList.remove('open');if(lOpen===w.dataset.lk)lOpen=null;slideClose(x,()=>{x.innerHTML='';x.hidden=false;cb&&cb()})}
 function ledReadDraft(root){const D=lDraft;root.querySelectorAll('[data-lf]').forEach(i=>{const k=i.dataset.lf;let v=i.value;if(k==='date'){if(v){const [a,b,c]=v.split('-').map(Number);D.y=a;D.m=b;D.d=c}return}
     if(k==='amt'||k==='qty'){v=String(v).replace(/[, $]/g,'');D[k]=v===''?'':(isNaN(parseFloat(v))?D[k]:parseFloat(v))}else D[k]=String(v).trim()})}
+$('#pLed').addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-lmo]');if(tr){const k=tr.dataset.lmo;S.lmOpen=S.lmOpen||{};const nx=tr.nextElementSibling;const w=nx&&nx.querySelector('.lmw');if(!w)return;
+    if(S.lmOpen[k]){delete S.lmOpen[k];tr.classList.remove('open');slideClose(w,()=>{w.innerHTML=''})}else{S.lmOpen[k]=1;tr.classList.add('open');const [yy,mm]=k.split('-').map(Number);w.innerHTML=lmList(yy,mm);slideOpen(w)}return}
+  const g=ev.target.closest('[data-lgoto]');if(g&&ev.target.closest('.lml')){const key=g.dataset.lgoto;S.ltab='list';lOpen=null;renderLed();setTimeout(()=>{const w=document.querySelector('#pLed .ldb[data-lk="'+CSS.escape(key)+'"]');if(w){ledOpenCard(w);if(w.scrollIntoView)w.scrollIntoView({block:'center'})}},80);return}});
 $('#pLed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;const P=$('#pLed');
   if(d.ltab){if((S.ltab||'list')===d.ltab)return;S.ltab=d.ltab;lOpen=null;renderLed();P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
   if(d.lsync)return ledgerSync(true);
