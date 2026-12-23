@@ -694,7 +694,7 @@ button:active{transform:scale(.97)}
 .lmb{border-bottom:1px dashed var(--line)}.lmb:last-child{border-bottom:0}
 .lmi{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 4px;background:none;border:0;font:inherit;font-size:13px;color:var(--ink);text-align:left;letter-spacing:0}
 .lmi .lmc2{flex:none;width:10px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lmi.open .lmc2{transform:rotate(90deg);color:var(--pri)}
-.lmi .dt{flex:none;color:var(--mute);width:40px}.lmi .ltag{font-size:12.5px;padding:0 6px}.lmi .sp{flex:1}.lmi b{flex:none;font-size:14px;min-width:60px;text-align:right}.lmi em.lt{flex:none;min-width:34px;text-align:center}.lmi em.nn{background:none;color:var(--mute)}
+.lmi .dt{flex:none;color:var(--mute);width:40px}.lmi .ltag{font-size:12.5px;padding:0 6px}.lmi .lgap{flex:1}.lmi b{flex:none;font-size:14px;min-width:60px;text-align:right}.lmi em.lt{flex:none;min-width:34px;text-align:center}.lmi em.nn{background:none;color:var(--mute)}
 .lmd{margin:0 0 8px 18px}.lmdi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:13px}
 .lmdi div{display:flex;gap:6px;min-width:0}.lmdi span{flex:none;color:var(--mute)}.lmdi b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmdi a{color:var(--pri)}
 .lmed{grid-column:1/-1;justify-self:end;margin-top:4px;padding:5px 12px;border-radius:14px;border:1px solid var(--pri);color:var(--pri);background:none;font:inherit;font-size:13px}
@@ -734,7 +734,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.9', BUILD='2026-12-23 18:24';
+const APPVER='v3.9', BUILD='2026-12-23 18:27';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1483,7 +1483,7 @@ function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.y
   P.innerHTML=h+'<input type="file" accept="image/*" id="ledIn" hidden>';P.querySelectorAll('.lmw').forEach(lmFit);const fi=$('#ledIn');fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}
 function lmFit(w){const box=w.closest('.lgw');if(box)w.style.width=(box.clientWidth-2)+'px'}
 function lmList(yy,mm){const L=ledRows().filter(r=>+r.y===yy&&+r.m===mm).sort((a,b)=>(+a.d||0)-(+b.d||0));
-  return '<div class="lml">'+L.map(r=>'<div class="lmb"><button class="lmi" data-lmi="'+esc(r.key)+'"><span class="lmc2">›</span><span class="dt">'+pad(mm)+'/'+pad(+r.d||0)+'</span>'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="sp"></span><b style="color:var(--inc)">+$'+money(r.amt)+'</b><em class="lt ok">還款</em>':ledLine2(r)+'<span class="sp"></span><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct==='墊'?'<em class="lt'+(r.done?' ok':'')+'">'+(r.done?'已結':'墊')+'</em>':'<em class="lt nn">－</em>'))+'</button><div class="lmd" hidden></div></div>').join('')+'</div>'}
+  return '<div class="lml">'+L.map(r=>'<div class="lmb"><button class="lmi" data-lmi="'+esc(r.key)+'"><span class="lmc2">›</span><span class="dt">'+pad(mm)+'/'+pad(+r.d||0)+'</span>'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="lgap"></span><b style="color:var(--inc)">+$'+money(r.amt)+'</b><em class="lt ok">還款</em>':ledLine2(r)+'<span class="lgap"></span><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct==='墊'?'<em class="lt'+(r.done?' ok':'')+'">'+(r.done?'已結':'墊')+'</em>':'<em class="lt nn">－</em>'))+'</button><div class="lmd" hidden></div></div>').join('')+'</div>'}
 function lmDetail(r){const f=[['品項',r.item],['規格',[r.wt,r.qty&&r.qty!=1?'×'+r.qty:''].filter(Boolean).join(' ')],['平台',r.plat],['備註',r.note],['歸帳',r.acct],['已結帳',r.done],['發票',r.inv]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1]).trim()!=='');
   return '<div class="lmdi">'+f.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+(r.pic?'<div><span>發票照片</span><b><a href="'+esc(r.pic)+'" target="_blank" rel="noopener">打開</a></b></div>':'')+'<button class="lmed" data-lgoto="'+esc(r.key)+'">修改這筆</button></div>'}
 function ledStat(){const R=spendRows();if(!ledRows().length)return '<div class="empty" style="padding:22px 0">還沒有記帳資料</div>';
