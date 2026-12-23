@@ -447,6 +447,9 @@ textarea.inp{min-height:52px;resize:none}
 .fdh .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mute);flex:none}
 .fdx{overflow:hidden;height:0;transition:height .32s cubic-bezier(.16,1,.3,1)}
 .fdb.open .fdh b{color:var(--pri)}
+.fdh .chev{flex:none;width:14px;height:14px;color:var(--mute);transition:transform .38s cubic-bezier(.16,1,.3,1)}
+.fdb.open .fdh .chev{transform:rotate(90deg)}
+.chev{max-width:16px;max-height:16px}
 .ff{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px;padding:2px 2px 12px}
 .ff .fld{margin-bottom:6px}.ff .w{grid-column:1/-1}
 .ilist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -503,7 +506,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="fileIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v1.3', BUILD='2026-12-23 13:44';
+const APPVER='v1.3', BUILD='2026-12-23 13:48';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
