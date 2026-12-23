@@ -594,6 +594,7 @@ textarea.inp{min-height:52px;resize:none}
 .sheet.fixh{height:min(90dvh,900px);max-height:none}
 #nav button{min-width:0}
 .card h3 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 0 8px;vertical-align:middle}
+.ftab tr.phr th,.ftab tr.phr td{border-top:1px dashed var(--line)}.ftab tr.phr td b{color:var(--pri);font-weight:700}
 </style>
 </head>
 <body>
@@ -625,7 +626,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.4', BUILD='2026-12-23 14:55';
+const APPVER='v2.5', BUILD='2026-12-23 15:12';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -749,7 +750,7 @@ function render(){
   restoreExp()}
 function setSumBar(){
   if(S.view==='today'){const s=dayStats(S.day);$('#sL1').textContent='熱量';$('#s1').textContent=fmt(s.kcal)+' kcal';$('#sL2').textContent='達成';$('#s2').textContent=s.target?Math.round(s.pct)+'%':'—';$('#sL3').textContent='喝水';$('#s3').textContent=fmt(s.water)+' ml'}
-  else if(S.view==='food'){const fs=S.foods.filter(f=>!f.off);$('#sL1').textContent='食物';$('#s1').textContent=fs.length+' 種';$('#sL2').textContent='乾乾';$('#s2').textContent=fs.filter(f=>f.kind==='乾乾').length+' 種';$('#sL3').textContent='罐罐';$('#s3').textContent=fs.filter(f=>f.kind==='罐罐').length+' 種'}
+  else if(S.view==='food'){const fs=S.foods.filter(f=>!f.off);const n=k=>fs.filter(f=>f.kind===k).length+' 種';$('#sL1').textContent='乾乾';$('#s1').textContent=n('乾乾');$('#sL2').textContent='罐罐';$('#s2').textContent=n('罐罐');$('#sL3').textContent='點心';$('#s3').textContent=n('點心')}
   else if(S.view==='med'){const L=medList();const v=L.filter(e=>e.type==='vet'),b=L.filter(e=>e.type==='lab');$('#sL1').textContent='看醫生';$('#s1').textContent=v.length+' 次';$('#sL2').textContent='血檢';$('#s2').textContent=b.length+' 次';$('#sL3').textContent='最近一次';$('#s3').textContent=L[0]?(+L[0].date.slice(5,7))+'/'+(+L[0].date.slice(8)):'—'}
   else{const [y,m]=S.ym;const n=new Date(y,m+1,0).getDate();let k=0,w=0,dn=0,hit=0;for(let i=1;i<=n;i++){const s=dayStats(y+'-'+pad(m+1)+'-'+pad(i));if(s.list.length){dn++;k+=s.kcal;w+=s.water;if(s.target&&s.pct>=100)hit++}}
     $('#sL1').textContent='平均熱量';$('#s1').textContent=dn?fmt(k/dn)+' kcal':'—';$('#sL2').textContent='達標天數';$('#s2').textContent=hit+' / '+dn;$('#sL3').textContent='平均喝水';$('#s3').textContent=dn?fmt(w/dn)+' ml':'—'}}
@@ -1232,7 +1233,8 @@ function foodCard(f){const N=nutr(f);const dm=x=>x==null?'—':(Math.round(x*100
     '<div class="fkv"><span>容量 <b>'+num(n_(f.size))+'</b> g</span><span>熱量 <b>'+num(N.k,1)+'</b> kcal/100g'+(N.kAuto?'（推算）':'')+'</span></div>'+
     '<table class="ftab"><thead><tr><th></th><th>蛋白質</th><th>脂肪</th><th>磷</th><th>鈉</th></tr></thead><tbody>'+
     '<tr><th>成分(%)</th><td>'+v(N.p)+'</td><td>'+v(N.fa)+'</td><td>'+v(N.ph)+'</td><td>'+v(na)+'</td></tr>'+
-    '<tr><th>乾物比(%)</th><td>'+dm(N.dm.p)+'</td><td>'+dm(N.dm.fa)+'</td><td>'+dm(phDM)+'</td><td>'+dm(naDM)+'</td></tr></tbody></table></button><div class="fdx"></div></div>'}
+    '<tr><th>乾物比(%)</th><td>'+dm(N.dm.p)+'</td><td>'+dm(N.dm.fa)+'</td><td>'+dm(phDM)+'</td><td>'+dm(naDM)+'</td></tr>'+
+    '<tr class="phr"><th>磷 mg/100kcal</th><td></td><td></td><td><b>'+(N.ph!=null&&N.k>0?Math.round(N.ph*100000/N.k):'—')+'</b></td><td></td></tr></tbody></table></button><div class="fdx"></div></div>'}
 function foodEdit(f){const fld=(k,l,ph,w,n)=>'<label class="fld'+(w?' w':'')+'"><span>'+l+'</span><input class="inp" '+(n?'inputmode="decimal"':'')+' data-food="'+f.id+'" data-f="'+k+'" placeholder="'+(ph||'')+'" value="'+esc(f[k]==null?'':f[k])+'"></label>';
   return '<div class="ff"><div class="w fedh">修改這個食物（改完按最下面「完成」）</div>'+fld('brand','品牌')+fld('flavor','口味','例如 鮮嫩雞肉')+fld('ingr','成分','雞肉、雞肝…',1)+
    fld('size','容量 g','',0,1)+fld('kcal100','熱量 kcal/100g','空白＝自動推算',0,1)+fld('protein','蛋白質 %','',0,1)+fld('fat','脂肪 %','',0,1)+fld('phos','磷 %','',0,1)+fld('na','鈉 %','',0,1)+fld('moist','水份 %','算乾物比用',0,1)+
