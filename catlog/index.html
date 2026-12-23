@@ -633,7 +633,7 @@ button:active{transform:scale(.97)}
 .lgt tr.sep .st{background:var(--soft,#f4f7fb)}
 .lgt tbody tr:last-child th,.lgt tbody tr:last-child td{border-bottom:0}
 :root[data-style=sky] .lgw{background:#fff;border-color:#d6e8f7}:root[data-style=sky] .lgt .st,:root[data-style=sky] .lgt thead th{background:#fff}
-.mtx .mpl{font-weight:500;font-size:14px;color:var(--pri);margin-left:10px}.mtx i.msy{color:var(--ink);font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mtx i.mad{color:var(--mute);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+.mtx .mpl{font-weight:500;font-size:14px;color:var(--pri);margin-left:10px}.mtx i.msy{color:var(--ink);font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mtx i.mad{color:#c8571f;font-weight:600;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 6px;align-self:flex-start;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 #pMed textarea.inp{resize:none;overflow:hidden;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .ynote{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ynote .yh{font-weight:700;font-size:15px;margin-bottom:6px;color:var(--pri)}
 .ynl{margin-top:8px;font-size:13px;color:var(--mute);display:grid;gap:4px}.ynl div{display:flex;gap:8px}.ynl b{flex:none;color:var(--ink);font-weight:600;min-width:3em}
@@ -669,7 +669,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.0', BUILD='2026-12-23 16:20';
+const APPVER='v3.0', BUILD='2026-12-23 16:26';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1346,7 +1346,7 @@ function trendSvg(pts,ref,unit){const W=340,H=130,P=34;const vs=pts.map(x=>x.v);
 function medCard(e){const dt=pd(e.date);const ds=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+(e.time?'　'+e.time:'');
   const l1='<b>'+ds+(e.clinic?'<span class="mpl">'+esc(e.clinic)+'</span>':'')+'</b>';
   const ln=(t,c)=>'<i class="'+(c||'')+'">'+esc(t)+'</i>';
-  let body;if(e.type==='vet'){body=(e.symptom?ln(e.symptom,'msy'):'')+(e.advice?ln('醫囑：'+e.advice,'mad'):'');if(!body)body=ln('點一下填寫症狀和醫囑')}
+  let body;if(e.type==='vet'){const da=[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　');body=(e.symptom?ln(e.symptom,'msy'):'')+(da?ln(da,'mad'):'');if(!body)body=ln('點一下填寫症狀和醫囑')}
   else body=ln(labSum(e)||'點一下填寫指數','msy');
   return '<button class="mcard"><span class="mi2">'+ICON[e.type]+'</span><span class="mtx">'+l1+body+'</span>'+CHEV+'</button>'}
 function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'+(ta?'<textarea class="inp" rows="2" data-me="'+e.id+'" data-f="'+k+'" placeholder="'+(ph||'')+'">'+esc(e[k]||'')+'</textarea>':'<input class="inp" data-me="'+e.id+'" data-f="'+k+'" value="'+esc(e[k]==null?'':e[k])+'" placeholder="'+(ph||'')+'"'+(/^(sdma|crea|bun|phos|kg)$/.test(k)?' inputmode="decimal"':'')+'>')+'</label>';
