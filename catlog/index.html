@@ -665,7 +665,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.9', BUILD='2026-12-23 16:13';
+const APPVER='v2.9', BUILD='2026-12-23 16:14';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1389,7 +1389,7 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
   let h='<div class="small" style="margin:0 0 8px">紅色＝高於正常、藍色＝低於正常。左右滑可以看更早的。點日期可以到清單修改。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">正常範圍</th>'+
     cols.map(e=>{const d=pd(e.date);return '<th class="dt"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
   let sep=false;rows.forEach(r=>{if(!r.main&&!sep){sep=true;h+='<tr class="sep"><td class="st" colspan="2">其他項目</td>'+cols.map(()=>'<td></td>').join('')+'</tr>'}
-    h+='<tr class="'+(r.main?'mn':'')+'"><th class="st">'+esc(r.n)+(r.sub&&r.sub!==r.n?'<small>'+esc(r.sub)+'</small>':'')+'</th><td class="rf">'+esc(refOf(r))+'<small>'+esc(unitOf2(r))+'</small></td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'});
+    h+='<tr class="'+(r.main?'mainr':'')+'"><th class="st">'+esc(r.n)+(r.sub&&r.sub!==r.n?'<small>'+esc(r.sub)+'</small>':'')+'</th><td class="rf">'+esc(refOf(r))+'<small>'+esc(unitOf2(r))+'</small></td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'});
   return h+'</tbody></table></div>'}
 function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:'',cat:S.cat,src:'手動'};commit(e);save();soonSync();return e}
 let mT=null;
