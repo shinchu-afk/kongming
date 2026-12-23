@@ -848,6 +848,7 @@ function dayBody(k){const L=dayList(k);const s=dayStats(k);const ab=[];s.abn.for
 function openDay(k,cell,dir){S.dayOpen=k;S.selDay=k;
   const isOpen=$('#scrim').classList.contains('on')&&$('#sheet').classList.contains('ds');
   if(!isOpen){const sh=openSheet('<div class="grab"></div><div class="dhd" id="dyH">'+dayHead(k)+'</div><div id="dyList">'+dayBody(k)+'</div><div class="dyadd"><button class="nv" data-dn="-1" aria-label="前一天">‹</button><button id="dyAdd">在這天記一筆</button><button class="nv" data-dn="1" aria-label="後一天">›</button></div>','ds');
+    {const mn=document.querySelector('#ttl .mn')||$('#ttl');const top=mn?mn.getBoundingClientRect().bottom+4:0;const h=Math.round(window.innerHeight-top);if(top>0&&h>320)sh.style.height=h+'px'}
     if(cell){const r=sh.getBoundingClientRect(),c=cell.getBoundingClientRect();sh.style.transformOrigin=(c.left+c.width/2-r.left)+'px '+(c.top+c.height/2-r.top)+'px';sh.classList.add('zoom');setTimeout(()=>sh.classList.remove('zoom'),560)}
     bindDay(sh)}
   else{$('#dyH').innerHTML=dayHead(k);const L=$('#dyList');L.innerHTML=dayBody(k);if(dir){L.classList.remove('sl','sr');L.offsetWidth;L.classList.add(dir>0?'sl':'sr');const n=$('#dyN');n&&n.classList.add('flip')}}
