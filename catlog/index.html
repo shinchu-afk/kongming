@@ -676,6 +676,7 @@ button:active{transform:scale(.97)}
 .payi input{width:18px;height:18px;flex:none}.payi .ld{flex:none;color:var(--mute);font-variant-numeric:tabular-nums;min-width:5.4em}.payi .li{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.payi .la{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
 .paysum{margin:10px 0 4px;font-size:14px}.paysum b{color:var(--pri)}.paysum .neg{color:var(--sun);font-weight:700}
 :root[data-style=sky] .lpayx{background:#fff}
+.ltx i.l2{opacity:1;display:flex;align-items:center;gap:8px;margin-top:2px}.ltag{flex:none;color:#c8571f;font-weight:700;background:rgba(232,120,60,.10);border-radius:6px;padding:1px 7px;font-size:14px}.lrest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);opacity:.8}
 </style>
 </head>
 <body>
@@ -707,7 +708,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.6', BUILD='2026-12-23 17:38';
+const APPVER='v3.6', BUILD='2026-12-23 17:42';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1405,11 +1406,12 @@ async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops
     else{S.ledger=S.ledger||{rows:[]};S.ledger.on=0}
     save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
   catch(e){S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
+function ledLine2(r){const tag=[r.cat||'未分類',r.brand].filter(Boolean).join(' ');const rest=[r.item,[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean).join(' · ');return '<span class="ltag">'+esc(tag)+'</span>'+(rest?'<span class="lrest">'+esc(rest)+'</span>':'')}
 function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
 function yymd(r){return String(r.y).slice(-2)+'/'+pad(+r.m||0)+(r.d?'/'+pad(+r.d):'')}
 function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=yymd(r)+(r.d?' 週'+WD[d.getDay()]:'');
   if(isPay(r))return '<button class="lcard pay"><span class="ltx"><b>'+ds+'</b><i>💰 '+esc(r.note||'代墊還款')+'</i></span><span class="lam"><b style="color:var(--inc)">+$'+money(r.amt)+'</b><em class="lt ok">還款</em></span>'+CHEV+'</button>';
-  return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i>'+esc(ledLine(r))+'</i>'+(r.note?'<i class="ln">'+esc(r.note)+'</i>':'')+'</span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
+  return '<button class="lcard"><span class="ltx"><b>'+ds+(r.pic||r._img?' 📎':'')+(r.pend?'<em class="lp">未同步</em>':'')+'</b><i class="l2">'+ledLine2(r)+'</i>'+(r.note?'<i class="ln">'+esc(r.note)+'</i>':'')+'</span><span class="lam"><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct?'<em class="lt'+(r.done?' ok':'')+'">'+esc(r.acct)+(r.done?'・'+esc(r.done):'')+'</em>':'')+'</span>'+CHEV+'</button>'}
 function ledOpts(k,extra){const set=new Set(extra||[]);ledRows().forEach(r=>{if(r[k])set.add(String(r[k]))});return [...set].filter(Boolean)}
 function ledEdit(r,isNew){const D=lDraft;const dv=D.y?D.y+'-'+pad(+D.m||1)+'-'+pad(+D.d||1):ymd(new Date());
   const inp=(k,n,ph,list,mode)=>'<label class="fld"><span>'+n+'</span><input class="inp" data-lf="'+k+'" value="'+esc(D[k]==null?'':D[k])+'" placeholder="'+(ph||'')+'"'+(list?' list="dl_'+k+'"':'')+(mode?' inputmode="'+mode+'"':'')+'></label>';
