@@ -633,6 +633,7 @@ button:active{transform:scale(.97)}
 .lgt tr.sep .st{background:var(--soft,#f4f7fb)}
 .lgt tbody tr:last-child th,.lgt tbody tr:last-child td{border-bottom:0}
 :root[data-style=sky] .lgw{background:#fff;border-color:#d6e8f7}:root[data-style=sky] .lgt .st,:root[data-style=sky] .lgt thead th{background:#fff}
+.mtx .mpl{font-weight:500;font-size:14px;color:var(--pri);margin-left:10px}.mtx i.msy{color:var(--ink);font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mtx i.mad{color:var(--mute);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 </style>
 </head>
 <body>
@@ -664,7 +665,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.9', BUILD='2026-12-23 16:12';
+const APPVER='v2.9', BUILD='2026-12-23 16:13';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1338,9 +1339,12 @@ function trendSvg(pts,ref,unit){const W=340,H=130,P=34;const vs=pts.map(x=>x.v);
   pts.forEach((x,i)=>{const bad=ref&&(x.v>ref[1]||x.v<ref[0]);s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.v).toFixed(1)+'" r="'+(bad?4:3.2)+'" fill="'+(x.c||(bad?'var(--sun)':'var(--pri)'))+'"/>';
     if(n<=6||i===0||i===n-1)s+='<text x="'+X(i).toFixed(1)+'" y="'+(Y(x.v)-7).toFixed(1)+'" text-anchor="middle" style="font-weight:600'+(bad?';fill:var(--sun)':'')+'">'+x.v+'</text><text x="'+X(i).toFixed(1)+'" y="'+(H+16)+'" text-anchor="middle">'+x.d.slice(2,4)+'/'+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))+'</text>'});
   return s+'</svg>'}
-function medCard(e){const dt=pd(e.date);const ds=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()];
-  let sub=e.type==='vet'?[e.symptom,e.drugs].filter(Boolean).join(' · '):labSum(e);
-  return '<button class="mcard"><span class="mi2">'+ICON[e.type]+'</span><span class="mtx"><b>'+ds+(e.time?'　'+e.time:'')+'</b><em>'+TNAME[e.type]+(e.clinic?'・'+esc(e.clinic):'')+'</em><i>'+esc(sub||'點一下填寫內容')+'</i></span>'+CHEV+'</button>'}
+function medCard(e){const dt=pd(e.date);const ds=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+(e.time?'　'+e.time:'');
+  const l1='<b>'+ds+(e.clinic?'<span class="mpl">'+esc(e.clinic)+'</span>':'')+'</b>';
+  const ln=(t,c)=>'<i class="'+(c||'')+'">'+esc(t)+'</i>';
+  let body;if(e.type==='vet'){body=(e.symptom?ln(e.symptom,'msy'):'')+(e.advice?ln('醫囑：'+e.advice,'mad'):'');if(!body)body=ln('點一下填寫症狀和醫囑')}
+  else body=ln(labSum(e)||'點一下填寫指數','msy');
+  return '<button class="mcard"><span class="mi2">'+ICON[e.type]+'</span><span class="mtx">'+l1+body+'</span>'+CHEV+'</button>'}
 function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'+(ta?'<textarea class="inp" rows="2" data-me="'+e.id+'" data-f="'+k+'" placeholder="'+(ph||'')+'">'+esc(e[k]||'')+'</textarea>':'<input class="inp" data-me="'+e.id+'" data-f="'+k+'" value="'+esc(e[k]==null?'':e[k])+'" placeholder="'+(ph||'')+'"'+(/^(sdma|crea|bun|phos|kg)$/.test(k)?' inputmode="decimal"':'')+'>')+'</label>';
   let h='<div class="fedh">修改這一筆（改完按最下面「完成」）</div><div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" data-me="'+e.id+'" data-f="date" value="'+esc(e.date)+'"></label>'+f('clinic','醫院','例如 沐愛動物醫院')+'</div>';
   if(e.type==='vet')h+=f('symptom','症狀','例如 食慾差、嘔吐',1)+f('tests','檢查項目','例如 血檢、尿檢、超音波',1)+f('drugs','藥物','例如 止吐藥 3 天',1)+f('advice','醫囑','例如 兩週後回診、多喝水',1);
