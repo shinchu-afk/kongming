@@ -679,7 +679,7 @@ button:active{transform:scale(.97)}
 .ltx i.l2{opacity:1;display:flex;align-items:center;gap:8px;margin-top:2px}.ltag{flex:none;color:#c8571f;font-weight:700;background:rgba(232,120,60,.10);border-radius:6px;padding:1px 7px;font-size:14px}.lrest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);opacity:.8}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:30;background:var(--pri);color:#fff;border:0;border-radius:20px;padding:10px 18px;font:inherit;font-size:14px;font-weight:600;box-shadow:0 6px 20px -6px rgba(0,0,0,.35);animation:swin .4s cubic-bezier(.16,1,.3,1)}
 :root[data-style=sky] #updBar{background:#2f78b7}
-.ltag.to{color:#c8571f;background:rgba(232,120,60,.12)}.ltag.tb{color:#2667b5;background:rgba(47,120,183,.12)}.ltag.tr{color:#c0392b;background:rgba(192,57,43,.11)}.ltag.tg{color:#2e8b57;background:rgba(46,139,87,.12)}.ltag.tp{color:#7b4bb7;background:rgba(123,75,183,.12)}.ltag.ty{color:#a07800;background:rgba(214,170,0,.15)}.ltag.tn{color:#6b7280;background:rgba(107,114,128,.12)}
+
 .dsec{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.08em;margin:14px 2px 6px}.dsec:first-child{margin-top:2px}.dsec span{color:#c8571f;letter-spacing:0}
 .dmed,.dled{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit;color:var(--ink)}
 .dmed .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:20px}.dmed .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dmed b{font-size:15px}.dmed b small{font-weight:400;color:var(--mute);margin-left:4px}
@@ -689,9 +689,16 @@ button:active{transform:scale(.97)}
 .lgt tr.lmr{cursor:pointer}.lgt tr.lmr:active td,.lgt tr.lmr:active th{background:rgba(47,120,183,.06)}
 .lmc{display:inline-block;margin-right:6px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lgt tr.lmr.open .lmc{transform:rotate(90deg);color:var(--pri)}
 .lgt tr.lmx td{padding:0;border-bottom:0;text-align:left}.lgt tr.lmr.open th,.lgt tr.lmr.open td{border-bottom-color:transparent}
-.lmw{position:sticky;left:0;width:min(100%,calc(100vw - 24px))}.lml{padding:2px 8px 10px;border-bottom:1px solid var(--line)}
-.lmi{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px dashed var(--line);padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.lmi:last-child{border-bottom:0}
-.lmi .dt{flex:none;color:var(--mute);font-size:13px;width:44px}.lmi .it{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmi b{flex:none;font-size:14px}.lmi em.lt{flex:none;min-width:34px;text-align:center}.lmi em.nn{visibility:hidden}
+.lmw{position:sticky;left:0;width:calc(100vw - 24px);max-width:100%}
+.lml{margin:0 0 6px 14px;padding:2px 0 4px 10px;border-left:2px solid rgba(47,120,183,.35)}
+.lmb{border-bottom:1px dashed var(--line)}.lmb:last-child{border-bottom:0}
+.lmi{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 4px;background:none;border:0;font:inherit;font-size:13px;color:var(--ink);text-align:left;letter-spacing:0}
+.lmi .lmc2{flex:none;width:10px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lmi.open .lmc2{transform:rotate(90deg);color:var(--pri)}
+.lmi .dt{flex:none;color:var(--mute);width:40px}.lmi .ltag{font-size:12.5px;padding:0 6px}.lmi .sp{flex:1}.lmi b{flex:none;font-size:14px;min-width:60px;text-align:right}.lmi em.lt{flex:none;min-width:34px;text-align:center}.lmi em.nn{background:none;color:var(--mute)}
+.lmd{margin:0 0 8px 18px}.lmdi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:13px}
+.lmdi div{display:flex;gap:6px;min-width:0}.lmdi span{flex:none;color:var(--mute)}.lmdi b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmdi a{color:var(--pri)}
+.lmed{grid-column:1/-1;justify-self:end;margin-top:4px;padding:5px 12px;border-radius:14px;border:1px solid var(--pri);color:var(--pri);background:none;font:inherit;font-size:13px}
+.ltag.lc-o{color:#c8571f;background:rgba(232,120,60,.12)}.ltag.lc-b{color:#2667b5;background:rgba(47,120,183,.12)}.ltag.lc-r{color:#c0392b;background:rgba(192,57,43,.11)}.ltag.lc-g{color:#2e8b57;background:rgba(46,139,87,.12)}.ltag.lc-p{color:#7b4bb7;background:rgba(123,75,183,.12)}.ltag.lc-y{color:#a07800;background:rgba(214,170,0,.15)}.ltag.lc-n{color:#6b7280;background:rgba(107,114,128,.12)}
 </style>
 </head>
 <body>
@@ -723,7 +730,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.9', BUILD='2026-12-23 18:15';
+const APPVER='v3.9', BUILD='2026-12-23 18:22';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -960,7 +967,7 @@ function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date()
 function dayLed(k){const d=pd(k);return ledRows().filter(r=>+r.y===d.getFullYear()&&+r.m===d.getMonth()+1&&+r.d===d.getDate())}
 function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):(e.symptom||'');const rx=!t&&(e.drugs||e.advice)?[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　'):'';
   return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
-function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag tg">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest"></span><b>$'+money(r.amt)+'</b>')+'</button>'}
+function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest"></span><b>$'+money(r.amt)+'</b>')+'</button>'}
 function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.filter(e=>!isMed(e));const lr=dayLed(k);let h='';
   if(med.length)h+='<div class="dsec">🏥 醫療</div>'+med.map(medRow).join('');
   if(oth.length)h+=(med.length||lr.length?'<div class="dsec">🍽 日常</div>':'')+oth.map(itemHtml).join('');
@@ -1433,7 +1440,7 @@ async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops
     save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
   catch(e){if(/鎖定|lock/i.test(e.message)&&(ledgerSync.retry=(ledgerSync.retry||0)+1)<=4){lBusy=false;setTimeout(()=>ledgerSync(loud),5000);return}ledgerSync.retry=0;S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
 const LCOL={'飲食':'o','用品':'b','醫療':'r','交通':'g','保健':'p','玩具':'y'};
-function ledLine2(r){const c=r.cat||'未分類';const tag=[c,r.brand].filter(Boolean).join(' ');const k=LCOL[c]||(r.cat?'p':'n');return '<span class="ltag t'+k+'">'+esc(tag)+'</span>'}
+function ledLine2(r){const c=r.cat||'未分類';const tag=[c,r.brand].filter(Boolean).join(' ');const k=LCOL[c]||(r.cat?'p':'n');return '<span class="ltag lc-'+k+'">'+esc(tag)+'</span>'}
 function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
 function yymd(r){return String(r.y).slice(-2)+'/'+pad(+r.m||0)+(r.d?'/'+pad(+r.d):'')}
 function ledCard(r){const d=new Date(+r.y,(+r.m||1)-1,+r.d||1);const ds=yymd(r)+(r.d?' 週'+WD[d.getDay()]:'');
@@ -1468,9 +1475,12 @@ function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.y
     if(lOpen==='new')h+='<div class="ldb open new" data-lk="new"><div class="ldx"><div class="fxin">'+ledEdit({},true)+'</div></div></div>';
     h+=L.length?L.map(r=>'<div class="ldb'+(lOpen===r.key?' open':'')+'" data-lk="'+esc(r.key)+'">'+ledCard(r)+'<div class="ldx">'+(lOpen===r.key?'<div class="fxin">'+ledEdit(r,false)+'</div>':'')+'</div></div>').join(''):'<div class="empty" style="padding:22px 0">'+(m+1)+' 月還沒有記帳<br>左右滑或按上方箭頭看別的月份</div>'}
   else h+=ledStat();
-  P.innerHTML=h+'<input type="file" accept="image/*" id="ledIn" hidden>';const fi=$('#ledIn');fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}
+  P.innerHTML=h+'<input type="file" accept="image/*" id="ledIn" hidden>';P.querySelectorAll('.lmw').forEach(lmFit);const fi=$('#ledIn');fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}
+function lmFit(w){const box=w.closest('.lgw');if(box)w.style.width=(box.clientWidth-2)+'px'}
 function lmList(yy,mm){const L=ledRows().filter(r=>+r.y===yy&&+r.m===mm).sort((a,b)=>(+a.d||0)-(+b.d||0));
-  return '<div class="lml">'+L.map(r=>'<button class="lmi" data-lgoto="'+esc(r.key)+'"><span class="dt">'+pad(mm)+'/'+pad(+r.d||0)+'</span>'+(isPay(r)?'<span class="ltag tg">💰 還款</span><span class="it">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="it">'+esc([r.item,r.wt,r.qty&&r.qty!=1?'×'+r.qty:''].filter(Boolean).join(' '))+'</span><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct==='墊'?'<em class="lt'+(r.done?' ok':'')+'">'+(r.done?'已結':'墊')+'</em>':'<em class="lt nn"></em>'))+'</button>').join('')+'</div>'}
+  return '<div class="lml">'+L.map(r=>'<div class="lmb"><button class="lmi" data-lmi="'+esc(r.key)+'"><span class="lmc2">›</span><span class="dt">'+pad(mm)+'/'+pad(+r.d||0)+'</span>'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="sp"></span><b style="color:var(--inc)">+$'+money(r.amt)+'</b><em class="lt ok">還款</em>':ledLine2(r)+'<span class="sp"></span><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct==='墊'?'<em class="lt'+(r.done?' ok':'')+'">'+(r.done?'已結':'墊')+'</em>':'<em class="lt nn">－</em>'))+'</button><div class="lmd" hidden></div></div>').join('')+'</div>'}
+function lmDetail(r){const f=[['品項',r.item],['規格',[r.wt,r.qty&&r.qty!=1?'×'+r.qty:''].filter(Boolean).join(' ')],['平台',r.plat],['備註',r.note],['歸帳',r.acct],['已結帳',r.done],['發票',r.inv]].filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1]).trim()!=='');
+  return '<div class="lmdi">'+f.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+(r.pic?'<div><span>發票照片</span><b><a href="'+esc(r.pic)+'" target="_blank" rel="noopener">打開</a></b></div>':'')+'<button class="lmed" data-lgoto="'+esc(r.key)+'">修改這筆</button></div>'}
 function ledStat(){const R=spendRows();if(!ledRows().length)return '<div class="empty" style="padding:22px 0">還沒有記帳資料</div>';
   const months=[...new Set(R.map(r=>(+r.y)+'-'+pad(+r.m)))].sort().reverse();const cats=ledOpts('cat',LCAT).filter(c=>R.some(r=>(r.cat||'')===c));const hasBlank=R.some(r=>!r.cat);
   const cols=cats.concat(hasBlank?['（未分類）']:[]);const sum=(f)=>R.filter(f).reduce((t,r)=>t+(Number(r.amt)||0),0);
@@ -1489,7 +1499,8 @@ function ledCloseCard(w,cb){const x=w.querySelector('.ldx');w.classList.remove('
 function ledReadDraft(root){const D=lDraft;root.querySelectorAll('[data-lf]').forEach(i=>{const k=i.dataset.lf;let v=i.value;if(k==='date'){if(v){const [a,b,c]=v.split('-').map(Number);D.y=a;D.m=b;D.d=c}return}
     if(k==='amt'||k==='qty'){v=String(v).replace(/[, $]/g,'');D[k]=v===''?'':(isNaN(parseFloat(v))?D[k]:parseFloat(v))}else D[k]=String(v).trim()})}
 $('#pLed').addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-lmo]');if(tr){const k=tr.dataset.lmo;S.lmOpen=S.lmOpen||{};const nx=tr.nextElementSibling;const w=nx&&nx.querySelector('.lmw');if(!w)return;
-    if(S.lmOpen[k]){delete S.lmOpen[k];tr.classList.remove('open');slideClose(w,()=>{w.innerHTML=''})}else{S.lmOpen[k]=1;tr.classList.add('open');const [yy,mm]=k.split('-').map(Number);w.innerHTML=lmList(yy,mm);slideOpen(w)}return}
+    if(S.lmOpen[k]){delete S.lmOpen[k];tr.classList.remove('open');slideClose(w,()=>{w.innerHTML=''})}else{S.lmOpen[k]=1;tr.classList.add('open');const [yy,mm]=k.split('-').map(Number);w.innerHTML=lmList(yy,mm);lmFit(w);slideOpen(w)}return}
+  const mi=ev.target.closest('[data-lmi]');if(mi){const d=mi.nextElementSibling;const r=ledRows().find(x=>x.key===mi.dataset.lmi);if(!d||!r)return;if(!d.hidden&&mi.classList.contains('open')){mi.classList.remove('open');slideClose(d,()=>{d.innerHTML=''})}else{mi.classList.add('open');d.innerHTML=lmDetail(r);slideOpen(d)}return}
   const g=ev.target.closest('[data-lgoto]');if(g&&ev.target.closest('.lml')){const key=g.dataset.lgoto;S.ltab='list';lOpen=null;renderLed();setTimeout(()=>{const w=document.querySelector('#pLed .ldb[data-lk="'+CSS.escape(key)+'"]');if(w){ledOpenCard(w);if(w.scrollIntoView)w.scrollIntoView({block:'center'})}},80);return}});
 $('#pLed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;const P=$('#pLed');
   if(d.ltab){if((S.ltab||'list')===d.ltab)return;S.ltab=d.ltab;lOpen=null;renderLed();P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
