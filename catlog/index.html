@@ -409,7 +409,7 @@ textarea.inp{min-height:52px;resize:none}
 .ftab{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
 .ftab th,.ftab td{padding:6px 4px;text-align:center;white-space:nowrap;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
 .ftab thead th{border-top:0;color:var(--mute);font-weight:500;font-size:13px}
-.ftab tbody th{text-align:start;font-weight:500;color:var(--mute);font-size:13px;width:30%}
+.ftab tbody th{text-align:start;font-weight:500;color:var(--mute);font-size:13px;width:26%}
 .ftab td{font-weight:600}
 .fdx{overflow:hidden;height:0;transition:height .34s cubic-bezier(.16,1,.3,1)}
 .fxin{padding:0 14px 12px;border-top:1px solid var(--line)}
@@ -559,7 +559,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v1.7', BUILD='2026-12-23 14:08';
+const APPVER='v1.8', BUILD='2026-12-23 14:10';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1113,7 +1113,7 @@ function exportCsv(){const H=['日期','時間','貓咪','類別','項目','份�
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='貓咪日常_'+ymd(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
 
 /* ---------- 食物資料庫（卡片＋成分表，點一張原地展開修改） ---------- */
-const FNUM=['protein','fat','carb','moist','phos','fiber','ash','kcal100','size','unit'];
+const FNUM=['protein','fat','carb','moist','phos','na','fiber','ash','kcal100','size','unit'];
 const n_=v=>{const x=parseFloat(v);return v===''||v==null||isNaN(x)?null:x};
 function nutr(f){const p=n_(f.protein),fa=n_(f.fat),m=n_(f.moist),fi=n_(f.fiber)||0,a=n_(f.ash)||0;let c=n_(f.carb),cAuto=false;
   if(c==null&&p!=null&&fa!=null&&m!=null){c=Math.max(0,Math.round((100-p-fa-m-fi-a)*10)/10);cAuto=true}
@@ -1128,16 +1128,16 @@ const pct=v=>v==null?'—':(Math.round(v*10)/10).toFixed(1)+'%';
 const num=(v,d)=>v==null?'—':(d!=null?Number(v).toFixed(d):fmt(v));
 function fTitle(f){return '<b class="fb">'+esc(f.brand||'')+'</b>'+(f.flavor?'<span class="ff2">'+esc(f.flavor)+'</span>':'')}
 function foodCard(f){const N=nutr(f);const dm=x=>x==null?'—':(Math.round(x*100)/100).toFixed(x<1?2:1);const v=x=>x==null?'—':String(x);
-  const phDM=N.ph!=null&&N.m!=null&&N.m<100?N.ph/(100-N.m)*100:null;
+  const dmOf=x=>x!=null&&N.m!=null&&N.m<100?x/(100-N.m)*100:null;const phDM=dmOf(N.ph);const na=n_(f.na);const naDM=dmOf(na);
   return '<div class="fdb'+(f.off?' off':'')+'" data-fid="'+f.id+'"><button class="fcard"><div class="fct">'+fTitle(f)+'<span class="tag">'+esc(f.kind)+'</span>'+(f.off?'<span class="tag">停用</span>':'')+CHEV+'</div>'+
     (f.ingr?'<div class="fing">'+esc(f.ingr)+'</div>':'')+
     '<div class="fkv"><span>容量 <b>'+num(n_(f.size))+'</b> g</span><span>熱量 <b>'+num(N.k,1)+'</b> kcal/100g'+(N.kAuto?'（推算）':'')+'</span></div>'+
-    '<table class="ftab"><thead><tr><th></th><th>蛋白質</th><th>脂肪</th><th>磷</th></tr></thead><tbody>'+
-    '<tr><th>成分(%)</th><td>'+v(N.p)+'</td><td>'+v(N.fa)+'</td><td>'+v(N.ph)+'</td></tr>'+
-    '<tr><th>乾物比(%)</th><td>'+dm(N.dm.p)+'</td><td>'+dm(N.dm.fa)+'</td><td>'+dm(phDM)+'</td></tr></tbody></table></button><div class="fdx"></div></div>'}
+    '<table class="ftab"><thead><tr><th></th><th>蛋白質</th><th>脂肪</th><th>磷</th><th>鈉</th></tr></thead><tbody>'+
+    '<tr><th>成分(%)</th><td>'+v(N.p)+'</td><td>'+v(N.fa)+'</td><td>'+v(N.ph)+'</td><td>'+v(na)+'</td></tr>'+
+    '<tr><th>乾物比(%)</th><td>'+dm(N.dm.p)+'</td><td>'+dm(N.dm.fa)+'</td><td>'+dm(phDM)+'</td><td>'+dm(naDM)+'</td></tr></tbody></table></button><div class="fdx"></div></div>'}
 function foodEdit(f){const fld=(k,l,ph,w,n)=>'<label class="fld'+(w?' w':'')+'"><span>'+l+'</span><input class="inp" '+(n?'inputmode="decimal"':'')+' data-food="'+f.id+'" data-f="'+k+'" placeholder="'+(ph||'')+'" value="'+esc(f[k]==null?'':f[k])+'"></label>';
   return '<div class="ff">'+fld('brand','品牌')+fld('flavor','口味','例如 鮮嫩雞肉')+fld('ingr','成分','雞肉、雞肝…',1)+
-   fld('size','容量 g','',0,1)+fld('kcal100','熱量 kcal/100g','空白＝自動推算',0,1)+fld('protein','蛋白質 %','',0,1)+fld('fat','脂肪 %','',0,1)+fld('phos','磷 %','',0,1)+fld('moist','水份 %','算乾物比用',0,1)+
+   fld('size','容量 g','',0,1)+fld('kcal100','熱量 kcal/100g','空白＝自動推算',0,1)+fld('protein','蛋白質 %','',0,1)+fld('fat','脂肪 %','',0,1)+fld('phos','磷 %','',0,1)+fld('na','鈉 %','',0,1)+fld('moist','水份 %','算乾物比用',0,1)+
    '<label class="fld"><span>種類（算熱量、單位用）</span><select class="sel" style="margin:0" data-food="'+f.id+'" data-f="kind">'+KIND.map(k=>'<option'+(f.kind===k?' selected':'')+'>'+k+'</option>').join('')+'</select></label>'+fld('unit','每按一下幾 g','空白＝用設定',0,1)+
    (aiOn()?'<label class="w"><span class="btn" style="display:flex;align-items:center;justify-content:center;gap:6px">'+ICO.cam+' 用照片或截圖補資料</span><input type="file" accept="image/*" data-label="'+f.id+'" hidden></label>':'')+
    '<div class="small w">乾物比＝成分 ÷（100－水份）。熱量沒填時，用蛋白質、脂肪、碳水推算（Modified Atwater）。</div>'+
