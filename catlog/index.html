@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="貓咪日常">
-<meta name="theme-color" content="#0e0d0b">
+<meta name="theme-color" content="#c2e1ff">
 <title>貓咪日常</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -390,6 +390,25 @@ textarea.inp{min-height:52px;resize:none}
 .fm .x{width:30px;height:30px;border:0;background:none;color:var(--mute);font-size:20px}
 
 /* ===== 貓咪日常專用 ===== */
+:root[data-style=sky]{color-scheme:light;--bg:#f3f9ff;--ink:#1c2a38;--mute:#6c8194;--line:#d3e6f8;--soft:#e4f1ff;--pri:#3f86c6;--pri-ink:#ffffff;--acc:#e8875f;--sun:#d9574a;--sat:#3f86c6;--inc:#3f9468;--sheet:#ffffff;--shadow:0 10px 36px rgba(40,90,140,.16);--hair:rgba(63,134,198,.35);--barbg:#c2e1ff;--barink:#1f5a8e}
+:root[data-style=sky] #app{background:#c2e1ff}
+:root[data-style=sky] main{background:var(--bg)}
+:root[data-style=sky] .catbar{margin:0;padding:0 10px 6px}
+:root[data-style=sky] .catbar button{background:rgba(255,255,255,.55)}
+:root[data-style=sky] #nav{margin:0;padding:0 14px;border-bottom:0}
+:root[data-style=sky] #sum{margin:0;padding:6px 14px 10px;border-bottom:1px solid #a9d1f5}
+:root[data-style=sky] #sum b,:root[data-style=sky] .mn{color:#17466f}
+:root[data-style=sky] .mt em{color:#2f6fa8}
+:root[data-style=sky] nav button[aria-pressed=true]{color:#17466f;box-shadow:inset 0 -2px 0 #17466f}
+:root[data-style=sky] .tile,:root[data-style=sky] .kv div,:root[data-style=sky] .calc,:root[data-style=sky] .qk button{background:var(--soft);box-shadow:none;border-radius:12px}
+:root[data-style=sky] .card{border-top:1px solid var(--line)}
+:root[data-style=sky] .ring .bg{stroke:#c2e1ff}
+:root[data-style=sky] #fab{background:#c2e1ff;color:#17466f;box-shadow:0 0 0 1px #8fc0ec,0 8px 26px rgba(40,90,140,.25)}
+:root[data-style=sky] .btn.p,:root[data-style=sky] .etsv{background:#c2e1ff;border-color:#8fc0ec;color:#17466f}
+:root[data-style=sky] .toast{background:#17466f;color:#fff}
+:root[data-style=sky] .c.t .d{background:#c2e1ff;color:#17466f;box-shadow:none}
+.stl .s4{background:#f3f9ff}.stl .s4::after{background:#c2e1ff}
+
 #pToday{padding-top:4px}
 .hero{display:flex;align-items:center;gap:16px;padding:6px 2px 12px}
 .ring{position:relative;width:138px;height:138px;flex:none}
@@ -506,7 +525,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="fileIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v1.4', BUILD='2026-12-23 13:52';
+const APPVER='v1.5', BUILD='2026-12-23 13:55';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -558,10 +577,10 @@ function curCat(){return S.meta.cats.find(c=>c.id===S.cat)||S.meta.cats[0]}
 function catName(id){const c=S.meta.cats.find(c=>c.id===id);return c?c.name:''}
 function upsertQ(id,e){S.queue=S.queue.filter(o=>o.id!==id);S.queue.push({id,e})}
 
-/* ---------- 外觀（同行事曆／記帳：黑金／象牙白／墨綠銅／原本） ---------- */
-function styleNow(){return S.cfg.style==null?'gold':S.cfg.style}
+/* ---------- 外觀（天空藍＋同行事曆／記帳：黑金／象牙白／墨綠銅／原本） ---------- */
+function styleNow(){return S.cfg.style==null?'sky':S.cfg.style}
 function theme(){const t=S.cfg.theme||'auto';const r=document.documentElement;r.dataset.theme=t==='auto'?'':t;const st=styleNow();if(st)r.dataset.style=st;else delete r.dataset.style;
-  setTimeout(()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(r).getPropertyValue('--bg').trim()},30)}
+  setTimeout(()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=st==='sky'?'#c2e1ff':getComputedStyle(r).getPropertyValue('--bg').trim()},30)}
 theme();
 
 /* ---------- 計算 ---------- */
@@ -997,12 +1016,12 @@ function pasteClip(){const go=t=>{if(!t){ferr('剪貼簿是空的');return}S.for
   if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(go,()=>ferr('讀不到剪貼簿，請長按輸入框貼上'));else ferr('請長按輸入框貼上')}
 
 /* ---------- 設定（點標題原地展開／收合） ---------- */
-function setSum(k){return {style:{'':'原本',gold:'黑金',ivory:'象牙白',green:'墨綠銅'}[styleNow()]||'原本',theme:{auto:'跟手機',light:'淺色',dark:'深色'}[S.cfg.theme||'auto'],
+function setSum(k){return {style:{'':'原本',sky:'天空藍',gold:'黑金',ivory:'象牙白',green:'墨綠銅'}[styleNow()]||'原本',theme:{auto:'跟手機',light:'淺色',dark:'深色'}[S.cfg.theme||'auto'],
   cats:S.meta.cats.map(c=>c.name+' '+(c.target||'—')+'kcal').join('、'),unit:'乾乾 '+S.meta.unit.dry+'g・罐罐 '+S.meta.unit.wet+'g・水 '+S.meta.unit.water+'ml',
   kpg:'乾乾 '+S.meta.kpg.dry+'・罐罐 '+S.meta.kpg.wet+' kcal/g',foods:S.foods.filter(f=>!f.off).length+' 種',lists:(S.meta.sup.length+S.meta.med.length)+' 種藥物・'+S.meta.abn.length+' 種異常',
   cloud:WEB?'已連上':cloudOn()?(S.lastSync?'已連上「'+(S.sheetName||'試算表')+'」':'還沒同步過'):'只存在這支手機',data:S.entries.filter(e=>!e.del).length+' 筆'}[k]||''}
 function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx">關閉</button><h2>設定</h2><span></span></div>';
-  h+='<div class="sec" data-k="style">風格（同行事曆）</div><div class="stl" id="stSeg">'+[['','原本','s0'],['gold','黑金','s1'],['ivory','象牙白','s2'],['green','墨綠銅','s3']].map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>';
+  h+='<div class="sec" data-k="style">風格</div><div class="stl" id="stSeg" style="grid-template-columns:repeat(5,1fr)">'+[['sky','天空藍','s4'],['gold','黑金','s1'],['ivory','象牙白','s2'],['green','墨綠銅','s3'],['','原本','s0']].map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>';
   h+='<div class="sec" data-k="theme">外觀（原本風格的深淺色）</div><div class="seg" id="thSeg">'+[['auto','跟手機'],['light','淺色'],['dark','深色']].map(([k,t])=>'<button data-th="'+k+'" aria-pressed="'+((S.cfg.theme||'auto')===k)+'">'+t+'</button>').join('')+'</div>';
   h+='<div class="sec" data-k="cats">貓咪與目標</div><div id="catBox">'+catRows()+'</div><button class="add" id="catAdd">＋ 新增一隻貓</button><div class="small">喝水目標填 0 就不顯示。每隻貓的記錄分開算。</div>';
   h+='<div class="sec" data-k="unit">單位（每按一下 ＋ 加多少）</div>'+nrow('unit.dry','乾乾','g')+nrow('unit.wet','罐罐','g')+nrow('unit.water','水','ml');
