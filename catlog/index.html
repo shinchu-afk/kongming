@@ -533,6 +533,24 @@ textarea.inp{min-height:52px;resize:none}
 :root[data-style] .c .e{font-size:12px}
 .chart{width:100%;height:auto;display:block}
 .chart text{font-size:10px;fill:var(--mute);font-family:"Noto Sans TC",sans-serif}
+
+/* 設定：分組卡片 */
+.sgrp{border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0}
+.sgt{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.sgh{font-size:12.5px;color:var(--mute);margin:3px 0 10px;line-height:1.5}
+.sgt+.ugrid,.sgt+.frow,.sgt+.stl,.sgt+.acts,.sgt+.fl,.sgt+div{margin-top:10px}
+.sgrp .fl{font-size:13px;letter-spacing:0;color:var(--mute);margin:10px 0 6px}
+.sgrp .ilist{margin-bottom:4px}
+.sgrp .acts{margin:0}
+.ugrid{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+.ugrid b{font-size:12px;font-weight:400;color:var(--mute);text-align:center}
+.ugrid span{font-size:15px}
+.ugrid label{display:flex;align-items:center;gap:6px;min-width:0}
+.ugrid label .inp{flex:1;min-width:0;text-align:center;min-height:38px;padding:6px}
+.ugrid label i{font-style:normal;font-size:12px;color:var(--mute);width:2.4em}
+.ugrid em{font-style:normal;color:var(--mute);text-align:center}
+:root[data-style] .sgrp{border-radius:4px}
+:root[data-style=sky] .sgrp{border-radius:14px;background:#fff;border-color:#d6e8f7}
 </style>
 </head>
 <body>
@@ -564,7 +582,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v1.9', BUILD='2026-12-23 14:18';
+const APPVER='v2.0', BUILD='2026-12-23 14:21';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1061,21 +1079,24 @@ function setSum(k){return {style:{'':'原本',sky:'天空藍',gold:'黑金',ivor
   cats:S.meta.cats.map(c=>c.name+' '+(c.target||'—')+'kcal').join('、'),unit:'乾乾 '+S.meta.unit.dry+'g・罐罐 '+S.meta.unit.wet+'g・水 '+S.meta.unit.water+'ml',
   kpg:'乾乾 '+S.meta.kpg.dry+'・罐罐 '+S.meta.kpg.wet+' kcal/g',foods:S.foods.filter(f=>!f.off).length+' 種',lists:(S.meta.sup.length+S.meta.med.length)+' 種藥物・'+S.meta.abn.length+' 種異常',
   cloud:WEB?'已連上':cloudOn()?(S.lastSync?'已連上「'+(S.sheetName||'試算表')+'」':'還沒同步過'):'只存在這支手機',data:S.entries.filter(e=>!e.del).length+' 筆'}[k]||''}
+function grp(k,t,hint,body){return '<section class="sgrp" data-k="'+k+'"><div class="sgt">'+t+'</div>'+(hint?'<div class="sgh">'+hint+'</div>':'')+body+'</section>'}
+function unitGrid(){const m=S.meta;const inp=(p,v)=>'<input class="inp" inputmode="decimal" data-meta="'+p+'" value="'+esc(v)+'">';
+  return '<div class="ugrid"><b></b><b>每按一下 ＋</b><b>1 g 的熱量</b>'+
+    '<span>乾乾</span><label>'+inp('unit.dry',m.unit.dry)+'<i>g</i></label><label>'+inp('kpg.dry',m.kpg.dry)+'<i>kcal</i></label>'+
+    '<span>罐罐</span><label>'+inp('unit.wet',m.unit.wet)+'<i>g</i></label><label>'+inp('kpg.wet',m.kpg.wet)+'<i>kcal</i></label>'+
+    '<span>水</span><label>'+inp('unit.water',m.unit.water)+'<i>ml</i></label><em>—</em></div>'}
 function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx">關閉</button><h2>設定</h2><span></span></div>';
-  h+='<div class="sec" data-k="style">風格</div><div class="stl" id="stSeg" style="grid-template-columns:repeat(5,1fr)">'+[['sky','天空藍','s4'],['gold','黑金','s1'],['ivory','象牙白','s2'],['green','墨綠銅','s3'],['','原本','s0']].map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>';
-  h+='<div class="sec" data-k="theme">外觀（原本風格的深淺色）</div><div class="seg" id="thSeg">'+[['auto','跟手機'],['light','淺色'],['dark','深色']].map(([k,t])=>'<button data-th="'+k+'" aria-pressed="'+((S.cfg.theme||'auto')===k)+'">'+t+'</button>').join('')+'</div>';
-  h+='<div class="sec" data-k="cats">貓咪與目標</div><div id="catBox">'+catRows()+'</div><button class="add" id="catAdd">＋ 新增一隻貓</button><div class="small">喝水目標填 0 就不顯示。每隻貓的記錄分開算。</div>';
-  h+='<div class="sec" data-k="unit">單位（每按一下 ＋ 加多少）</div>'+nrow('unit.dry','乾乾','g')+nrow('unit.wet','罐罐','g')+nrow('unit.water','水','ml');
-  h+='<div class="sec" data-k="kpg">熱量換算（食物資料庫沒填時用這個）</div>'+nrow('kpg.dry','乾乾 1 g ＝','kcal')+nrow('kpg.wet','罐罐 1 g ＝','kcal');
-  h+='<div class="sec" data-k="foods">食物資料庫</div><button class="frow" id="goFood" aria-expanded="false"><span>'+S.foods.filter(f=>!f.off).length+' 種食物・點這裡展開</span><i>›</i></button><div id="fBoxSet" class="fbox2" hidden></div>';
-  h+='<div class="sec" data-k="lists">品項清單</div>'+[['sup','保健品'],['med','藥品'],['abn','異常狀況']].map(([k,n])=>'<span class="fl">'+n+'</span><div class="ilist">'+S.meta[k].map((v,i)=>'<span>'+esc(v)+'<button data-idel="'+k+'" data-i="'+i+'" aria-label="移除">×</button></span>').join('')+'<input data-iadd="'+k+'" placeholder="＋ 新增"></div>').join('');
+  h+=grp('cats','貓咪與目標','每隻貓的記錄分開算。喝水目標填 0 就不顯示。','<div id="catBox">'+catRows()+'</div><button class="add" id="catAdd">＋ 新增一隻貓</button>');
+  h+=grp('unit','記錄單位與熱量','1 g 的熱量只在食物資料庫沒填時使用。',unitGrid());
+  h+=grp('foods','食物資料庫','','<button class="frow" id="goFood" aria-expanded="false"><span>'+S.foods.filter(f=>!f.off).length+' 種食物・點這裡展開</span><i>›</i></button><div id="fBoxSet" class="fbox2" hidden></div>');
+  h+=grp('lists','品項清單','記錄時可以選的保健品、藥品和異常狀況。',[['sup','保健品'],['med','藥品'],['abn','異常狀況']].map(([k,n])=>'<span class="fl">'+n+'</span><div class="ilist">'+S.meta[k].map((v,i)=>'<span>'+esc(v)+'<button data-idel="'+k+'" data-i="'+i+'" aria-label="移除">×</button></span>').join('')+'<input data-iadd="'+k+'" placeholder="＋ 新增"></div>').join(''));
+  h+=grp('style','外觀','','<div class="stl" id="stSeg" style="grid-template-columns:repeat(5,1fr)">'+[['sky','天空藍','s4'],['gold','黑金','s1'],['ivory','象牙白','s2'],['green','墨綠銅','s3'],['','原本','s0']].map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>'+'<span class="fl" style="margin-top:12px">深淺色（只有「原本」風格用得到）</span>'+'<div class="seg" id="thSeg">'+[['auto','跟手機'],['light','淺色'],['dark','深色']].map(([k,t])=>'<button data-th="'+k+'" aria-pressed="'+((S.cfg.theme||'auto')===k)+'">'+t+'</button>').join('')+'</div>');
   const netOn=cloudOn()&&(WEB||S.lastSync);
-  if(!netOn)h+='<div class="sec" data-k="cloud">雲端試算表</div>'+cloudHtml();
-  h+='<div class="sec" data-k="data">資料</div><div class="acts"><button class="btn" id="csv">匯出 CSV</button></div>';
-  // 連上之後，連線設定收到最下面一列，點了原地展開（同記帳）
-  if(netOn)h+='<div class="sec">連線</div><button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+'</span><i>›</i></button><div id="stNetBox"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>';
+  if(!netOn)h+=grp('cloud','雲端試算表','',cloudHtml());
+  h+=grp('data','資料','','<div class="acts"><button class="btn" id="csv">匯出 CSV</button></div>');
+  if(netOn)h+=grp('net','連線','','<button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+'</span><i>›</i></button><div id="stNetBox" class="fbox2"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>');
   h+='<div class="sver">貓咪日常 '+APPVER+'（'+BUILD+'）'+(S.lastSync?'・上次同步 '+new Date(S.lastSync).toLocaleString('zh-TW',{hour12:false}):'')+'</div>';
-  const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sec[data-k="'+focus+'"]')||s.querySelector('#stNetRow');if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
+  const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sgrp[data-k="'+focus+'"]')||s.querySelector('#stNetRow');if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
 function nrow(path,label,u){const [a,b]=path.split('.');return '<div class="nrow"><span>'+label+'</span><input class="inp" inputmode="decimal" data-meta="'+path+'" value="'+esc(S.meta[a][b])+'"><i>'+u+'</i></div>'}
 function catRows(){return S.meta.cats.map(c=>'<div class="crow"><label class="fld"><span>名字</span><input class="inp" data-cat="'+c.id+'" data-f="name" value="'+esc(c.name)+'"></label><label class="fld"><span>熱量目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="target" value="'+esc(c.target)+'"></label><label class="fld"><span>喝水目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="water" value="'+esc(c.water||0)+'"></label>'+(S.meta.cats.length>1?'<button class="x" data-catdel="'+c.id+'" aria-label="刪除">×</button>':'<span></span>')+'</div>').join('')}
 function cloudHtml(){if(WEB)return '<div class="srow">已連上「'+esc(WEB.name||S.sheetName||'試算表')+'」<span>'+(S.sheetUrl?'<button class="lnk" id="openSheetBtn">打開試算表</button>':'')+'</span></div><div class="small">每筆記錄都會存進試算表，換手機也不會不見。</div><div class="acts"><button class="btn" id="syncNow">立即同步</button></div>';
