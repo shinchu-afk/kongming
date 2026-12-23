@@ -634,6 +634,10 @@ button:active{transform:scale(.97)}
 .lgt tbody tr:last-child th,.lgt tbody tr:last-child td{border-bottom:0}
 :root[data-style=sky] .lgw{background:#fff;border-color:#d6e8f7}:root[data-style=sky] .lgt .st,:root[data-style=sky] .lgt thead th{background:#fff}
 .mtx .mpl{font-weight:500;font-size:14px;color:var(--pri);margin-left:10px}.mtx i.msy{color:var(--ink);font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mtx i.mad{color:var(--mute);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+#pMed textarea.inp{resize:none;overflow:hidden;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.ynote{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ynote .yh{font-weight:700;font-size:15px;margin-bottom:6px;color:var(--pri)}
+.ynl{margin-top:8px;font-size:13px;color:var(--mute);display:grid;gap:4px}.ynl div{display:flex;gap:8px}.ynl b{flex:none;color:var(--ink);font-weight:600;min-width:3em}
+:root[data-style=sky] .ynote{background:#fff;border-color:#d6e8f7}
 </style>
 </head>
 <body>
@@ -665,7 +669,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v2.9', BUILD='2026-12-23 16:14';
+const APPVER='v3.0', BUILD='2026-12-23 16:20';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1350,7 +1354,7 @@ function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'
   if(e.type==='vet')h+=f('symptom','症狀','例如 食慾差、嘔吐',1)+f('tests','檢查項目','例如 血檢、尿檢、超音波',1)+f('drugs','藥物','例如 止吐藥 3 天',1)+f('advice','醫囑','例如 兩週後回診、多喝水',1);
   else{h+='<div class="lgrid">'+LABK.map(x=>{const r=labRef(e,x[0]);return '<label class="fld"><span>'+x[1]+'<small>'+x[2]+(r?'・正常 '+r[0]+'–'+r[1]:'')+'</small></span><input class="inp'+(labFlag(e,x[0])?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-f="'+x[0]+'" value="'+esc(e[x[0]]==null?'':e[x[0]])+'"></label>'}).join('')+Object.entries(e.ext||{}).map(([k,o])=>'<label class="fld"><span>'+esc(k)+'<small>'+esc(o.u||'')+(o.ref?'・正常 '+esc(o.ref):'')+'</small></span><input class="inp'+(extFlag(o)?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-xk="'+esc(k)+'" value="'+esc(o.v==null?'':o.v)+'"></label>').join('')+'</div>'+
     '<div class="addrow"><input class="inp" data-xn="'+e.id+'" placeholder="加其他指數，例如 GLU、TT4"><button class="btn" data-xadd="'+e.id+'">加入</button></div>'+f('other','其他說明（可不填）','',1)}
-  h+=f('text','備註（可不填）','');
+  h+=f('text','備註（可不填）','',1);
   if(S.imgs[e.id])h+='<div class="ph"><img src="data:image/jpeg;base64,'+S.imgs[e.id]+'"></div>';else if(e.photo)h+='<button class="lnk" data-mphoto="'+e.id+'">打開雲端上的照片</button>';
   return h+'<div class="acts"><button class="btn d" data-mdel="'+e.id+'">刪除</button><button class="btn p" data-mdone="1">完成</button></div>'}
 function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').slice().reverse(),vets=L.filter(e=>e.type==='vet');
@@ -1374,8 +1378,8 @@ function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').sl
   if(wpts.length)h+='<div class="card"><h3>體重<small>kg・<i class="dot" style="background:var(--sun)"></i>看醫生 <i class="dot" style="background:var(--pri)"></i>平常記錄</small></h3>'+trendSvg(wpts,null)+'</div>';
   }
   h+='<input type="file" accept="image/*" id="medIn" hidden>';
-  $('#pMed').innerHTML=h;{const g=document.querySelector('#pMed .lgw');if(g)g.scrollLeft=g.scrollWidth}const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
-function openMedCard(w){const e=S.entries.find(x=>x.id===w.dataset.mid);if(!e)return;const x=w.querySelector('.mdx');x.innerHTML='<div class="fxin">'+medEdit(e)+'</div>';w.classList.add('open');mOpen=e.id;slideOpen(x)}
+  $('#pMed').innerHTML=h;setTimeout(()=>autoTaAll(),0);{const g=document.querySelector('#pMed .lgw');if(g)g.scrollLeft=g.scrollWidth}const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
+function openMedCard(w){const e=S.entries.find(x=>x.id===w.dataset.mid);if(!e)return;const x=w.querySelector('.mdx');x.innerHTML='<div class="fxin">'+medEdit(e)+'</div>';w.classList.add('open');mOpen=e.id;x.hidden=false;autoTaAll(x);slideOpen(x)}
 function closeMedCard(w){const x=w.querySelector('.mdx');w.classList.remove('open');if(mOpen===w.dataset.mid)mOpen=null;slideClose(x,()=>{if(!w.classList.contains('open')){x.innerHTML='';x.hidden=false}})}
 /* 血檢矩陣：列＝檢查項目（主要在前、其他在後），欄＝每一次 */
 function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding:18px 0">還沒有血檢紀錄<br>截一張檢驗單就會排進這張表</div>';
@@ -1390,7 +1394,14 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
     cols.map(e=>{const d=pd(e.date);return '<th class="dt"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
   let sep=false;rows.forEach(r=>{if(!r.main&&!sep){sep=true;h+='<tr class="sep"><td class="st" colspan="2">其他項目</td>'+cols.map(()=>'<td></td>').join('')+'</tr>'}
     h+='<tr class="'+(r.main?'mainr':'')+'"><th class="st">'+esc(r.n)+(r.sub&&r.sub!==r.n?'<small>'+esc(r.sub)+'</small>':'')+'</th><td class="rf">'+esc(refOf(r))+'<small>'+esc(unitOf2(r))+'</small></td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'});
-  return h+'</tbody></table></div>'}
+  h+='</tbody></table></div>';
+  const yrs=[...new Set(cols.map(e=>e.date.slice(0,4)))].sort().reverse();const yn=((S.meta.ynote||{})[S.cat])||{};
+  h+='<div class="sech">各年度備註</div>'+yrs.map(y=>{const ns=cols.filter(e=>e.date.startsWith(y)&&e.text).slice().reverse();
+    return '<div class="ynote"><div class="yh">'+y+' 年</div><textarea class="inp" rows="2" data-yn="'+y+'" placeholder="這一年要注意的事，例如：肌酸酐偏高，改腎臟處方、每 3 個月回診">'+esc(yn[y]||'')+'</textarea>'+
+      (ns.length?'<div class="ynl">'+ns.map(e=>'<div><b>'+(+e.date.slice(5,7))+'/'+(+e.date.slice(8))+'</b><span>'+esc(e.text)+'</span></div>').join('')+'</div>':'')+'</div>'}).join('');
+  return h}
+function autoTa(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
+function autoTaAll(root){(root||document).querySelectorAll('#pMed textarea').forEach(autoTa)}
 function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:'',cat:S.cat,src:'手動'};commit(e);save();soonSync();return e}
 let mT=null;
 $('#pMed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1404,7 +1415,9 @@ $('#pMed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
   if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();if(mT){clearTimeout(mT);mT=null;const e=S.entries.find(x=>x.id===mOpen);if(e){commit(e);save()}}const w=b.closest('.mdb');soonSync();toast('已儲存');if(w){closeMedCard(w);setTimeout(()=>{if(!mOpen)render()},380)}else{mOpen=null;render()}return}
   if(d.mphoto){const e=S.entries.find(x=>x.id===d.mphoto);if(e&&e.photo)window.open(e.photo,'_blank');return}
   if(d.mdel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==d.mdel);delete S.imgs[d.mdel];upsertQ(d.mdel,null);save();soonSync();mOpen=null;render();toast('已刪除');return}});
-function medInput(ev){const i=ev.target;const d=i.dataset;if(!d.me)return;const e=S.entries.find(x=>x.id===d.me);if(!e)return;let v=i.value;
+function medInput(ev){const i=ev.target;const d=i.dataset;if(i.tagName==='TEXTAREA')autoTa(i);
+  if(d.yn){S.meta.ynote=S.meta.ynote||{};const o=S.meta.ynote[S.cat]=S.meta.ynote[S.cat]||{};o[d.yn]=i.value;clearTimeout(mT);mT=setTimeout(()=>{mT=null;metaChanged()},700);return}
+  if(!d.me)return;const e=S.entries.find(x=>x.id===d.me);if(!e)return;let v=i.value;
   if(d.xk){v=String(v).trim();if(v!==''&&isNaN(parseFloat(v)))return;e.ext=e.ext||{};e.ext[d.xk]=Object.assign(e.ext[d.xk]||{},{v:v===''?'':parseFloat(v)});i.classList.toggle('hi',!!extFlag(e.ext[d.xk]));}else{
   if(/^(sdma|crea|bun|phos|kg)$/.test(d.f)){v=String(v).trim();if(v!==''&&isNaN(parseFloat(v)))return;if(v!=='')v=parseFloat(v)}
   if(d.f==='date'&&!v)return;e[d.f]=v;if(/^(sdma|crea|bun|phos)$/.test(d.f))i.classList.toggle('hi',!!labFlag(e,d.f));}
@@ -1486,7 +1499,7 @@ async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if
     if(!WEB&&S.cfg.url&&PAGES&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url)}catch(e){}}
     if(loud)toast('同步好了');
     // 正在改食物資料時不要重畫（會把正在打的字洗掉）
-    const editing=(S.view==='food'&&fOpen)||(S.view==='med'&&mOpen);
+    const ae=document.activeElement;const editing=(S.view==='food'&&fOpen)||(S.view==='med'&&(mOpen||(ae&&ae.closest&&ae.closest('#pMed')&&/INPUT|TEXTAREA/.test(ae.tagName))));
     if(!$('#scrim').classList.contains('on')&&!editing)render();else{foot();setSumBar()}
   }catch(e){S.lastErr=e.message;save();updDot('err');if(loud)toast(e.message);else showBar('還沒同步：'+e.message,'再試',()=>sync(true))}
   finally{syncing=false;if(again){again=false;setTimeout(()=>sync(false),300)}}}
