@@ -362,6 +362,8 @@ textarea.inp{min-height:52px;resize:none}
 .frow span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow i{font-style:normal;color:var(--mute);font-size:18px;transition:transform .2s}
 .frow[aria-expanded=true] i{transform:rotate(90deg)}.frow[aria-expanded=true]{border-color:var(--pri);color:var(--pri)}
 #famBox{padding:12px 2px 4px;animation:accIn .22s ease}
+.frow.quiet{font-size:14px;color:var(--mute);padding:11px 14px}
+#stNetBox{padding-top:10px}
 .flink{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:-2px 0 10px;font-size:14px;line-height:1.6}.flink textarea{width:100%;font-size:12px;margin:6px 0;word-break:break-all}
 .fbox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:10px}
 .fsteps{margin:0 0 12px;padding-left:22px;font-size:14px;line-height:1.8}
@@ -411,7 +413,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="invIn" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" hidden>
 <script>
 'use strict';
-const APPVER='v2.3', BUILD='2026-12-23 11:36';
+const APPVER='v2.4', BUILD='2026-12-23 11:49';
 const AB=window.AndroidBook||null;
 const PAGES='https://shinchu-afk.github.io/kongming/mybook/'; // 網頁版（沒有 Google 那條警語）
 const WEB=window.__WEB||null; // iPhone／網頁版：由試算表的接收程式直接提供這個畫面（家人權限：WEB.u＝專屬碼，WEB.me＝我是誰）
@@ -446,7 +448,7 @@ const PAYALIAS=[[/現金|付現/,'現金'],[/信用卡|刷卡|卡費|visa|master
 
 /* ---------- 狀態 ---------- */
 const LS={get(k,d){try{const v=localStorage.getItem('bk.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bk.'+k,JSON.stringify(v));return true}catch(e){return false}}};
-const S={member:'',entries:LS.get('entries',[]),queue:LS.get('queue',[]),imgs:LS.get('imgs',{}),cfg:LS.get('cfg',{}),cats:LS.get('cats',DEF),lastSync:LS.get('lastSync',0),gemini:LS.get('gemini',false),sheetUrl:LS.get('sheetUrl',''),
+const S={member:'',entries:LS.get('entries',[]),queue:LS.get('queue',[]),imgs:LS.get('imgs',{}),cfg:LS.get('cfg',{}),cats:LS.get('cats',DEF),lastSync:LS.get('lastSync',0),gemini:LS.get('gemini',false),sheetUrl:LS.get('sheetUrl',''),sheetName:LS.get('sheetName',''),
   view:'list',ym:null,selDay:null,statMode:'m',search:'',syncing:false,ai:LS.get('ai',{}),me:LS.get('me',null)};
 if(WEB){S.me=WEB.me&&WEB.me.name?{name:WEB.me.name,role:WEB.me.role}:null;if(S.me)S.cfg.who=S.me.name}
 else if(!window.AndroidBook){try{const qp=new URLSearchParams(location.search),su=qp.get('s')||'',uc=(qp.get('u')||'').replace(/[^A-Za-z0-9]/g,'');
@@ -695,7 +697,7 @@ async function sync(quiet){
     Object.keys(imgs).forEach(k=>{if(!S.queue.some(o=>o.id===k))delete S.imgs[k]});
     let list=j.list||[];
     S.queue.forEach(o=>{list=list.filter(e=>e.id!==o.id);if(!o.del)list.push(o.e)});
-    gotMe(j.me);S.entries=list;if(j.cats&&j.cats.cats&&j.cats.cats.length)S.cats=j.cats;
+    gotMe(j.me);if(j.name){S.sheetName=j.name;LS.set('sheetName',j.name)}S.entries=list;if(j.cats&&j.cats.cats&&j.cats.cats.length)S.cats=j.cats;
     S.gemini=!!j.gemini;S.lastSync=Date.now();save();render();hideBar();if(S.dayOpen&&$('#scrim').classList.contains('on')&&$('#sheet').classList.contains('ds'))openDay(S.dayOpen);
     if(!quiet)toast('已和試算表同步（'+list.length+' 筆）');
   }catch(e){if(/專屬網址/.test(e.message))showBar(e.message,'貼上網址',()=>openSettings('cloud'));else showBar('同步沒成功：'+e.message,'再試一次',()=>sync())}
@@ -1106,17 +1108,21 @@ function openSettings(focus){
   if(permOn())h+='<div class="sec" data-k="who">我是誰</div><div class="srow">'+esc(S.me.name)+'<span class="ok">'+S.me.role+(isKid()?'：只看得到自己記的帳':'：看得到全家的帳')+'</span></div><div class="small">名字和權限由家長在「家人與權限」設定。</div>';
   else h+='<div class="sec" data-k="who">我的名字</div><div class="small" style="margin-bottom:6px">全家共用時，每筆會標是誰記的。</div><div class="row2" style="grid-template-columns:minmax(0,1fr) auto"><input class="inp" id="sWho" value="'+esc(c.who||'')+'" placeholder="例如：爸爸、小美"><button class="btn p" id="sWhoOk">儲存</button></div>';
   if(cloudOn()&&!isKid())h+='<div class="sec" data-k="fam">家人與權限</div><button class="frow" id="sFam" aria-expanded="false"><span>'+(permOn()?'已開啟・點這裡管理家人':'還沒開啟・點這裡設定')+'</span><i>›</i></button><div id="famBox" hidden></div>';
-  h+='<div class="sec" data-k="cloud">雲端試算表</div><div class="small" style="margin-bottom:6px">備份、在電腦上看、AI 辨識。</div>';
-  if(WEB){h+='<div class="srow">網頁版<span class="ok">已連上「'+esc(WEB.name||'試算表')+'」'+(S.gemini?' · Gemini 可用':'')+'</span></div><div class="acts"><button class="btn" id="sTest">測試連線</button><button class="btn" id="sOpen">打開試算表</button></div><div class="small" style="margin-top:6px">iPhone：用 Safari 打開這個網址，按下方「分享」→「加入主畫面」，就會像 APP 一樣有圖示。</div>'}
+  let ch='';
+  ch+='<div class="sec" data-k="cloud">雲端試算表</div><div class="small" style="margin-bottom:6px">備份、在電腦上看、AI 辨識。</div>';
+  if(WEB){ch+='<div class="srow">網頁版<span class="ok">已連上「'+esc(WEB.name||'試算表')+'」'+(S.gemini?' · Gemini 可用':'')+'</span></div><div class="acts"><button class="btn" id="sTest">測試連線</button><button class="btn" id="sOpen">打開試算表</button></div><div class="small" style="margin-top:6px">iPhone：用 Safari 打開這個網址，按下方「分享」→「加入主畫面」，就會像 APP 一樣有圖示。</div>'}
   else{
-  if(cloudOn())h+='<div class="srow">狀態<span class="'+(S.lastSync?'ok':'')+'">'+(S.lastSync?'已連上 · '+(S.gemini?'Gemini 可用':'Gemini 未設定'):'還沒成功同步過')+'</span></div><div class="acts"><button class="btn" id="sTest">測試連線</button>'+(S.sheetUrl?'<button class="btn" id="sOpen">打開試算表</button>':'')+'</div>';
-  h+='<label class="fld" style="margin-top:10px"><span>網址（在試算表選「記帳 APP > 顯示手機網址」按複製）</span><textarea class="inp" id="sCode" rows="3" placeholder="https://script.google.com/macros/s/……/exec">'+(cloudOn()?esc(c.url):'')+'</textarea></label><div class="err" id="serr"></div>'+
+  if(cloudOn())ch+='<div class="srow">狀態<span class="'+(S.lastSync?'ok':'')+'">'+(S.lastSync?'已連上 · '+(S.gemini?'Gemini 可用':'Gemini 未設定'):'還沒成功同步過')+'</span></div><div class="acts"><button class="btn" id="sTest">測試連線</button>'+(S.sheetUrl?'<button class="btn" id="sOpen">打開試算表</button>':'')+'</div>';
+  ch+='<label class="fld" style="margin-top:10px"><span>網址（在試算表選「記帳 APP > 顯示手機網址」按複製）</span><textarea class="inp" id="sCode" rows="3" placeholder="https://script.google.com/macros/s/……/exec">'+(cloudOn()?esc(c.url):'')+'</textarea></label><div class="err" id="serr"></div>'+
     '<div class="acts"><button class="btn p" id="sSave">儲存並同步</button>'+(cloudOn()?'<button class="btn d" id="sOff">中斷連線</button>':'')+'</div>'+
     '<div class="small" style="margin-top:6px">還沒有網址？照「設定步驟」做一次，大約 10 分鐘，完全免費。沒接也能用，資料只存在這支手機。</div>';}
+  const netOn=cloudOn()&&(WEB||S.lastSync);
+  if(!netOn)h+=ch;
   if(isKid())h+='<div class="sec" data-k="cat">分類</div><div class="small">分類和預算由家長設定。</div>';else h+='<div class="sec" data-k="cat">分類與每月預算</div><div class="seg" id="ctSeg"><button data-ct="支出" aria-pressed="true">支出</button><button data-ct="收入" aria-pressed="false">收入</button></div><div class="small" style="margin-bottom:6px">圖示｜名稱｜每月預算（0＝不設）。下面小字是關鍵字，打字時用來自動判斷分類。</div><div id="catEd"></div><button class="add" id="cAdd">＋ 新增分類</button>';
   if(!isKid()){h+='<div class="sec">付款方式</div><textarea class="inp" id="pEd" rows="3">'+esc(S.cats.pays.join('\n'))+'</textarea><div class="small">一行一種。</div>';
   h+='<div class="acts"><button class="btn p" id="cSave">儲存分類與付款方式</button></div>';}
   h+='<div class="sec" data-k="data">資料</div><div class="srow">手機上共 '+S.entries.length+' 筆<span>'+(S.queue.length?S.queue.length+' 筆待同步':'')+'</span></div><div class="acts"><button class="btn" id="sCsv">匯出 CSV（Excel 可開）</button></div>';
+  if(netOn)h+='<div class="sec">連線</div><button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+'</span><i>›</i></button><div id="stNetBox"'+(focus==='cloud'?'':' hidden')+'>'+ch.replace(/^<div class="sec" data-k="cloud">[^<]*<\/div>/,'')+'</div>';
   h+='<div class="sver">我的記帳 '+APPVER+' · '+BUILD+'</div>';
   const s=openSheet(h);let ct='支出';
   const drawCats=()=>{if(!$('#catEd'))return;$('#catEd').innerHTML=S.cats.cats.map((x,i)=>x.type!==ct?'':'<div class="cg" data-i="'+i+'"><input data-k="icon" value="'+esc(x.icon)+'"><input class="n" data-k="name" value="'+esc(x.name)+'"><input data-k="budget" inputmode="numeric" value="'+(x.budget||0)+'"><button class="x" data-del="'+i+'">×</button><input class="kw" data-k="kw" value="'+esc(x.kw)+'" placeholder="關鍵字，空白分隔"></div>').join('')};
@@ -1125,6 +1131,7 @@ function openSettings(focus){
   if(focus==='cloud')setTimeout(()=>{const x=$('#sCode');if(x){x.scrollIntoView&&x.scrollIntoView({block:'center'});x.focus()}},350);
   s.onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;
     if(b.id==='sx'){closeSheet();render();return}
+    if(b.id==='stNetRow'){const nb=$('#stNetBox');const open=nb.hidden;nb.hidden=!open;b.setAttribute('aria-expanded',open);return}
     if(b.id==='sFam'){const fb=$('#famBox');const open=fb.hidden;fb.hidden=!open;b.setAttribute('aria-expanded',open);if(open)openFamily(fb);return}
     if(b.id==='sWhoOk'){const v=$('#sWho').value.trim();const old=S.cfg.who||'';S.cfg.who=v;
       // 以前沒標名字的帳，補上這個名字
@@ -1142,7 +1149,7 @@ function openSettings(focus){
       if(!m){$('#serr').textContent=/script\.go|macros/.test(v)?'網址不完整：要一直複製到最後的「/exec」。請在試算表選「記帳 APP > 顯示手機網址」，按「複製」再貼過來。':'這不是記帳試算表的網址。請在試算表選「記帳 APP > 顯示手機網址」，按「複製」再貼過來。';return}
       const prev=Object.assign({},S.cfg),prevMe=S.me;if(S.cfg.url!==m[1]){brWin=null;netMode=''}S.cfg.url=m[1];S.cfg.u=m[2]||S.cfg.u||'';S.cfg.key=m[3]||'?';b.disabled=true;b.textContent='連線中…';
       try{if(!m[3]||m[2]){const h=await http({action:'hello'});S.cfg.key=h.key;gotMe(h.me)}
-        const j=await http({action:'ping'});S.gemini=!!j.gemini;S.sheetUrl=j.sheet||'';gotMe(j.me);
+        const j=await http({action:'ping'});S.gemini=!!j.gemini;S.sheetUrl=j.sheet||'';S.sheetName=j.name||'';LS.set('sheetName',S.sheetName);gotMe(j.me);
         // 第一次接上：把手機上的資料全部送上去
         if(!prev.url){S.entries.forEach(e=>{if(!S.queue.some(o=>o.id===e.id))S.queue.push({id:e.id,e})})}
         if(!AB&&!WEB&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url+(S.cfg.u?'&u='+S.cfg.u:''))}catch(e){}}
