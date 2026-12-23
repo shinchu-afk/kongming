@@ -362,6 +362,7 @@ textarea.inp{min-height:52px;resize:none}
 .frow span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.frow i{font-style:normal;color:var(--mute);font-size:18px;transition:transform .2s}
 .frow[aria-expanded=true] i{transform:rotate(90deg)}.frow[aria-expanded=true]{border-color:var(--pri);color:var(--pri)}
 #famBox{padding:12px 2px 4px;animation:accIn .22s ease}
+.flink{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:-2px 0 10px;font-size:14px;line-height:1.6}.flink textarea{width:100%;font-size:12px;margin:6px 0;word-break:break-all}
 .fbox{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:10px}
 .fsteps{margin:0 0 12px;padding-left:22px;font-size:14px;line-height:1.8}
 .ftip{border:1px solid var(--pri);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6;margin-bottom:10px}
@@ -410,7 +411,7 @@ textarea.inp{min-height:52px;resize:none}
 <input type="file" id="invIn" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values" hidden>
 <script>
 'use strict';
-const APPVER='v2.2', BUILD='2026-12-23 11:20';
+const APPVER='v2.3', BUILD='2026-12-23 11:36';
 const AB=window.AndroidBook||null;
 const PAGES='https://shinchu-afk.github.io/kongming/mybook/'; // 網頁版（沒有 Google 那條警語）
 const WEB=window.__WEB||null; // iPhone／網頁版：由試算表的接收程式直接提供這個畫面（家人權限：WEB.u＝專屬碼，WEB.me＝我是誰）
@@ -512,6 +513,10 @@ function isKid(){return !!(S.me&&S.me.role==='小孩')}
 function permOn(){return !!(S.me&&S.me.name)}
 function gotMe(me){if(!me)return;const was=JSON.stringify(S.me||null);S.me=me.open?null:{name:me.name,role:me.role};if(me.name)S.cfg.who=me.name;if(JSON.stringify(S.me||null)!==was){save();render.lastView='';render()}}
 function myBase(){return WEB?(WEB.url||''):(S.cfg.url||'')}
+function famLink(code){const u=myBase();return u?PAGES+'?s='+u+'&u='+code:''}
+function linkBox(name,code){const l=famLink(code);if(!l)return '<div class="flink">找不到網址，請到試算表「家人」頁 D 欄複製。</div>';
+  return '<div class="flink"><div>把這串傳給 <b>'+esc(name)+'</b>（只給本人）：</div><textarea class="inp" readonly rows="3">'+esc(l)+'</textarea><div class="acts"><button class="btn p" data-copy="'+esc(code)+'" data-nm="'+esc(name)+'">複製</button>'+'</div><div class="small">複製後貼到 LINE 傳給對方。對方 Android 貼到 APP 的「網址」；iPhone 用 Safari 打開再「加入主畫面」。</div></div>'}
+async function copyTxt(t){try{if(AB&&AB.copy){AB.copy(t);return true}await navigator.clipboard.writeText(t);return true}catch(e){return false}}
 function shareLink(name,code){const u=myBase();if(!u){toast('找不到網址，請到試算表「家人」頁 D 欄複製');return}const link=PAGES+'?s='+u+'&u='+code;const txt=name+' 的記帳專屬網址（只給本人，不要轉傳）：\n'+link+'\nAndroid：貼到「我的記帳」APP 右上齒輪的「雲端試算表 → 網址」。\niPhone：用 Safari 打開，按「分享」→「加入主畫面」。';
   if(AB&&AB.shareText){AB.shareText(txt);return}
   if(navigator.share){navigator.share({text:txt}).catch(()=>{});return}
@@ -1031,15 +1036,15 @@ async function openFamily(box){
     const np=list.filter(m=>m.code&&m.role==='家長').length,nk=list.filter(m=>m.code&&m.role==='小孩').length;
     if(firstTime&&!list.some(m=>m.code)){
       h+='<div class="fbox"><b>還沒開啟。</b>開啟後，<b>小孩</b>只看得到、只能改自己記的帳；<b>家長</b>看全家的帳、可以改分類。</div>';
-      h+='<ol class="fsteps"><li>第一行是你自己，填好你的名字。</li><li>按「＋ 新增家人」，一個人一行：填名字，選家長或小孩。</li><li>按最下面的「存好並開啟權限」。</li><li>每個人旁邊會出現「傳網址」，按下去用 LINE 傳給對方，對方點開就接上了。</li></ol>';
+      h+='<ol class="fsteps"><li>第一行是你自己，填好你的名字。</li><li>按「＋ 新增家人」，一個人一行：填名字，選家長或小孩。</li><li>按最下面的「存好並開啟權限」。</li><li>每個人旁邊會出現「複製網址」，按一下就複製好，貼到 LINE 傳給對方，對方點開就接上了。</li></ol>';
     }else{
       h+='<div class="fbox"><b>已開啟：</b>'+np+' 位家長、'+nk+' 位小孩。小孩只看得到自己記的帳，家長看全部。</div>';
-      h+='<div class="small" style="margin:0 0 10px">要加人：按「＋ 新增家人」→ 填名字、選家長或小孩 → 按「儲存」，旁邊就會出現「傳網址」。</div>';
+      h+='<div class="small" style="margin:0 0 10px">要加人：按「＋ 新增家人」→ 填名字、選家長或小孩 → 按「儲存」，旁邊就會出現「複製網址」。</div>';
     }
     if(tip)h+='<div class="ftip">'+tip+'</div>';
     if(err)h+='<div class="err">'+esc(err)+'</div>';
     h+=list.map((m,i)=>'<div class="fm" data-i="'+i+'"><input class="inp" data-k="name" value="'+esc(m.name)+'" placeholder="名字，例如：小美"><div class="seg sm">'+['家長','小孩'].map(r=>'<button data-role="'+r+'" aria-pressed="'+(m.role===r)+'">'+r+'</button>').join('')+'</div>'+
-      (m.me?'<span class="fme">我</span>':m.code?'<button class="btn" data-share="'+i+'">傳網址</button>':'<span class="fme q">存了才有</span>')+(m.me?'':'<button class="x" data-rm="'+i+'">×</button>')+'</div>').join('');
+      (m.me?'<span class="fme">我</span>':m.code?'<button class="btn" data-share="'+i+'">複製網址</button>':'<span class="fme q">存了才有</span>')+(m.me?'':'<button class="x" data-rm="'+i+'">×</button>')+'</div>').join('');
     h+='<button class="add" id="fAdd">＋ 新增家人</button>';
     h+='<div class="acts" style="margin-top:12px"><button class="btn p" id="fSave">'+(list.some(m=>m.code)?'儲存':'存好並開啟權限')+'</button></div>';
     h+='<div class="small" style="margin-top:10px">・開啟之後，舊的共用網址就不能用了，每個人都改用自己的專屬網址（你自己這支會自動換好）。<br>・Google 試算表本身不要分享給小孩。<br>・要關閉權限：到試算表的「家人」頁，把名字全部刪掉。</div>';
@@ -1051,8 +1056,12 @@ async function openFamily(box){
     if(b.dataset.role){read();const i=+b.closest('.fm').dataset.i;if(list[i].me&&b.dataset.role==='小孩'){toast('你自己要是家長，才能管理權限');return}list[i].role=b.dataset.role;draw();return}
     if(b.dataset.rm!=null){read();list.splice(+b.dataset.rm,1);draw();return}
     if(b.id==='fAdd'){read();list.push({name:'',role:'小孩'});draw();setTimeout(()=>{const x=s.querySelectorAll('.fm [data-k=name]');x[x.length-1].focus()},50);return}
-    if(b.dataset.share!=null){read();const m=list[+b.dataset.share];shareLink(m.name,m.code);return}
-    if(b.dataset.self){const m=list.find(x=>x.me);if(m)shareLink(m.name,m.code);return}
+    if(b.dataset.share!=null){read();const m=list[+b.dataset.share];const row=b.closest('.fm');
+      if(await copyTxt(famLink(m.code))){b.textContent='已複製';toast('已複製 '+m.name+' 的網址，貼到 LINE 傳給對方');setTimeout(()=>{b.textContent='複製網址'},2500);return}
+      const nx=row.nextElementSibling;if(!(nx&&nx.classList.contains('flink')))row.insertAdjacentHTML('afterend',linkBox(m.name,m.code));const ta=row.nextElementSibling.querySelector('textarea');if(ta){ta.focus();ta.select()}toast('請按 Ctrl＋C（手機長按）複製');return}
+    if(b.dataset.self){const m=list.find(x=>x.me);if(m){if(await copyTxt(famLink(m.code))){b.textContent='已複製';toast('已複製你的專屬網址')}else{b.parentElement.insertAdjacentHTML('afterend',linkBox(m.name,m.code))}}return}
+    if(b.dataset.copy){const ok=await copyTxt(famLink(b.dataset.copy));if(ok){b.textContent='已複製';toast('已複製 '+b.dataset.nm+' 的網址，貼到 LINE 傳給對方')}else{const ta=b.closest('.flink').querySelector('textarea');ta.focus();ta.select();toast('請按 Ctrl＋C（手機長按）複製')}return}
+    if(b.dataset.send){shareLink(b.dataset.nm,b.dataset.send);return}
     if(b.id==='fSave'){read();list=list.filter(m=>m.name||m.me);const mine=list.find(m=>m.me);
       if(!mine||!mine.name){err='請先填上你自己的名字（第一行）';draw();return}
       const names=list.map(m=>m.name);if(new Set(names).size!==names.length){err='名字不能重複';draw();return}
@@ -1061,11 +1070,11 @@ async function openFamily(box){
         const me=(j.list||[]).find(m=>m.name===mine.name);
         const newOnes=(j.list||[]).filter(x=>x.name!==mine.name&&!list.some(o=>o.code&&o.name===x.name)).map(x=>x.name);
         tip='';
-        if(me){if(WEB){if(WEB.u!==me.code){WEB.u=me.code;tip='<b>你也要換網址：</b>這個 iPhone 畫面要改用你自己的專屬網址（新網址也不會有 Google 那條字）。按「傳網址給自己」→ 用 Safari 打開 →「分享」→「加入主畫面」，再把舊的圖示刪掉。<div class="acts" style="margin-top:8px"><button class="btn p" data-self="1">傳網址給自己</button></div>'}}
+        if(me){if(WEB){if(WEB.u!==me.code){WEB.u=me.code;tip='<b>你也要換網址：</b>這個 iPhone 畫面要改用你自己的專屬網址（新網址也不會有 Google 那條字）。按「複製我的網址」→ 用 Safari 打開 →「分享」→「加入主畫面」，再把舊的圖示刪掉。<div class="acts" style="margin-top:8px"><button class="btn p" data-self="1">複製我的網址</button></div>'}}
           else{S.cfg.u=me.code;if(!AB&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url+'&u='+me.code)}catch(e){}}}}
-        if(newOnes.length)tip=(tip?tip+'<br><br>':'')+'<b>下一步：</b>按 '+newOnes.map(esc).join('、')+' 旁邊的「傳網址」，用 LINE 傳給對方。';
+        if(newOnes.length)tip=(tip?tip+'<br><br>':'')+'<b>下一步：</b>按 '+newOnes.map(esc).join('、')+' 旁邊的「複製網址」，貼到 LINE 傳給對方。';
         S.me={name:mine.name,role:'家長'};S.cfg.who=mine.name;save();
-        list=(j.list||[]).map(x=>Object.assign(x,{me:x.name===mine.name}));err='';draw();toast('已存好，按「傳網址」傳給每個家人');sync(true)}
+        list=(j.list||[]).map(x=>Object.assign(x,{me:x.name===mine.name}));err='';draw();toast('已存好，按「複製網址」傳給每個家人');sync(true)}
       catch(e){err=e.message;b.disabled=false;draw()}
       return}
   };
