@@ -688,7 +688,7 @@ button:active{transform:scale(.97)}
 .dmed .ic{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:20px}.dmed .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dmed b{font-size:15px}.dmed b small{font-weight:400;color:var(--mute);margin-left:4px}
 .dmed i{font-style:normal;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmed em{font-style:normal;font-size:13px;font-weight:700;color:#c8571f;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 7px;align-self:flex-start;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dled .lrest{flex:1;min-width:0;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dled b{flex:none;font-size:15px}
-.dtot .dsp b{color:#c8571f}
+.dtot .dsp b{color:#c8571f}.dmeta .dtot{flex-wrap:wrap;gap:2px 12px;overflow:visible}.dmeta .dtot>span{flex:none;overflow:visible}.dmeta .dtot b{overflow:visible}
 .lgt tr.lmr{cursor:pointer}.lgt tr.lmr:active td,.lgt tr.lmr:active th{background:rgba(47,120,183,.06)}
 .lmc{display:inline-block;margin-right:6px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lgt tr.lmr.open .lmc{transform:rotate(90deg);color:var(--pri)}
 .lgt tr.lmx td{padding:0;border-bottom:0;text-align:left}.lgt tr.lmr.open th,.lgt tr.lmr.open td{border-bottom-color:transparent}
@@ -703,7 +703,7 @@ button:active{transform:scale(.97)}
 .lmed{grid-column:1/-1;justify-self:end;margin-top:4px;padding:5px 12px;border-radius:14px;border:1px solid var(--pri);color:var(--pri);background:none;font:inherit;font-size:13px}
 .ltag.lc-o{color:#c8571f;background:rgba(232,120,60,.12)}.ltag.lc-b{color:#2667b5;background:rgba(47,120,183,.12)}.ltag.lc-r{color:#c0392b;background:rgba(192,57,43,.11)}.ltag.lc-g{color:#2e8b57;background:rgba(46,139,87,.12)}.ltag.lc-p{color:#7b4bb7;background:rgba(123,75,183,.12)}.ltag.lc-y{color:#a07800;background:rgba(214,170,0,.15)}.ltag.lc-n{color:#6b7280;background:rgba(107,114,128,.12)}
 .lcard.one{height:46px;padding:0 12px;gap:10px}.lcard.one .ld{flex:none;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;width:72px}.lcard.one .ltag{flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lcard.one .lit{flex:1;min-width:0;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:480px){.lcard.one{gap:7px;padding:0 10px}.lcard.one .ld{width:62px;font-size:13.5px}.lcard.one .ltag{font-size:13px;padding:1px 6px;max-width:42%}.lcard.one .lit{font-size:13.5px}.lcard.one .lv{font-size:15px}}.lcard.one .lsp{flex:1}.lcard.one .lpc{flex:none;font-size:12px}.lcard.one .lv{flex:none;font-size:16px;font-variant-numeric:tabular-nums}.lcard.one .lv.neg{color:var(--inc)}
+.lit strong{font-weight:700}.lsep{display:inline-block;width:1px;height:.95em;background:var(--mute);opacity:.55;margin:0 8px;vertical-align:-.1em;text-decoration:none}.dled .lit,.lmi .lit{min-width:0;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmi .lit{font-size:13px}.lcard.one .lit{flex:1;min-width:0;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:480px){.lcard.one{gap:7px;padding:0 10px}.lcard.one .ld{width:62px;font-size:13.5px}.lcard.one .ltag{font-size:13px;padding:1px 6px;max-width:42%}.lcard.one .lit{font-size:13.5px}.lcard.one .lv{font-size:15px}}.lcard.one .lsp{flex:1}.lcard.one .lpc{flex:none;font-size:12px}.lcard.one .lv{flex:none;font-size:16px;font-variant-numeric:tabular-nums}.lcard.one .lv.neg{color:var(--inc)}
 .lst{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
 .lst.ok{background:#2e8b57;color:#fff}.lst.wait{border:2px solid #e8783c;box-sizing:border-box}.lst.pay{font-size:14px}.lst.no{visibility:hidden}
 </style>
@@ -737,7 +737,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v4.2', BUILD='2026-12-24 12:25';
+const APPVER='v4.3', BUILD='2026-12-24 12:28';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1448,13 +1448,13 @@ async function ledgerSync(loud){if(!cloudOn()||lBusy)return;lBusy=true;const ops
     save();if(S.view==='led'&&!lOpen)render();else if(S.view==='led')setSumBar()}
   catch(e){if(/鎖定|lock/i.test(e.message)&&(ledgerSync.retry=(ledgerSync.retry||0)+1)<=4){lBusy=false;setTimeout(()=>ledgerSync(loud),5000);return}ledgerSync.retry=0;S.ledErr=e.message;lBusy=false;if(loud)toast('記帳還沒同步：'+e.message);if(S.view==='led'&&!lOpen)renderLed()}finally{lBusy=false}}
 const LCOL={'飲食':'o','用品':'b','醫療':'r','交通':'g','保健':'p','玩具':'y'};
-function ledLine2(r){const c=r.cat||'未分類';const tag=[c,r.brand].filter(Boolean).join(' ');const k=LCOL[c]||(r.cat?'p':'n');return '<span class="ltag lc-'+k+'">'+esc(tag)+'</span>'}
+function ledLine2(r,item){const c=r.cat||'未分類';const it=item?String(r.item||''):'';const k=LCOL[c]||(r.cat?'p':'n');return '<span class="ltag lc-'+k+'">'+esc(c)+'</span>'+(r.brand||item?'<span class="lit">'+(r.brand?'<strong>'+esc(r.brand)+'</strong>':'')+(r.brand&&it?'<u class="lsep"></u>':'')+esc(it)+'</span>':'')}
 function ledLine(r){const a=[r.cat||'未分類',[r.brand,r.item].filter(Boolean).join(' '),[r.wt,r.qty&&r.qty!==1?'×'+r.qty:''].filter(Boolean).join(' '),r.plat].filter(Boolean);return a.join(' · ')}
 function yymd(r){return String(r.y).slice(-2)+'/'+pad(+r.m||0)+(r.d?'/'+pad(+r.d):'')}
 function ledSt(r){if(isPay(r))return '<i class="lst pay" title="還款">💰</i>';if(r.acct!=='墊')return '<i class="lst no"></i>';return r.done?'<i class="lst ok" title="已結清">✓</i>':'<i class="lst wait" title="還沒結"></i>'}
 function ledCard(r){const ds=yymd(r);
   if(isPay(r))return '<button class="lcard one pay"><span class="ld">'+ds+'</span><span class="ltag lc-g">還款</span><span class="lsp"></span><b class="lv" style="color:var(--inc)">+$'+money(r.amt)+'</b>'+ledSt(r)+'</button>';
-  return '<button class="lcard one"><span class="ld">'+ds+'</span>'+ledLine2(r)+'<span class="lit">'+esc(r.item||'')+'</span>'+(r.pic||r._img?'<span class="lpc">📎</span>':'')+(r.pend?'<em class="lp">未同步</em>':'')+'<b class="lv'+(Number(r.amt)<0?' neg':'')+'">$'+money(r.amt)+'</b>'+ledSt(r)+'</button>'}
+  return '<button class="lcard one"><span class="ld">'+ds+'</span>'+ledLine2(r,1)+(r.pic||r._img?'<span class="lpc">📎</span>':'')+(r.pend?'<em class="lp">未同步</em>':'')+'<b class="lv'+(Number(r.amt)<0?' neg':'')+'">$'+money(r.amt)+'</b>'+ledSt(r)+'</button>'}
 function ledOpts(k,extra){const set=new Set(extra||[]);ledRows().forEach(r=>{if(r[k])set.add(String(r[k]))});return [...set].filter(Boolean)}
 function ledEdit(r,isNew){const D=lDraft;const dv=D.y?D.y+'-'+pad(+D.m||1)+'-'+pad(+D.d||1):ymd(new Date());
   const inp=(k,n,ph,list,mode)=>'<label class="fld"><span>'+n+'</span><input class="inp" data-lf="'+k+'" value="'+esc(D[k]==null?'':D[k])+'" placeholder="'+(ph||'')+'"'+(list?' list="dl_'+k+'"':'')+(mode?' inputmode="'+mode+'"':'')+'></label>';
