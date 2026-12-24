@@ -479,7 +479,7 @@ textarea.inp{min-height:52px;resize:none}
 .catbar button{padding:5px 14px;border-radius:16px;background:var(--soft);font-size:14px;white-space:nowrap;border:1.5px solid transparent}
 .catbar button.on{border-color:var(--pri);color:var(--pri);font-weight:700;background:var(--bg)}
 /* 記一筆 */
-.tychips{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tychips{grid-template-columns:repeat(20,minmax(0,1fr))}.tychips button{grid-column:span 4}.tychips button:nth-child(-n+4){grid-column:span 5}
 .stp{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .stp button.pm{width:52px;height:52px;border-radius:50%;background:var(--soft);font-size:26px;flex:none;color:var(--pri)}
 .stp .sv{flex:1;text-align:center}
@@ -740,7 +740,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v4.9', BUILD='2026-12-24 15:30';
+const APPVER='v5.0', BUILD='2026-12-24 15:36';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -758,7 +758,7 @@ const kg2=n=>String(Math.round((Number(n)||0)*100)/100);
 const WD='日一二三四五六';
 const ENM=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const KIND=['乾乾','罐罐','點心'];const KK={'乾乾':'dry','罐罐':'wet','點心':'snack'};const KDEF={dry:[3,4],wet:[5,1],snack:[1,3]};const KICON={'乾乾':'🥣','罐罐':'🥫','點心':'🍤'};
-const ADDCH=[['乾乾','乾乾'],['罐罐','罐罐'],['點心','點心'],['water','水'],['med','藥物'],['poop','便便'],['abn','異常'],['note','備註']];
+const ADDCH=[['乾乾','乾乾'],['罐罐','罐罐'],['點心','點心'],['water','水'],['med','藥物'],['weight','體重'],['poop','便便'],['abn','異常'],['note','備註']];
 const LV=['少','正常','多'],TX=['乾','正常','溼'];
 const TYPES=['food','water','poop','med','abn','weight','note','vet','lab'];
 const MEDT=['vet','lab'];const LABK=[['sdma','SDMA','µg/dL',[0,14]],['crea','肌酸酐 CREA','mg/dL',[0.8,2.4]],['bun','血中尿素氮 BUN','mg/dL',[16,36]],['phos','血磷 PHOS','mg/dL',[3.1,7.5]],['kg','體重','kg',null]];
@@ -1130,7 +1130,7 @@ function typeBody(f){const t=f.type;if(t==='food'&&!foodsOf(f.food.kind).length)
   if(t==='abn'){const A=f.abn;
     h+='<span class="fl">發生了什麼（可以選好幾個）</span><div class="pills bad">'+S.meta.abn.map(v=>'<button data-ai="'+esc(v)+'" class="'+(A.items.includes(v)?'on':'')+'">'+esc(v)+'</button>').join('')+(f.adding==='abn'?'':'<button class="add" data-addopen="abn">＋ 新增</button>')+'</div>'+
       (f.adding==='abn'?'<div class="addrow"><input class="inp" id="addv" placeholder="新的異常狀況"><button class="btn p" data-addok="abn">加入</button><button class="btn" data-addno="1">取消</button></div>':'')}
-  if(t==='weight')h+='<div class="amt"><input id="fKg" inputmode="decimal" placeholder="0.00" value="'+esc(f.weight.kg)+'"><span>kg</span></div>';
+  if(t==='weight')h+='<span class="fl">體重（公斤）</span><div class="amt"><input id="fKg" inputmode="decimal" placeholder="0.00" value="'+esc(f.weight.kg)+'"><span>kg</span></div>';
   if(t==='note')h+='<label class="fld"><span>內容</span><textarea class="inp" id="fText" rows="3" placeholder="今天想記下的事">'+esc(f.text)+'</textarea></label>';
   return h}
 function readForm(){const f=S.form;if(!f)return;const g=id=>$('#'+id);
