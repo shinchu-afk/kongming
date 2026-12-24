@@ -1098,6 +1098,19 @@ main{background:var(--bg)}
 /* 手機上正在看或改某一筆時，先收起浮動的「記一筆」，才不會蓋到按鈕 */
 @media (max-width:999px),(max-height:559px){main:has(.pane.on :is(.itw,.mdb,.fdb,.ldb).open) :is(#fab,#mic),main:has(.pane.on .dinl) :is(#fab,#mic){display:none!important}}
 
+/* ---- 便便尿尿：記感覺 ---- */
+.pl{display:flex;align-items:baseline;gap:8px;font-size:14px;margin-top:8px;white-space:nowrap}.pl span{color:var(--mute);flex:none}.pl b{font-size:17px;font-weight:700}.pl em{font-style:normal;font-size:13px;color:var(--inc);overflow:hidden;text-overflow:ellipsis}.pl em.bad{color:var(--sun);font-weight:700}.pl i{font-style:normal;color:var(--mute)}
+.okall{margin-top:10px;width:100%;min-height:38px;border-radius:11px;background:var(--soft);color:var(--key);font-size:14px;font-weight:700}
+:root[data-style=gold] .okall,:root[data-style=green] .okall{color:var(--pri)}
+:root .btn.okall2,:root[data-style] .btn.okall2{width:100%;background:var(--soft);box-shadow:none;color:var(--key);font-weight:700;min-height:48px;margin-top:4px}
+:root[data-style=gold] .btn.okall2,:root[data-style=green] .btn.okall2{color:var(--pri)}
+.pills.three{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.pbk .kh{margin:20px 0 8px}
+.pills .alr.on.alr.on{border-color:var(--sun)!important;color:var(--sun)!important}
+.pwarn{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,var(--sun) 10%,transparent);color:var(--sun);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55;margin-bottom:12px;font-weight:500}.pwarn .gi{color:var(--sun);margin-top:2px}
+.say{font-size:15px;margin:-2px 0 10px}.why{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.pl{flex-wrap:wrap;gap:0 8px}.pl em{white-space:normal;overflow:visible}
+
 </style>
 </head>
 <body>
@@ -1128,7 +1141,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v6.0', BUILD='2026-12-24 16:37';
+const APPVER='v6.1', BUILD='2026-12-24 16:52';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1153,12 +1166,21 @@ const GI={bowl:G('<path class="f" d="M3 11.5h18a9 9 0 0 1-4.6 7.5H7.6A9 9 0 0 1 
  vet:G('<path class="f" d="M4 20.500V8.500l8-5 8 5v12z"/><path d="M12 9.500v7M8.500 13h7"/>'),lab:G('<path class="f" d="M9.200 3.500v14a2.800 2.800 0 0 0 5.600 0v-14"/><path d="M7.800 3.500h8.400M9.200 11.500h5.600"/>'),leaf:G('<path class="f" d="M5 19c-1-8 4-14 15-14 0 10-5 15-12 13"/><path d="M4 21c2-6 5-9 10-11"/>'),clip:G('<path d="M18.500 11.500l-7 7a4 4 0 0 1-5.700-5.700l7.700-7.700a2.700 2.700 0 0 1 3.800 3.800l-7.500 7.500a1.300 1.300 0 0 1-1.900-1.900l6.700-6.700"/>'),coin:G('<circle class="f" cx="12" cy="12" r="8.500"/><path d="M14.600 9.300c-.5-.9-1.400-1.300-2.600-1.300-1.500 0-2.600.7-2.600 1.900 0 2.700 5.300 1.300 5.300 4.100 0 1.300-1.200 2-2.700 2-1.300 0-2.300-.5-2.800-1.500M12 6.500V8M12 16v1.500"/>'),ok:G('<circle class="f" cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.500 2.500 4.900-5.300"/>')};
 const KICON={'乾乾':GI.bowl,'罐罐':GI.can,'點心':GI.fish};
 const KIND=['乾乾','罐罐','點心'];const KK={'乾乾':'dry','罐罐':'wet','點心':'snack'};const KDEF={dry:[3,4],wet:[5,1],snack:[1,3]};
-const ADDCH=[['乾乾','乾乾'],['罐罐','罐罐'],['點心','點心'],['water','水'],['med','藥物'],['weight','體重'],['poop','便便'],['abn','異常'],['note','備註']];
+const ADDCH=[['乾乾','乾乾'],['罐罐','罐罐'],['點心','點心'],['water','水'],['med','藥物'],['weight','體重'],['poop','便便尿尿'],['abn','異常'],['note','備註']];
 const LV=['少','正常','多'],TX=['乾','正常','溼'];
+/* 便便、尿尿記的是當天的感覺（量＋有沒有異常），不算次數。pa/ua＝'無'|'有'，px/ux＝哪裡怪；以前只有 tex（乾/正常/溼）的記錄照樣換算 */
+const PXS=['偏乾','偏軟','拉肚子','有血'],UXS=['尿不太出來','一直跑廁所','有血'];
+const PEEWARN='一直蹲卻尿不出來，可能是尿道阻塞，請盡快帶去看醫生。';
+function pSt(e){const px=(e.px&&e.px.length)?e.px:(e.pa?[]:e.tex==='乾'?['偏乾']:e.tex==='溼'?['偏軟']:[]);return {amt:e.poo||'',bad:e.pa?e.pa==='有':px.length>0,known:!!(e.pa||e.tex),px}}
+function uSt(e){return {amt:e.pee||'',bad:e.ua==='有',known:!!e.ua,px:e.ux||[]}}
+function stTail(s){return s.bad?(s.px.join('、')||'有異常'):s.known?'沒異常':''}
+function stTxt(s){return [s.amt,stTail(s)].filter(Boolean).join('・')}
+function poopNew(){return {poo:'',pa:'',px:[],pee:'',ua:'',ux:[]}}
+function poopOut(P){const o={poo:P.poo,pee:P.pee};if(P.poo){o.pa=P.pa;o.px=P.pa==='有'?P.px.slice():[];o.tex=P.pa==='無'?'正常':P.px.includes('偏乾')?'乾':P.px.includes('偏軟')||P.px.includes('拉肚子')?'溼':''}else o.tex='';if(P.pee){o.ua=P.ua;o.ux=P.ua==='有'?P.ux.slice():[]}return o}
 const TYPES=['food','water','poop','med','abn','weight','note','vet','lab'];
 const MEDT=['vet','lab'];const LABK=[['sdma','SDMA','µg/dL',[0,14]],['crea','肌酸酐 CREA','mg/dL',[0.8,2.4]],['bun','血中尿素氮 BUN','mg/dL',[16,36]],['phos','血磷 PHOS','mg/dL',[3.1,7.5]],['kg','體重','kg',null]];
 const ICON={food:GI.bowl,water:GI.drop,poop:GI.poop,med:GI.pill,abn:GI.warn,note:GI.note,weight:GI.scale,vet:GI.vet,lab:GI.lab};
-const TNAME={food:'主食',water:'水量',poop:'便便',med:'藥物',abn:'異常',note:'備註',weight:'體重',vet:'看醫生',lab:'血檢指數'};
+const TNAME={food:'主食',water:'水量',poop:'便便尿尿',med:'藥物',abn:'異常',note:'備註',weight:'體重',vet:'看醫生',lab:'血檢指數'};
 
 /* ---------- 預設 ---------- */
 function defMeta(){return {cats:[{id:'c1',name:'我的貓',target:200,water:0}],unit:{dry:3,wet:5,snack:1,water:5},kpg:{dry:4,wet:1,snack:3},
@@ -1211,12 +1233,12 @@ function moveFood(id,dir){const f=foodOf(id);if(!f)return false;const all=S.food
   const a=all.indexOf(same[i]),b=all.indexOf(same[j]);[all[a],all[b]]=[all[b],all[a]];S.meta.forder=all.map(x=>x.id);metaChanged();return same[j].id}
 function catOfE(e){return e.cat||S.meta.cats[0].id}
 function dayList(d,cat){return S.entries.filter(e=>!e.del&&e.date===d&&catOfE(e)===(cat||S.cat)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.ts||0)-(b.ts||0))}
-function dayStats(d,cat){const L=dayList(d,cat);const s={list:L,dry:0,wet:0,snack:0,kcal:0,water:0,poo:[],pee:[],med:[],abn:[],note:[],weight:null,pro:0,fat:0,moist:0,hasNut:false};
+function dayStats(d,cat){const L=dayList(d,cat);const s={list:L,dry:0,wet:0,snack:0,kcal:0,water:0,poo:[],pee:[],med:[],abn:[],pbad:[],note:[],weight:null,pro:0,fat:0,moist:0,hasNut:false};
   L.forEach(e=>{
     if(e.type==='food'){const g=Number(e.g)||0;if(e.kind==='罐罐')s.wet+=g;else if(e.kind==='點心')s.snack+=g;else s.dry+=g;s.kcal+=g*ekpg(e);
       const f=foodOf(e.food);if(f){[['protein','pro'],['fat','fat'],['moist','moist']].forEach(([a,b])=>{if(f[a]!==''&&f[a]!=null&&!isNaN(parseFloat(f[a]))){s[b]+=g*parseFloat(f[a])/100;s.hasNut=true}})}}
     else if(e.type==='water')s.water+=Number(e.ml)||0;
-    else if(e.type==='poop'){if(e.poo)s.poo.push(e);if(e.pee)s.pee.push(e)}
+    else if(e.type==='poop'){const add=(st,n)=>{if(st.bad)(st.px.length?st.px:['異常']).forEach(x=>{const k=n+'：'+x;if(!s.pbad.includes(k))s.pbad.push(k)})};if(e.poo){s.poo.push(e);s.pst=pSt(e);add(s.pst,'便便')}if(e.pee){s.pee.push(e);s.ust=uSt(e);add(s.ust,'尿尿')}}
     else if(e.type==='med')s.med.push(e);else if(e.type==='abn')s.abn.push(e);else if(e.type==='note')s.note.push(e);
     else if(e.type==='weight')s.weight=Number(e.kg)||s.weight;
     else if(e.type==='lab'&&Number(e.kg)&&!s.weight)s.weight=Number(e.kg);
@@ -1225,7 +1247,7 @@ function dayStats(d,cat){const L=dayList(d,cat);const s={list:L,dry:0,wet:0,snac
 function entTitle(e){
   if(e.type==='food'){const f=foodOf(e.food);return [e.kind+'　'+(f?foodLabel(f):(e.brand||'')),fmt(e.g*ekpg(e))+' kcal']}
   if(e.type==='water')return ['喝水',''];
-  if(e.type==='poop'){const a=[];if(e.poo)a.push('便便 '+e.poo+(e.tex?'・'+e.tex:''));if(e.pee)a.push('尿尿 '+e.pee);return [a.join('　')||'便便／尿尿','']}
+  if(e.type==='poop'){const a=[];if(e.poo)a.push('便便 '+stTxt(pSt(e)));if(e.pee)a.push('尿尿 '+stTxt(uSt(e)));return [a.join('　')||'便便／尿尿','']}
   if(e.type==='med')return [(e.mk||'藥物')+'　'+(e.items||[]).join('、'),e.dose||''];
   if(e.type==='abn')return ['異常　'+(e.items||[]).join('、'),''];
   if(e.type==='note')return [e.text||'備註',''];
@@ -1295,12 +1317,12 @@ function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(
     '<div class="hm">'+[['乾乾',s.dry],['罐罐',s.wet],['點心',s.snack]].map(([n,v])=>'<div class="'+(v?'':'z')+'"><i>'+KICON[n]+'</i><span>'+n+'</span><b>'+fmt(v)+'<small>g</small></b></div>').join('')+'</div>'+
     (s.hasNut?'<div class="nut"><span>蛋白質 <b>'+fmt(s.pro)+' g</b></span><span>脂肪 <b>'+fmt(s.fat)+' g</b></span><span>食物水分 <b>'+fmt(s.moist)+' g</b></span></div>':'')+'</div>';
   h+='<div class="tiles">';
-  h+='<div class="tile"><div class="t">'+GI.drop+'水量</div><div class="v">'+fmt(s.water)+' <small>ml</small></div>'+(s.wtarget?'<div class="wbar"><i style="width:'+Math.min(100,s.water/s.wtarget*100)+'%"></i></div><div class="s">目標 '+s.wtarget+' ml</div>':'<div class="s">'+s.list.filter(e=>e.type==='water').length+' 次</div>')+'</div>';
-  const lp=s.poo[s.poo.length-1];
-  h+='<div class="tile"><div class="t">'+GI.poop+'便便／尿尿</div><div class="v">'+s.poo.length+' <small>次</small> · '+s.pee.length+' <small>次</small></div><div class="s">'+(lp?'最近 '+lp.poo+(lp.tex?'・'+lp.tex:''):'還沒有便便')+'</div></div>';
+  h+='<div class="tile"><div class="t">'+GI.drop+'水量</div><div class="v">'+fmt(s.water)+' <small>ml</small></div>'+(s.wtarget?'<div class="wbar"><i style="width:'+Math.min(100,s.water/s.wtarget*100)+'%"></i></div><div class="s">目標 '+s.wtarget+' ml</div>':'')+'</div>';
+  const pl=(n,x)=>'<div class="pl"><span>'+n+'</span>'+(x?'<b>'+esc(x.amt)+'</b><em class="'+(x.bad?'bad':'')+'">'+esc(stTail(x))+'</em>':'<i>還沒記</i>')+'</div>';
+  h+='<div class="tile'+(s.pbad.length?' al':'')+'"><div class="t">'+GI.poop+'便便尿尿</div>'+pl('便便',s.pst)+pl('尿尿',s.ust)+(!s.pst&&!s.ust&&d<=ymd(new Date())?'<button class="okall" data-okall="'+d+'">都正常</button>':'')+'</div>';
   const meds=[];s.med.forEach(e=>(e.items||[]).forEach(i=>meds.push({k:e.mk,n:i})));
   h+='<div class="tile w"><div class="t">'+GI.pill+'藥物</div>'+(meds.length?'<div class="tg2">'+meds.map(m=>'<span class="ok2">'+(m.k==='藥品'?GI.pill:GI.leaf)+esc(m.n)+'</span>').join('')+'</div>':'<div class="s">今天沒有吃藥或保健品</div>')+'</div>';
-  const ab=[];s.abn.forEach(e=>(e.items||[]).forEach(i=>ab.push(i)));
+  const ab=[];s.abn.forEach(e=>(e.items||[]).forEach(i=>ab.push(i)));ab.push(...s.pbad);
   h+='<div class="tile w'+(ab.length?' al':'')+'"><div class="t">'+GI.warn+'異常</div>'+(ab.length?'<div class="tg2">'+ab.map(a=>'<span class="bad">'+esc(a)+'</span>').join('')+'</div>':'<div class="s ok">一切正常</div>')+'</div>';
   if(s.weight||s.note.length)h+='<div class="tile w">'+(s.weight?'<div class="t">'+GI.scale+'體重</div><div class="v">'+kg2(s.weight)+' <small>kg</small></div>':'')+(s.note.length?'<div class="t" style="margin-top:'+(s.weight?'12px':'0')+'">'+GI.note+'備註</div>'+s.note.map(n=>'<div class="s" style="color:var(--ink);white-space:normal">'+esc(n.text)+'</div>').join(''):'')+'</div>';
   return h+'</div>'}
@@ -1318,7 +1340,7 @@ function expHtml(e){const dt=pd(e.date);const rows=[['時間',(dt.getMonth()+1)+
   if(e.type==='food'){const f=foodOf(e.food);rows.push(['食物',e.kind+'　'+(f?foodLabel(f):e.brand||'')],['份量',fmt(e.g)+' g（'+fmt(e.g/unitOf(e.kind,f))+' 單位）'],['熱量',fmt(e.g*ekpg(e))+' kcal（每克 '+fmt(ekpg(e))+'）']);
     if(f&&f.protein!=='')rows.push(['蛋白質',fmt(e.g*f.protein/100)+' g']);if(f&&f.fat!=='')rows.push(['脂肪',fmt(e.g*f.fat/100)+' g'])}
   if(e.type==='water')rows.push(['水量',fmt(e.ml)+' ml']);
-  if(e.type==='poop'){if(e.poo)rows.push(['便便',e.poo+(e.tex?'・'+e.tex:'')]);if(e.pee)rows.push(['尿尿',e.pee])}
+  if(e.type==='poop'){if(e.poo)rows.push(['便便',stTxt(pSt(e))]);if(e.pee)rows.push(['尿尿',stTxt(uSt(e))])}
   if(e.type==='med'){rows.push(['種類',e.mk||''],['品項',(e.items||[]).join('、')]);if(e.dose)rows.push(['劑量',e.dose])}
   if(e.type==='abn')rows.push(['狀況',(e.items||[]).join('、')]);
   if(e.type==='weight')rows.push(['體重',kg2(e.kg)+' kg']);
@@ -1363,7 +1385,7 @@ function renderCal(){const [y,m]=S.ym;const first=new Date(y,m,1);const start=ne
       (s.medv?'<i class="cvb">'+(s.medv.some(e=>e.type==='vet')?'<s>醫</s><b>看醫生</b>':'<s>檢</s><b>血檢</b>')+'</i>':'')+'</span>'+
       (food?'<span class="cl2"><em class="k'+(s.target&&s.pct>=100?' full':'')+'">'+(s.target?Math.round(s.pct)+'%':fmt(s.kcal))+'</em><em class="w">'+fmt(s.water)+'ml</em></span>':'')+
       (lsp?'<span class="cm">$'+money(lsp)+'</span>':'')+
-      (s.abn.length?'<i class="ab"></i>':'')+'</button>'}
+      (s.abn.length||s.pbad.length?'<i class="ab"></i>':'')+'</button>'}
   $('#month').innerHTML=h;
   const L=dayList(S.selDay);const s=dayStats(S.selDay);const dt=pd(S.selDay);
   $('#calDay').innerHTML='<div class="dh"><span>'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+'</span><small>'+(s.kcal?fmt(s.kcal)+' kcal'+(s.target?'（'+Math.round(s.pct)+'%）':''):'')+(s.water?'　水 '+fmt(s.water)+' ml':'')+'</small></div>'+dayAll(S.selDay,'<div class="empty" style="padding:10px">這天沒有記錄，按「記一筆」可以補記這天</div>')}
@@ -1383,7 +1405,7 @@ function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.f
   if(oth.length)h+=(med.length||lr.length?'<div class="dsec">日常</div>':'')+'<div class="rows">'+oth.map(itemHtml).join('')+'</div>';
   if(lr.length){const t=lr.filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);h+='<div class="dsec">消費'+(t?'<span>$'+money(t)+'</span>':'')+'</div>'+lr.map(ledRow).join('')}
   return h||emptyMsg}
-function dayBody(k){const L=dayList(k);const s=dayStats(k);const ab=[];s.abn.forEach(e=>(e.items||[]).forEach(i=>ab.push(i)));
+function dayBody(k){const L=dayList(k);const s=dayStats(k);const ab=[];s.abn.forEach(e=>(e.items||[]).forEach(i=>ab.push(i)));ab.push(...s.pbad);
   return (ab.length?'<div class="tg2" style="margin:0 0 8px">'+ab.map(a=>'<span class="bad">'+esc(a)+'</span>').join('')+'</div>':'')+dayAll(k,'<div class="empty">這天沒有記錄<br>按下面「在這天記一筆」可以補記</div>')}
 function openDay(k,cell,dir){S.dayOpen=k;S.selDay=k;
   const isOpen=$('#scrim').classList.contains('on')&&$('#sheet').classList.contains('ds');
@@ -1425,10 +1447,12 @@ function renderStat(){const N=S.statN;const today=ymd(new Date());const days=[];
   h+='<div class="cgrid"><div class="card"><h3>每天熱量<small>虛線＝目標</small></h3>'+barChart(st.map(s=>({l:s.d,v:s.kcal,t:s.target})),'var(--pri)',true)+'</div>';
   h+='<div class="card"><h3>每天喝水<small>ml</small></h3>'+barChart(st.map(s=>({l:s.d,v:s.water,t:s.wtarget})),'var(--sat)',st.some(s=>s.wtarget))+'</div>';
   const wt=st.filter(s=>s.weight);if(wt.length)h+='<div class="card"><h3>體重<small>kg</small></h3>'+lineChart(wt.map(s=>({l:s.d,v:s.weight})))+'</div>';
-  h+='<div class="card"><h3>便便／尿尿<small>每天次數</small></h3>'+barChart(st.map(s=>({l:s.d,v:s.poo.length,v2:s.pee.length})),'var(--acc)',false,true)+'</div>';
-  const pc={};st.forEach(s=>s.poo.forEach(e=>{const k=e.poo+(e.tex?'・'+e.tex:'');pc[k]=(pc[k]||0)+1}));if(Object.keys(pc).length)h+='<div class="card"><h3>便便狀態</h3>'+hbars(pc,'var(--acc)')+'</div>';
-  const ab={};st.forEach(s=>s.abn.forEach(e=>(e.items||[]).forEach(i=>ab[i]=(ab[i]||0)+1)));h+='<div class="card"><h3>異常次數</h3>'+(Object.keys(ab).length?hbars(ab,'var(--sun)'):'<div class="small">這段期間沒有異常</div>')+'</div>';
-  const md={};st.forEach(s=>s.med.forEach(e=>(e.items||[]).forEach(i=>md[i]=(md[i]||0)+1)));if(Object.keys(md).length)h+='<div class="card"><h3>藥物／保健品次數</h3>'+hbars(md,'var(--inc)')+'</div>';
+  // 便便、尿尿看每天的感覺；異常、藥物算「有幾天」，不算次數
+  [['便便','pst'],['尿尿','ust']].forEach(([n,k])=>{const R=st.filter(s=>s[k]);const bd=R.filter(s=>s.pbad.some(x=>x.startsWith(n)));const why={};st.forEach(s=>s.pbad.filter(x=>x.startsWith(n)).forEach(x=>{const y=x.slice(3);why[y]=(why[y]||0)+1}));
+    h+='<div class="card"><h3>'+n+'<small>每天的感覺</small></h3>'+(R.length?'<div class="say">'+(bd.length?'記了 '+R.length+' 天，<b class="hi">'+bd.length+' 天有異常</b>':'記了 '+R.length+' 天，都沒有異常')+'</div>'+levelChart(st.map(s=>({l:s.d,v:s[k]?LV.indexOf(s[k].amt)+1:0,bad:s.pbad.some(x=>x.startsWith(n))})))+(bd.length?'<div class="why">'+hbars(why,'var(--sun)')+'</div>':''):'<div class="small">這段期間還沒有記錄</div>')+'</div>'});
+  const cntD=f=>{const o={};st.forEach(s=>[...new Set(f(s))].forEach(i=>o[i]=(o[i]||0)+1));return o};
+  const ab=cntD(s=>s.abn.flatMap(e=>e.items||[]));h+='<div class="card"><h3>其他異常<small>有幾天發生</small></h3>'+(Object.keys(ab).length?hbars(ab,'var(--sun)'):'<div class="small">這段期間沒有異常</div>')+'</div>';
+  const md=cntD(s=>s.med.flatMap(e=>e.items||[]));if(Object.keys(md).length)h+='<div class="card"><h3>藥物／保健品<small>有幾天吃</small></h3>'+hbars(md,'var(--inc)')+'</div>';
   const fb={};st.forEach(s=>s.list.filter(e=>e.type==='food').forEach(e=>{const k=foodLabel(foodOf(e.food))||e.brand||e.kind;fb[k]=(fb[k]||0)+e.g*ekpg(e)}));if(Object.keys(fb).length)h+='<div class="card"><h3>各牌子熱量占比<small>kcal</small></h3>'+hbars(fb,'var(--pri)',true)+'</div>';
   $('#pStat').innerHTML=h+'</div>'}
 function wide(){return matchMedia('(min-width:1000px) and (min-height:560px)').matches}
@@ -1442,6 +1466,12 @@ function barChart(a,color,tline,two){const W=chW(),H=140,P=30,n=a.length;const m
   if(tline&&a.some(x=>x.t)){let d='';a.forEach((x,i)=>{const y=H-(H-10)*(x.t||0)/mx;d+=(i?'L':'M')+(P+i*bw).toFixed(1)+' '+y.toFixed(1)+'L'+(P+(i+1)*bw).toFixed(1)+' '+y.toFixed(1)});s+='<path d="'+d+'" fill="none" stroke="var(--acc)" stroke-dasharray="4 3" stroke-width="1.2"/>'}
   if(two)s+='<text x="'+(W-104)+'" y="10" style="fill:var(--acc)">■ 便便</text><text x="'+(W-48)+'" y="10" style="fill:var(--sat)">■ 尿尿</text>';
   return s+'</svg>'}
+/* 每天的感覺：高度＝少／正常／多，紅色＝有異常，沒記的留空 */
+function levelChart(a){const W=chW(),H=96,P=36,n=a.length,bw=(W-P-4)/n,Y=v=>H-v*(H-12)/3;let s='<svg class="chart" viewBox="0 0 '+W+' '+(H+18)+'">';
+  LV.forEach((x,i)=>{s+='<line x1="'+P+'" x2="'+W+'" y1="'+Y(i+1)+'" y2="'+Y(i+1)+'" stroke="var(--line)"/><text x="0" y="'+(Y(i+1)+4)+'">'+x+'</text>'});s+='<line x1="'+P+'" x2="'+W+'" y1="'+H+'" y2="'+H+'" stroke="var(--line)"/>';
+  a.forEach((x,i)=>{const w=Math.min(22,Math.max(1.5,bw*.62)),X=P+i*bw+(bw-w)/2;if(x.v)s+='<rect class="lvb'+(x.bad?' bad':'')+'" x="'+X.toFixed(1)+'" y="'+Y(x.v).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(H-Y(x.v)).toFixed(1)+'" rx="'+Math.min(3,w/3).toFixed(1)+'" fill="'+(x.bad?'var(--sun)':'var(--pri)')+'"/>';
+    if(n<=7||i%Math.ceil(n/7)===0)s+='<text x="'+Math.min(W-14,P+i*bw+bw/2).toFixed(1)+'" y="'+(H+14)+'" text-anchor="middle">'+(+x.l.slice(5,7))+'/'+(+x.l.slice(8))+'</text>'});
+  return s+'</svg>'}
 /* 圖下面的日期：靠邊的往內推不切掉；太近就放第二排，再放不下就省略（頭尾一定有） */
 function dateLabs(xs,tx,W,y,two){const w=s=>s.length*6.6+2;const used=[[],[]];let out='',rows=1;const n=xs.length;const ord=[n-1,0];for(let i=1;i<n-1;i++)ord.push(i);
   [...new Set(ord)].forEach(i=>{const hw=w(tx[i])/2;const c=Math.max(hw,Math.min(W-hw,xs[i]));for(let r=0;r<(two||i===0?2:1);r++){if(used[r].some(u=>Math.abs(u[0]-c)<u[1]+hw+3))continue;used[r].push([c,hw]);if(r)rows=2;out+='<text class="dl" x="'+c.toFixed(1)+'" y="'+(y+r*13)+'" text-anchor="middle">'+tx[i]+'</text>';return}});
@@ -1453,16 +1483,16 @@ function lineChart(a){const W=chW(),H=130,P=36;const vs=a.map(x=>x.v);let lo=Mat
   a.forEach((x,i)=>{s+='<circle cx="'+X(i)+'" cy="'+Y(x.v)+'" r="3" fill="var(--pri)"/>'});
   return s+dl.s+'</svg>'}
 function hbars(o,color,pct){const a=Object.entries(o).sort((x,y)=>y[1]-x[1]);const mx=Math.max(...a.map(x=>x[1]),1);const tot=a.reduce((s,x)=>s+x[1],0);
-  return a.map(([k,v])=>'<div class="cr"><span class="ci"></span><span class="cn">'+esc(k)+'</span><span class="cv">'+(pct?fmt(v)+'<small style="font-weight:400;color:var(--mute)">（'+Math.round(v/tot*100)+'%）</small>':fmt(v)+' 次')+'</span><span class="cb"><i style="width:'+(v/mx*100)+'%;background:'+color+'"></i></span></div>').join('')}
+  return a.map(([k,v])=>'<div class="cr"><span class="ci"></span><span class="cn">'+esc(k)+'</span><span class="cv">'+(pct?fmt(v)+'<small style="font-weight:400;color:var(--mute)">（'+Math.round(v/tot*100)+'%）</small>':fmt(v)+' 天')+'</span><span class="cb"><i style="width:'+(v/mx*100)+'%;background:'+color+'"></i></span></div>').join('')}
 
 /* ---------- 記一筆 ---------- */
 function newForm(d){const k='乾乾';const fs=foodsOf(k);const lf=S.cfg.lastFood&&S.cfg.lastFood[k];
   return {date:d||(S.view==='cal'?S.selDay:S.view==='today'?S.day:ymd(new Date())),time:hm(new Date()),type:'food',edit:null,src:'手動',quick:'',img:null,pend:null,pi:-1,note:'',adding:null,touched:{},cart:[],
-    food:{kind:k,food:lf&&fs.some(f=>f.id===lf)?lf:(fs[0]?fs[0].id:''),u:0},water:{u:0},poop:{poo:'',tex:'',pee:''},med:{mk:'保健品',items:[],dose:''},abn:{items:[]},weight:{kg:''},text:''}}
+    food:{kind:k,food:lf&&fs.some(f=>f.id===lf)?lf:(fs[0]?fs[0].id:''),u:0},water:{u:0},poop:poopNew(),med:{mk:'保健品',items:[],dose:''},abn:{items:[]},weight:{kg:''},text:''}}
 function loadEntry(f,e){f.type=e.type;f.date=e.date||f.date;f.time=r30(e.time||f.time);f.text=e.text||'';
   if(e.type==='food'){f.food.kind=e.kind||'乾乾';const fo=foodOf(e.food);f.food.food=fo?e.food:f.food.food;if(!fo&&e.brand){const m=matchFood(e.brand,f.food.kind);if(m)f.food.food=m.id}f.food.u=Math.round((Number(e.g)||0)/unitOf(f.food.kind,foodOf(f.food.food))*100)/100}
   if(e.type==='water')f.water.u=Math.round((Number(e.ml)||0)/(Number(S.meta.unit.water)||5)*100)/100;
-  if(e.type==='poop')f.poop={poo:e.poo||'',tex:e.tex||'',pee:e.pee||''};
+  if(e.type==='poop'){const p=pSt(e),u=uSt(e);f.poop={poo:p.amt,pa:p.known?(p.bad?'有':'無'):'',px:p.px.slice(),pee:u.amt,ua:u.known?(u.bad?'有':'無'):'',ux:u.px.slice()}}
   if(e.type==='med')f.med={mk:e.mk==='藥品'?'藥品':'保健品',items:(e.items||[]).slice(),dose:e.dose||''};
   if(e.type==='abn')f.abn={items:(e.items||[]).slice()};
   if(e.type==='weight')f.weight={kg:e.kg?String(e.kg):''}}
@@ -1504,7 +1534,7 @@ function drawForm(){const f=S.form;if(!f)return;const multi=f.pend&&f.pi<0;
   paint(h)}
 function cartHtml(f){if(!f.cart||!f.cart.length)return '';
   return '<div class="cart"><div class="cth"><span>這一筆已經有 '+f.cart.length+' 項</span><span>點一項可以改</span></div>'+f.cart.map((x,i)=>{const t=entTitle(x);return '<div class="cli"><button class="clt" data-ce="'+i+'"><b>'+(x.type==='food'&&KICON[x.kind]||ICON[x.type])+'</b><span>'+esc(t[0])+(t[1]?'<em>'+esc(t[1])+'</em>':'')+'</span></button><button class="clx" data-cx="'+i+'" aria-label="移除">×</button></div>'}).join('')+'</div>'}
-function resetItem(f){f.food.u=0;f.water.u=0;f.poop={poo:'',tex:'',pee:''};f.med.items=[];f.med.dose='';f.abn.items=[];f.weight.kg='';f.text='';f.adding=null}
+function resetItem(f){f.food.u=0;f.water.u=0;f.poop=poopNew();f.med.items=[];f.med.dose='';f.abn.items=[];f.weight.kg='';f.text='';f.adding=null}
 function paint(h){const sh=$('#sheet');const st=sh.scrollTop;const same=$('#scrim').classList.contains('on')&&!sh.classList.contains('ds');same?(sh.innerHTML=h):openSheet(h);$('#sheet').classList.add('fixh');if(same)$('#sheet').scrollTop=st;bindForm()}
 function typeBody(f){const t=f.type;if(t==='food'&&!foodsOf(f.food.kind).length){const nf=newFood(f.food.kind,f.food.kind+'（未指定牌子）');f.food.food=nf.id}let h='';const s=Object.assign({},dayStats(f.date));(f.cart||[]).forEach(x=>{if(x.type==='food')s.kcal+=x.g*ekpg(x);if(x.type==='water')s.water+=x.ml});
   if(t==='food'){const F=f.food;const fs=foodsOf(F.kind);const fo=foodOf(F.food);const un=unitOf(F.kind,fo),kp=kpgOf(F.kind,fo);const g=F.u*un;const old=f.edit?S.entries.find(x=>x.id===f.edit):null;
@@ -1519,10 +1549,11 @@ function typeBody(f){const t=f.type;if(t==='food'&&!foodsOf(f.food.kind).length)
     h+='<span class="fl">水量（每按一下 '+fmt(un)+' ml）</span><div class="stp"><button class="pm" data-wu="-1">−</button><div class="sv"><b>'+fmt(W.u*un)+'</b><small>ml · '+fmt(W.u)+' 單位</small></div><button class="pm" data-wu="1">＋</button></div>'+
       '<div class="qk">'+[2,4,10,20].map(n=>'<button data-wu="'+n+'">+'+fmt(n*un)+'ml</button>').join('')+'<button data-wu0="1">歸零</button></div><div class="calc"><span>記下後今天 <b>'+fmt(s.water+W.u*un-(f.edit?(S.entries.find(x=>x.id===f.edit)||{}).ml||0:0))+'</b> ml</span><span class="m">'+(s.wtarget?'目標 '+s.wtarget+' ml':'')+'</span></div>'}
   if(t==='poop'){const P=f.poop;
-    h+='<span class="fl">便便　量</span><div class="pills">'+LV.map(v=>'<button data-pp="poo" data-v="'+v+'" class="'+(P.poo===v?'on':'')+'">'+v+'</button>').join('')+'</div>'+
-      '<span class="fl">便便　狀態</span><div class="pills">'+TX.map(v=>'<button data-pp="tex" data-v="'+v+'" class="'+(P.tex===v?'on':'')+'">'+v+'</button>').join('')+'</div>'+
-      '<span class="fl">尿尿</span><div class="pills">'+LV.map(v=>'<button data-pp="pee" data-v="'+v+'" class="'+(P.pee===v?'on':'')+'">'+v+'</button>').join('')+'</div>'+
-      '<div class="small" style="margin:-4px 0 10px">只有尿尿就只選尿尿；再點一次可以取消。</div>'}
+    const blk=(n,amt,st,xs,L)=>'<div class="pbk"><div class="kh">'+n+'</div><span class="fl">量，憑感覺就好</span><div class="pills three">'+LV.map(v=>'<button data-pp="'+amt+'" data-v="'+v+'" class="'+(P[amt]===v?'on':'')+'">'+v+'</button>').join('')+'</div>'+
+      '<span class="fl">有沒有異常</span><div class="pills three"><button data-pa="'+st+'" data-v="無" class="'+(P[st]==='無'?'on':'')+'">沒異常</button><button data-pa="'+st+'" data-v="有" class="alr '+(P[st]==='有'?'on':'')+'">有異常</button></div>'+
+      (P[st]==='有'?'<span class="fl">哪裡怪（可以選好幾個，也可以不選）</span><div class="pills bad">'+[...new Set(L.concat(P[xs]))].map(v=>'<button data-px="'+xs+'" data-v="'+esc(v)+'" class="'+(P[xs].includes(v)?'on':'')+'">'+esc(v)+'</button>').join('')+'</div>':'')+
+      (xs==='ux'&&P.ua==='有'&&P.ux.includes('尿不太出來')?'<div class="pwarn">'+GI.warn+PEEWARN+'</div>':'')+'</div>';
+    h+='<button class="btn okall2" data-pok="1">今天都正常</button>'+blk('便便','poo','pa','px',PXS)+blk('尿尿','pee','ua','ux',UXS)+'<div class="small" style="margin:0 0 12px">不用算次數。沒注意到的那一項不選就好，再點一次可以取消。</div>'}
   if(t==='med'){const M=f.med;const key=M.mk==='藥品'?'med':'sup';
     h+='<div class="tg">'+['保健品','藥品'].map(k=>'<button data-mk="'+k+'" aria-pressed="'+(M.mk===k)+'">'+k+'</button>').join('')+'</div>'+
       '<span class="fl">品項（可以選好幾個）</span><div class="pills">'+S.meta[key].map(v=>'<button data-mi="'+esc(v)+'" class="'+(M.items.includes(v)?'on':'')+'">'+esc(v)+'</button>').join('')+(f.adding===key?'':'<button class="add" data-addopen="'+key+'">＋ 新增</button>')+'</div>'+
@@ -1560,7 +1591,10 @@ function bindForm(){const s=$('#sheet'),f=S.form;
     if(d.fu0){f.food.u=0;return drawForm()}
     if(d.wu){f.water.u=Math.max(0,Math.round((f.water.u+Number(d.wu))*100)/100);return drawForm()}
     if(d.wu0){f.water.u=0;return drawForm()}
-    if(d.pp){f.poop[d.pp]=f.poop[d.pp]===d.v?'':d.v;if(d.pp==='tex'&&f.poop.tex&&!f.poop.poo)f.poop.poo='正常';return drawForm()}
+    if(d.pp){const P=f.poop,st=d.pp==='poo'?'pa':'ua',xs=d.pp==='poo'?'px':'ux';P[d.pp]=P[d.pp]===d.v?'':d.v;if(!P[d.pp]){P[st]='';P[xs]=[]}else if(!P[st])P[st]='無';return drawForm()}
+    if(d.pa){const P=f.poop,am=d.pa==='pa'?'poo':'pee',xs=d.pa==='pa'?'px':'ux';P[d.pa]=P[d.pa]===d.v?'':d.v;if(P[d.pa]!=='有')P[xs]=[];if(P[d.pa]&&!P[am])P[am]='正常';return drawForm()}
+    if(d.px){const A=f.poop[d.px],i=A.indexOf(d.v);i<0?A.push(d.v):A.splice(i,1);return drawForm()}
+    if(d.pok){f.poop=Object.assign(poopNew(),{poo:'正常',pa:'無',pee:'正常',ua:'無'});return drawForm()}
     if(d.mk){f.med.mk=d.mk;f.med.items=[];f.adding=null;return drawForm()}
     if(d.mi!=null){const i=f.med.items.indexOf(d.mi);i<0?f.med.items.push(d.mi):f.med.items.splice(i,1);return drawForm()}
     if(d.ai!=null){const i=f.abn.items.indexOf(d.ai);i<0?f.abn.items.push(d.ai):f.abn.items.splice(i,1);return drawForm()}
@@ -1587,7 +1621,7 @@ function formToEntry(f,lax){const e={date:f.date,time:f.time||hm(new Date()),cat
   if(f.type==='food'){const fo=foodOf(f.food.food);if(!fo)return err('請先選牌子');const g=Math.round(f.food.u*unitOf(f.food.kind,fo)*100)/100;if(!(g>0))return err('請按 ＋ 填克數');
     Object.assign(e,{kind:f.food.kind,food:fo.id,brand:foodLabel(fo),g,kpg:kpgOf(f.food.kind,fo)})}
   if(f.type==='water'){const ml=Math.round(f.water.u*(Number(S.meta.unit.water)||5)*100)/100;if(!(ml>0))return err('請按 ＋ 填水量');e.ml=ml}
-  if(f.type==='poop'){if(!f.poop.poo&&!f.poop.pee)return err('請選便便或尿尿');Object.assign(e,{poo:f.poop.poo,tex:f.poop.poo?f.poop.tex:'',pee:f.poop.pee})}
+  if(f.type==='poop'){if(!f.poop.poo&&!f.poop.pee)return err('請選便便或尿尿的量');Object.assign(e,poopOut(f.poop))}
   if(f.type==='med'){if(!f.med.items.length)return err('請選品項');Object.assign(e,{mk:f.med.mk,items:f.med.items.slice(),dose:f.med.dose})}
   if(f.type==='abn'){if(!f.abn.items.length)return err('請選發生了什麼');e.items=f.abn.items.slice()}
   if(f.type==='weight'){const kg=parseFloat(f.weight.kg);if(!(kg>0))return err('請填體重');e.kg=kg}
@@ -1640,8 +1674,8 @@ function parseLocal(text,today){today=today||ymd(new Date());const out=[];if(!te
     const hasPoo=/便便|大便|拉屎|嗯嗯|排便|便/.test(sg)&&!/軟便/.test(sg.replace(/便便.*$/,'')),hasPee=/尿尿|小便|尿/.test(sg);
     if(/便便|大便|拉屎|排便|嗯嗯/.test(sg)||hasPee){const e=Object.assign({},base,{type:'poop',poo:'',tex:'',pee:''});
       const pooPart=(sg.match(/(便便|大便|拉屎|排便|嗯嗯)([^尿]*)/)||[])[2];const peePart=(sg.match(/(尿尿|小便|尿)(.*)/)||[])[2];
-      if(/便便|大便|拉屎|排便|嗯嗯/.test(sg)){const p=pooPart||'';e.poo=/少|一點/.test(p)?'少':/多|很大/.test(p)?'多':'正常';e.tex=/乾|硬/.test(p)?'乾':/溼|濕|軟|稀|水/.test(p)?'溼':/正常|成形|漂亮/.test(p)?'正常':''}
-      if(hasPee){const p=peePart||'';e.pee=/少|一點/.test(p)?'少':/多|很大/.test(p)?'多':'正常'}
+      if(/便便|大便|拉屎|排便|嗯嗯/.test(sg)){const p=pooPart||'';e.poo=/少|一點/.test(p)?'少':/多|很大/.test(p)?'多':'正常';e.tex=/乾|硬/.test(p)?'乾':/溼|濕|軟|稀|水/.test(p)?'溼':/正常|成形|漂亮/.test(p)?'正常':'';const x=[];if(/乾|硬/.test(p))x.push('偏乾');if(/拉肚子|水便|稀|水/.test(p))x.push('拉肚子');else if(/溼|濕|軟/.test(p))x.push('偏軟');if(/血/.test(p))x.push('有血');if(x.length||(/異常|怪/.test(p)&&!/沒異常|沒有異常|無異常/.test(p))){e.pa='有';e.px=x}else if(e.tex==='正常'||/沒異常|沒有異常|無異常/.test(p)){e.pa='無';e.px=[];e.tex='正常'}}
+      if(hasPee){const p=peePart||'';e.pee=/少|一點/.test(p)?'少':/多|很大/.test(p)?'多':'正常';const x=[];if(/尿不(太)?出|出不來/.test(sg))x.push('尿不太出來');if(/一直跑|頻尿|一直蹲/.test(sg))x.push('一直跑廁所');if(/血/.test(p))x.push('有血');if(x.length||(/異常|怪/.test(p)&&!/沒異常|沒有異常|無異常/.test(p))){e.ua='有';e.ux=x}else if(/正常|沒異常|沒有異常|無異常/.test(p)){e.ua='無';e.ux=[]}}
       if(e.poo||e.pee)out.push(e)}
     // 藥物、保健品
     const sups=S.meta.sup.filter(x=>sg.includes(x)),meds=S.meta.med.filter(x=>sg.includes(x));
@@ -1673,7 +1707,7 @@ async function aiParse(p){if(!cloudOn()){ferr('AI 辨識要先接上雲端試算
     const list=(j.entries||[]).map(x=>{const e={date:x.date||ymd(new Date()),time:x.time||hm(new Date()),type:x.type,src,_on:true};
       if(x.type==='food'){e.kind=KIND.includes(x.kind)?x.kind:'乾乾';e.g=Number(x.g)||0;const fo=x.brand?matchFood(x.brand,e.kind):null;if(fo){e.food=fo.id;e.brand=foodLabel(fo)}else if(x.brand)e.brand=x.brand;else{const d0=foodsOf(e.kind)[0];if(d0){e.food=d0.id;e.brand=foodLabel(d0)}}}
       if(x.type==='water')e.ml=Number(x.ml)||0;
-      if(x.type==='poop')Object.assign(e,{poo:LV.includes(x.poo)?x.poo:'',tex:TX.includes(x.tex)?x.tex:'',pee:LV.includes(x.pee)?x.pee:''});
+      if(x.type==='poop')Object.assign(e,{poo:LV.includes(x.poo)?x.poo:'',tex:TX.includes(x.tex)?x.tex:'',pee:LV.includes(x.pee)?x.pee:''},x.pa==='有'||x.pa==='無'?{pa:x.pa,px:x.pa==='有'&&Array.isArray(x.px)?x.px.map(String):[]}:{},x.ua==='有'||x.ua==='無'?{ua:x.ua,ux:x.ua==='有'&&Array.isArray(x.ux)?x.ux.map(String):[]}:{});
       if(x.type==='med')Object.assign(e,{mk:x.mk==='藥品'?'藥品':'保健品',items:(x.items||[]).filter(Boolean),dose:x.dose||''});
       if(x.type==='abn')e.items=(x.items||[]).filter(Boolean);
       if(x.type==='weight')e.kg=Number(x.kg)||0;
@@ -1771,7 +1805,7 @@ function bindSettings(s){
   s.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.iadd!=null){ev.preventDefault();ev.target.blur()}})}
 function exportCsv(){const H=['日期','時間','貓咪','類別','項目','份量','單位','熱量kcal','便便','尿尿','異常','備註','記錄方式'];const rows=[H];
   S.entries.filter(e=>!e.del).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(e=>{let it='',q='',u='',k='';if(e.type==='food'){it=e.kind+' '+(foodLabel(foodOf(e.food))||e.brand);q=e.g;u='g';k=fmt(e.g*ekpg(e))}if(e.type==='water'){q=e.ml;u='ml'}if(e.type==='weight'){q=e.kg;u='kg'}if(e.type==='med')it=e.mk+' '+(e.items||[]).join('、');
-    rows.push([e.date,e.time,catName(catOfE(e)),TNAME[e.type],it,q,u,k,e.type==='poop'&&e.poo?e.poo+(e.tex?'・'+e.tex:''):'',e.type==='poop'?e.pee||'':'',e.type==='abn'?(e.items||[]).join('、'):'',[e.dose,e.text].filter(Boolean).join('；'),e.src||''])});
+    rows.push([e.date,e.time,catName(catOfE(e)),TNAME[e.type],it,q,u,k,e.type==='poop'&&e.poo?stTxt(pSt(e)):'',e.type==='poop'&&e.pee?stTxt(uSt(e)):'',e.type==='abn'?(e.items||[]).join('、'):'',[e.dose,e.text].filter(Boolean).join('；'),e.src||''])});
   const csv='\ufeff'+rows.map(r=>r.map(c=>{c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='健康多多_'+ymd(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
 
@@ -2256,6 +2290,7 @@ document.querySelector('main').addEventListener('click',e=>{
   if((e.target.closest('#calDay')||e.target.closest('.dinl'))&&dayGo(e))return;
   const xb=e.target.closest('.xa button,.xr button');if(xb)return expAction(xb);
   const it=e.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
+  const oa=e.target.closest('[data-okall]');if(oa){commit(Object.assign({type:'poop',date:oa.dataset.okall,time:hm(new Date()),cat:S.cat,src:'手動'},poopOut(Object.assign(poopNew(),{poo:'正常',pa:'無',pee:'正常',ua:'無'}))));save();soonSync();render();toast('記下了：便便、尿尿都正常');return}
   const sn=e.target.closest('[data-sn]');if(sn){S.statN=+sn.dataset.sn;render.last='';render();return}
   const c=e.target.closest('.c');if(c){S.selDay=c.dataset.d;const d=pd(c.dataset.d);if(d.getMonth()!==S.ym[1])S.ym=[d.getFullYear(),d.getMonth()];render();const cell=document.querySelector('.c[data-d="'+c.dataset.d+'"]')||c;openId=null;if(wide()){render();$('#calDay').scrollTop=0;return}openDay(c.dataset.d,cell);return}});
 // 今日頁、月曆左右滑換天／換月
