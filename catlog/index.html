@@ -639,7 +639,7 @@ button:active{transform:scale(.97)}
 :root[data-style=sky] .lgw{background:#fff;border-color:#d6e8f7}:root[data-style=sky] .lgt .st,:root[data-style=sky] .lgt thead th{background:#fff}
 .mtx .mpl{font-weight:500;font-size:14px;color:var(--pri);margin-left:10px}.mtx i.msy{color:var(--ink);font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mtx i.mad{color:#c8571f;font-weight:600;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 6px;align-self:flex-start;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
 .mtx i.mad.msb,.dmed em.sy{color:#17466f;background:#c2e1ff}
-#pMed textarea.inp{resize:none;overflow:hidden;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#pMed textarea.inp,.dinl textarea.inp{resize:none;overflow:hidden;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .ynote{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ynote .yh{font-weight:700;font-size:15px;margin-bottom:6px;color:var(--pri)}
 .ynl{margin-top:8px;font-size:13px;color:var(--mute);display:grid;gap:4px}.ynl div{display:flex;gap:8px}.ynl b{flex:none;color:var(--ink);font-weight:600;min-width:3em}
 :root[data-style=sky] .ynote{background:#fff;border-color:#d6e8f7}
@@ -700,7 +700,7 @@ button:active{transform:scale(.97)}
 .lmi{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 4px;background:none;border:0;font:inherit;font-size:13px;color:var(--ink);text-align:left;letter-spacing:0}
 .lmi .lmc2{flex:none;width:10px;color:var(--mute);transition:transform .3s cubic-bezier(.16,1,.3,1)}.lmi.open .lmc2{transform:rotate(90deg);color:var(--pri)}
 .lmi .dt{flex:none;color:var(--mute);width:40px}.lmi .ltag{font-size:12.5px;padding:0 6px}.lmi .lgap{flex:1}.lmi b{flex:none;font-size:14px;min-width:60px;text-align:right}.lmi em.lt{flex:none;min-width:34px;text-align:center}.lmi em.nn{background:none;color:var(--mute)}
-.lmd{margin:0 0 8px 18px}.lminl{white-space:normal;margin:0 6px 0 -8px;background:var(--bg)}.lminl .fxin{animation:accIn .22s ease}.lmdi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:13px}
+.dix .dinl{margin:0 0 10px;background:var(--bg);white-space:normal}.dmed.open,.dled.open{border-color:var(--pri)}.dmed .chev{transition:transform .25s}.dmed.open .chev{transform:rotate(90deg)}.lgt .ginl .lgh i{margin-left:auto;font-size:14px}.ginl{margin:8px 6px;white-space:normal;background:var(--bg)}.lgt th.dt.on b{text-decoration:underline;text-underline-offset:4px}.itw .dix .fxin{border-top:0}.lmd{margin:0 0 8px 18px}.lminl{white-space:normal;margin:0 6px 0 -8px;background:var(--bg)}.lminl .fxin{animation:accIn .22s ease}.lmdi{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:13px}
 .lmdi div{display:flex;gap:6px;min-width:0}.lmdi span{flex:none;color:var(--mute)}.lmdi b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lmdi a{color:var(--pri)}
 .lmed{grid-column:1/-1;justify-self:end;margin-top:4px;padding:5px 12px;border-radius:14px;border:1px solid var(--pri);color:var(--pri);background:none;font:inherit;font-size:13px}
 .ltag.lc-o{color:#c8571f;background:rgba(232,120,60,.12)}.ltag.lc-b{color:#2667b5;background:rgba(47,120,183,.12)}.ltag.lc-r{color:#c0392b;background:rgba(192,57,43,.11)}.ltag.lc-g{color:#2e8b57;background:rgba(46,139,87,.12)}.ltag.lc-p{color:#7b4bb7;background:rgba(123,75,183,.12)}.ltag.lc-y{color:#a07800;background:rgba(214,170,0,.15)}.ltag.lc-n{color:#6b7280;background:rgba(107,114,128,.12)}
@@ -739,7 +739,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v4.5', BUILD='2026-12-24 14:25';
+const APPVER='v4.6', BUILD='2026-12-24 14:38';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -852,7 +852,7 @@ function slideClose(el,cb){if(!el)return;clearTimeout(el._t);el.style.overflow='
 function setShH(){const mn=document.querySelector('#ttl .mn')||$('#ttl');const top=mn?mn.getBoundingClientRect().bottom+4:0;const h=Math.round(window.innerHeight-top);document.documentElement.style.setProperty('--shH',(top>0&&h>320?h+'px':'90dvh'))}
 window.addEventListener('resize',()=>setShH());
 function openSheet(html,cls){setShH();const s=$('#sheet');s.className='sheet'+(cls?' '+cls:'');s.innerHTML=html;$('#scrim').classList.add('on');s.scrollTop=0;return s}
-function closeSheet(){const back=S.form&&S.form.back;const sc=$('#scrim');const old=$('#sheet');
+function closeSheet(){const ie=document.querySelector('#sheet .dinl');if(ie){if(ie.dataset.mid)medFlush(ie.dataset.mid);setTimeout(render,0)}const back=S.form&&S.form.back;const sc=$('#scrim');const old=$('#sheet');
   if(sc.classList.contains('on')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{const r=old.getBoundingClientRect();const g=document.createElement('div');g.className='ghostwrap';const gs=old.cloneNode(true);gs.removeAttribute('id');gs.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));gs.classList.add('ghost');gs.style.cssText+=';position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;margin:0';g.appendChild(gs);document.body.appendChild(g);setTimeout(()=>g.remove(),330)}catch(e){}}
   sc.classList.remove('on');const n=old.cloneNode(false);n.className='sheet';n.removeAttribute('style');old.replaceWith(n);S.form=null;S.dayOpen=back||null;if(back)setTimeout(()=>{if(!$('#scrim').classList.contains('on'))openDay(back)},30)}
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
@@ -929,7 +929,7 @@ function expHtml(e){const dt=pd(e.date);const rows=[['時間',(dt.getMonth()+1)+
   let h=rows.map(r=>'<div class="xr"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('');
   if(S.imgs[e.id])h+='<div class="xr"><b>照片</b><span><img src="data:image/jpeg;base64,'+S.imgs[e.id]+'"></span></div>';
   else if(e.photo)h+='<div class="xr"><b>照片</b><span><button class="lnk" data-x="photo">打開雲端上的照片</button></span></div>';
-  h+=isMed(e)?'<div class="xa"><button data-x="del" class="d">刪除</button><button data-x="medgo" class="p">到醫療頁修改</button></div>':xaHtml();
+  h+=isMed(e)?'<div class="xa"><button data-x="del" class="d">刪除</button><button data-x="medgo" class="p">修改</button></div>':xaHtml();
   if(cloudOn()&&S.queue.some(o=>o.id===e.id))h+='<div class="xn">這筆還沒同步到試算表，有網路時會自動傳。</div>';
   return h}
 function xaHtml(){return '<div class="xa"><button data-x="del" class="d">刪除</button><button data-x="copy">再記一次</button><button data-x="edit" class="p">修改</button></div>'}
@@ -947,7 +947,7 @@ function expAction(btn){const w=btn.closest('.itw');const e=S.entries.find(x=>x.
   if(x==='edit'){openAdd({e:Object.assign({},e)});if(back)S.form.back=back}
   else if(x==='copy'){const c=Object.assign({},e,{id:uid(),date:back||ymd(new Date()),time:hm(new Date()),photo:'',ts:0,src:''});openAdd({e:c,copy:true});if(back)S.form.back=back}
   else if(x==='photo')window.open(e.photo,'_blank');
-  else if(x==='medgo'){if(back)closeSheet();mOpen=e.id;S.mtab='list';S.view='med';render();setTimeout(()=>{const c=document.querySelector('#pMed .mdb.open');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})},80)}
+  else if(x==='medgo'){const cur=inlEl();if(cur)inlClose(cur,true);const ix=w.querySelector('.ix');ix.innerHTML='<div class="dix">'+medInl(e)+'</div>';ix.style.height='auto';autoTaAll(ix);slideOpen(ix.firstChild)}
   else if(x==='del'){btn.closest('.xa').innerHTML='<span class="q">確定刪除這筆？</span><button data-x="no">不刪</button><button data-x="yes" class="d">刪除</button>'}
   else if(x==='no'){btn.closest('.xa').outerHTML=xaHtml()}
   else if(x==='yes'){closeExp(w);setTimeout(()=>{S.entries=S.entries.filter(y=>y.id!==e.id);delete S.imgs[e.id];upsertQ(e.id,null);save();soonSync();render();if(back&&$('#sheet').classList.contains('ds'))openDay(back);toast('已刪除')},300)}}
@@ -976,8 +976,8 @@ function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date()
     '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span>'+(()=>{const t=dayLed(k).filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);return t?'<span class="dsp"><i>消費</i><b>$'+money(t)+'</b></span>':''})()+'</span></span>'}
 function dayLed(k){const d=pd(k);return ledRows().filter(r=>+r.y===d.getFullYear()&&+r.m===d.getMonth()+1&&+r.d===d.getDate())}
 function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):'';const sy=!t&&e.symptom?'症狀：'+e.symptom:'';const rx=!t&&e.drugs?'治療：'+e.drugs:'';
-  return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(sy?'<em class="sy">'+esc(sy)+'</em>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
-function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest"></span><b>$'+money(r.amt)+'</b>')+'</button>'}
+  return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(sy?'<em class="sy">'+esc(sy)+'</em>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button><div class="dix" hidden></div>'}
+function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest"></span><b>$'+money(r.amt)+'</b>')+'</button><div class="dix" hidden></div>'}
 function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.filter(e=>!isMed(e));const lr=dayLed(k);let h='';
   if(med.length)h+='<div class="dsec">🏥 醫療</div>'+med.map(medRow).join('');
   if(oth.length)h+=(med.length||lr.length?'<div class="dsec">🍽 日常</div>':'')+oth.map(itemHtml).join('');
@@ -994,15 +994,26 @@ function openDay(k,cell,dir){S.dayOpen=k;S.selDay=k;
   $('#dyList').querySelectorAll('.itw').forEach((w,i)=>w.style.setProperty('--d',(dir||isOpen?40:220)+Math.min(i,8)*55+'ms'));
   restoreExp()}
 function shiftDay(n){const k=addD(S.dayOpen,n);openId=null;openDay(k,null,n);const d=pd(k);if(d.getMonth()!==S.ym[1]){S.ym=[d.getFullYear(),d.getMonth()];render()}}
-function dayGo(t){const m=t.closest('[data-mgo]');if(m){const id=m.dataset.mgo;if($('#scrim').classList.contains('on'))closeSheet();mOpen=id;S.mtab='list';S.view='med';render();setTimeout(()=>{const c=document.querySelector('#pMed .mdb.open');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})},80);return true}
-  const l=t.closest('[data-lgoto]');if(l){const k=l.dataset.lgoto;if($('#scrim').classList.contains('on'))closeSheet();S.view='led';S.ltab='list';lOpen=null;render();setTimeout(()=>{const w=document.querySelector('#pLed .ldb[data-lk="'+CSS.escape(k)+'"]');if(w){ledOpenCard(w);if(w.scrollIntoView)w.scrollIntoView({block:'center'})}},80);return true}return false}
+/* 原地修改（月曆當天明細、今日）：在那一筆下面展開，不跳頁 */
+function inlEl(){return document.querySelector('#sheet .dinl,.pane.on .dinl')}
+function medInl(e){return '<div class="mdb open dinl" data-mid="'+esc(e.id)+'"><div class="mdx"><div class="fxin">'+medEdit(e)+'</div></div></div>'}
+function medFlush(id){if(!mT)return;clearTimeout(mT);mT=null;const e=S.entries.find(x=>x.id===id);if(e){commit(e);save();soonSync()}}
+function inlRefresh(){render();if($('#scrim').classList.contains('on')&&$('#sheet').classList.contains('ds')&&S.dayOpen)openDay(S.dayOpen)}
+function inlClose(w,quiet){const x=w.closest('.dix');if(w.dataset.mid)medFlush(w.dataset.mid);const b=x.previousElementSibling;if(b)b.classList.remove('open');slideClose(x,()=>{x.innerHTML='';if(!quiet&&!inlEl())inlRefresh()})}
+function dayGo(ev){const t=ev.target;const inl=t.closest('.dinl');if(inl){inl.dataset.mid?medClick(ev):ledClick(ev);return true}
+  const m=t.closest('[data-mgo],[data-lgoto]');if(!m)return false;const x=m.nextElementSibling;if(!x||!x.classList.contains('dix'))return false;const cur=inlEl();
+  if(cur&&x.contains(cur)){inlClose(cur);return true}if(cur)inlClose(cur,true);
+  if(m.dataset.mgo){const e=S.entries.find(y=>y.id===m.dataset.mgo);if(!e)return true;x.innerHTML=medInl(e)}
+  else{const r=ledRows().find(y=>y.key===m.dataset.lgoto);if(!r)return true;lDraft=Object.assign({},r);x.innerHTML='<div class="ldb open dinl" data-lk="'+esc(r.key)+'"><div class="ldx"><div class="fxin">'+ledEdit(r,false)+'</div></div></div>'}
+  m.classList.add('open');x.hidden=false;autoTaAll(x);slideOpen(x);return true}
+['input','change'].forEach(n=>document.addEventListener(n,ev=>{if(ev.target.closest&&ev.target.closest('.mdb.dinl'))medInput(ev)}));
 function bindDay(sh){
-  sh.onclick=ev=>{if(dayGo(ev.target))return;const xb=ev.target.closest('.xa button,.xr button');if(xb)return expAction(xb);const it=ev.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
+  sh.onclick=ev=>{if(dayGo(ev))return;const xb=ev.target.closest('.xa button,.xr button');if(xb)return expAction(xb);const it=ev.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
     const nv=ev.target.closest('[data-dn]');if(nv)return shiftDay(+nv.dataset.dn);if(ev.target.closest('#dyAdd')){const k=S.dayOpen;openAdd({date:k});S.form.back=k}};
   let x0=0,y0=0,ax='',top0=0;
   sh.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;ax='';top0=$('#dyList')?$('#dyList').scrollTop:0},{passive:true});
   sh.addEventListener('touchmove',e=>{if(ax)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<12&&Math.abs(dy)<12)return;ax=Math.abs(dx)>Math.abs(dy)*1.3?'h':(dy>0&&top0<=0?'v':'x')},{passive:true});
-  sh.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(!sh.classList.contains('ds'))return;
+  sh.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(!sh.classList.contains('ds')||sh.querySelector('.dinl'))return;
     if(ax==='h'&&Math.abs(dx)>60)shiftDay(dx<0?1:-1);else if(ax==='v'&&dy>90)closeSheet()},{passive:true})}
 
 /* 統計 */
@@ -1486,7 +1497,8 @@ function renderLed(){const P=$('#pLed');const tab=S.ltab||'list';const [y,m]=S.y
     if(lOpen==='new')h+='<div class="ldb open new" data-lk="new"><div class="ldx"><div class="fxin">'+ledEdit({},true)+'</div></div></div>';
     h+=L.length?L.map(r=>'<div class="ldb'+(lOpen===r.key?' open':'')+'" data-lk="'+esc(r.key)+'">'+ledCard(r)+'<div class="ldx">'+(lOpen===r.key?'<div class="fxin">'+ledEdit(r,false)+'</div>':'')+'</div></div>').join(''):'<div class="empty" style="padding:22px 0">'+(m+1)+' 月還沒有記帳<br>左右滑或按上方箭頭看別的月份</div>'}
   else h+=ledStat();
-  P.innerHTML=h+'<input type="file" accept="image/*" id="ledIn" hidden>';P.querySelectorAll('.lmw').forEach(lmFit);const fi=$('#ledIn');fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}
+  P.innerHTML=h;P.querySelectorAll('.lmw').forEach(lmFit)}
+function ledFi(){let fi=$('#ledIn');if(!fi){fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.id='ledIn';fi.hidden=true;document.body.appendChild(fi);fi.onchange=ev=>{const f=ev.target.files[0];const w=fi._w;if(!f||!w)return;fileB64(f).then(b=>small(b)).then(b=>{lDraft._img=b;ledRefreshPic(w)},e=>toast(e.message))}}return fi}
 function lmFit(w){const box=w.closest('.lgw');if(box)w.style.width=(box.clientWidth-2)+'px'}
 function lmList(yy,mm){const L=ledRows().filter(r=>+r.y===yy&&+r.m===mm).sort((a,b)=>(+a.d||0)-(+b.d||0));
   return '<div class="lml">'+L.map(r=>'<div class="lmb"><button class="lmi'+((S.lmKeys||{})[r.key]?' open':'')+'" data-lmi="'+esc(r.key)+'"><span class="lmc2">›</span><span class="dt">'+pad(mm)+'/'+pad(+r.d||0)+'</span>'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="lgap"></span><b style="color:var(--inc)">+$'+money(r.amt)+'</b><em class="lt ok">還款</em>':ledLine2(r)+'<span class="lgap"></span><b class="'+(Number(r.amt)<0?'neg':'')+'">$'+money(r.amt)+'</b>'+(r.acct==='墊'?'<em class="lt'+(r.done?' ok':'')+'">'+(r.done?'已結':'墊')+'</em>':'<em class="lt nn">－</em>'))+'</button><div class="lmd"'+((S.lmKeys||{})[r.key]?'>'+lmDetail(r):' hidden>')+'</div></div>').join('')+'</div>'}
@@ -1516,7 +1528,7 @@ $('#pLed').addEventListener('click',ev=>{const tr=ev.target.closest('tr[data-lmo
     lDraft=Object.assign({},r);lOpen=r.key;d.innerHTML='<div class="ldb open lminl" data-lk="'+esc(r.key)+'"><div class="ldx"><div class="fxin">'+ledEdit(r,false)+'</div></div></div>';slideOpen(d);return}});
 /* 統計裡正在改的那筆收回成明細（沒按「完成」就不存） */
 function lmEndEdit(){const o=document.querySelector('#pLed .lminl');if(o){const d=o.closest('.lmd'),r=ledRows().find(x=>x.key===o.dataset.lk);d.innerHTML=r?lmDetail(r):''}lOpen=null}
-$('#pLed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;const P=$('#pLed');
+function ledClick(ev){const b=ev.target.closest('button');if(!b)return;const d=b.dataset;const P=$('#pLed');
   if(d.ltab){if((S.ltab||'list')===d.ltab)return;S.ltab=d.ltab;lOpen=null;renderLed();P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
   if(d.lsync)return ledgerSync(true);
   if(d.lnew)return ledNew();
@@ -1525,15 +1537,16 @@ $('#pLed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
   if(d.lcat!=null){ledReadDraft(w);lDraft.cat=lDraft.cat===d.lcat?'':d.lcat;w.querySelectorAll('[data-lcat]').forEach(x=>x.classList.toggle('on',x.dataset.lcat===lDraft.cat));return}
   if(d.lacct){lDraft.acct=lDraft.acct==='墊'?'':'墊';b.classList.toggle('on',lDraft.acct==='墊');return}
   if(d.ldone){const t=new Date();const i=w.querySelector('[data-lf=done]');i.value=(t.getMonth()+1)+pad(t.getDate())+'結';return}
-  if(d.lpic){ledReadDraft(w);const fi=$('#ledIn');if(d.lpic==='cam')fi.setAttribute('capture','environment');else fi.removeAttribute('capture');fi.value='';fi._w=w;fi.click();return}
+  if(d.lpic){ledReadDraft(w);const fi=ledFi();if(d.lpic==='cam')fi.setAttribute('capture','environment');else fi.removeAttribute('capture');fi.value='';fi._w=w;fi.click();return}
   if(d.lpicx){ledReadDraft(w);delete lDraft._img;ledRefreshPic(w);return}
   if(d.lpicopen){if(lDraft.pic)window.open(lDraft.pic,'_blank');return}
   if(d.lcancel){lOpen=null;slideClose(w.querySelector('.ldx'),()=>w.remove());return}
-  if(d.ldel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}const r=ledRows().find(x=>x.key===w.dataset.lk);if(r)ledQueue({op:'del',key:r.key,was:{amt:r.amt,d:r.d,m:r.m}});lOpen=null;slideClose(w.querySelector('.ldx'),()=>{renderLed();setSumBar()});toast('已刪除');return}
+  if(d.ldel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}const r=ledRows().find(x=>x.key===w.dataset.lk);if(r)ledQueue({op:'del',key:r.key,was:{amt:r.amt,d:r.d,m:r.m}});lOpen=null;if(w.classList.contains('dinl')){inlClose(w)}else slideClose(w.querySelector('.ldx'),()=>{renderLed();setSumBar()});toast('已刪除');return}
   if(d.ldone2){ledReadDraft(w);const D=lDraft;if(!(D.y&&D.m&&D.d))return toast('請填日期');if(D.amt===''||D.amt==null||isNaN(Number(D.amt)))return toast('請填金額');
     const data={};['y','m','d','cat','brand','item','wt','qty','amt','plat','note','acct','done'].forEach(k=>{data[k]=D[k]==null?'':D[k]});
     const img=typeof D._img==='string'?D._img:null;if(w.dataset.lk==='new'){ledQueue({op:'add',data,img})}else{const r=ledRows().find(x=>x.key===w.dataset.lk);if(r)ledQueue({op:'upd',key:r.key,was:{amt:r.amt,d:r.d,m:r.m},data,img})}
-    lOpen=null;const ny=+D.y,nm=+D.m-1;slideClose(w.querySelector('.ldx'),()=>{if((S.ltab||'list')==='list'&&(S.ym[0]!==ny||S.ym[1]!==nm))S.ym=[ny,nm];render()});toast(w.dataset.lk==='new'?'已記下，會存進記帳試算表':'已修改');return}});
+    lOpen=null;const ny=+D.y,nm=+D.m-1;if(w.classList.contains('dinl'))inlClose(w);else slideClose(w.querySelector('.ldx'),()=>{if((S.ltab||'list')==='list'&&(S.ym[0]!==ny||S.ym[1]!==nm))S.ym=[ny,nm];render()});toast(w.dataset.lk==='new'?'已記下，會存進記帳試算表':'已修改');return}}
+$('#pLed').addEventListener('click',ledClick);
 
 
 function ledOpen(){return spendRows().filter(r=>r.acct==='墊'&&!r.done).sort((a,b)=>((+a.y)-(+b.y))||((+a.m)-(+b.m))||((+a.d||0)-(+b.d||0))||String(a.inv||'').localeCompare(String(b.inv||''),undefined,{numeric:true}))}
@@ -1586,7 +1599,7 @@ function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'
   else{const inp=(r)=>{if(r.m){const x=LABK.find(y=>y[0]===r.m);const rf=refStr(labRef(e,r.m),r.d);return '<label class="fld"><span>'+x[1]+'<small>'+x[2]+(rf?'・正常 '+rf:'')+'</small></span><input class="inp'+(labFlag(e,r.m)?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-f="'+r.m+'" value="'+esc(e[r.m]==null?'':e[r.m])+'"></label>'}
       const k=r.keys[0],o=(e.ext||{})[k]||{};const rf=extRef(k,o);const s=[o.u||'',rf?(rf.s==='依單據分級'?rf.s:'正常 '+rf.s):''].filter(Boolean).join('・');const txt=(r.d&&r.d[0]==='FBNP')||(o.v&&typeof o.v==='string');
       return '<label class="fld"><span>'+esc((r.zh?r.zh+' ':'')+r.n)+'<small>'+(esc(s)||'&nbsp;')+'</small></span><input class="inp'+(extFlag(k,o)?' hi':'')+'"'+(txt?'':' inputmode="decimal"')+(r.d&&r.d[0]==='FBNP'?' placeholder="例如 正常"':'')+' data-me="'+e.id+'" data-xk="'+esc(k)+'" value="'+esc(o.v==null?'':o.v)+'"></label>'};
-    h+='<div class="small" style="margin:8px 0 0">點分類可以展開或收合。</div>'+labRows([e]).map(g=>{const ko=e.id+'|'+g.g;const op=S.lfo&&ko in S.lfo?S.lfo[ko]:(g.n>0||g.i<2);
+    h+='<div class="small" style="margin:8px 0 0">點分類可以展開或收合。</div>'+labRows([e]).map(g=>{const ko=e.id+'|'+g.g;const op=S.lfo&&ko in S.lfo?S.lfo[ko]:(g.n>0||g.i<2||g.i>=LABG.length);
       return '<button class="lgh'+(op?' open':'')+'" data-lfold="'+esc(ko)+'"><span>'+g.g+'</span>'+(g.n?'<small>'+g.n+' 項</small>':'')+'<i>›</i></button><div class="lgb"'+(op?'':' hidden')+'><div class="lgrid">'+g.rows.map(inp).join('')+'</div></div>'}).join('')+
     '<div class="addrow"><input class="inp" data-xn="'+e.id+'" placeholder="清單沒有的指數，在這裡加"><button class="btn" data-xadd="'+e.id+'">加入</button></div>'+f('other','其他說明（可不填）','',1)}
   h+=f('text','備註（可不填）','',1);
@@ -1613,7 +1626,7 @@ function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').sl
   if(!any)h+='<div class="empty" style="padding:18px 0">還沒有血檢指數<br>截一張檢驗單就會開始畫趨勢圖</div>';
   }
   h+='<input type="file" accept="image/*" id="medIn" hidden>';
-  $('#pMed').innerHTML=h;setTimeout(()=>autoTaAll(),0);{const g=document.querySelector('#pMed .lgw');if(g)g.scrollLeft=g.scrollWidth}const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
+  $('#pMed').innerHTML=h;$('#pMed').querySelectorAll('.lmw').forEach(lmFit);setTimeout(()=>autoTaAll(),0);{const g=document.querySelector('#pMed .lgw');if(g)g.scrollLeft=g.scrollWidth}const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
 function openMedCard(w){const e=S.entries.find(x=>x.id===w.dataset.mid);if(!e)return;const x=w.querySelector('.mdx');x.innerHTML='<div class="fxin">'+medEdit(e)+'</div>';w.classList.add('open');mOpen=e.id;x.hidden=false;autoTaAll(x);slideOpen(x)}
 function closeMedCard(w){const x=w.querySelector('.mdx');w.classList.remove('open');if(mOpen===w.dataset.mid)mOpen=null;slideClose(x,()=>{if(!w.classList.contains('open')){x.innerHTML='';x.hidden=false}})}
 /* 醫檢報告分類、項目、參考區間（12/24 她給的清單）；沒列到的放最後「其他項目」
@@ -1665,8 +1678,9 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
   const lastOf=(r,k)=>{const o=cols.slice().reverse().map(e=>r.get(e)).find(o=>o&&o[k]);return o?o[k]:''};
   const refOf=r=>lastOf(r,'s')||defRef(r.d);
   const unitOf2=r=>r.m?LABK.find(x=>x[0]===r.m)[2]:lastOf(r,'u');
-  let h='<div class="small" style="margin:0 0 8px">紅色＝高於正常、藍色＝低於正常。左右滑可以看更早的。點日期可以到清單修改，點分類可以收合。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">正常範圍</th>'+
-    cols.map(e=>{const d=pd(e.date);return '<th class="dt"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
+  let h='<div class="small" style="margin:0 0 8px">紅色＝高於正常、藍色＝低於正常。左右滑可以看更早的。點日期可以直接修改那一次，點分類可以收合。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">正常範圍</th>'+
+    cols.map(e=>{const d=pd(e.date);return '<th class="dt'+(mOpen===e.id?' on':'')+'"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
+  const oe=mOpen&&cols.find(e=>e.id===mOpen);if(oe)h+='<tr class="lmx lgx"><td colspan="'+(cols.length+2)+'"><div class="lmw"><div class="mdb open ginl" data-mid="'+esc(oe.id)+'"><div class="mdx"><div class="fxin">'+medEdit(oe)+'</div></div></div></div></td></tr>';
   groups.forEach(g=>{const op=S.gfo&&g.g in S.gfo?S.gfo[g.g]:g.n>0;
     h+='<tr class="sep'+(op?' open':'')+'" data-gfold="'+esc(g.g)+'"><td class="st" colspan="2"><button><i>›</i>'+g.g+'</button></td>'+cols.map(()=>'<td></td>').join('')+'</tr>';
     g.rows.forEach(r=>{const rf=refOf(r);h+='<tr data-gi="'+esc(g.g)+'"'+(op?'':' hidden')+'><th class="st">'+esc(r.n)+(r.zh?'<small>'+esc(r.zh)+'</small>':'')+'</th><td class="rf'+(/未標示|依單據/.test(rf)?' nr':'')+'">'+esc(rf)+(unitOf2(r)?'<small>'+esc(unitOf2(r))+'</small>':'')+'</td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'})});
@@ -1677,11 +1691,12 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
       (ns.length?'<div class="ynl">'+ns.map(e=>'<div><b>'+(+e.date.slice(5,7))+'/'+(+e.date.slice(8))+'</b><span>'+esc(e.text)+'</span></div>').join('')+'</div>':'')+'</div>'}).join('');
   return h}
 function autoTa(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
-function autoTaAll(root){(root||document).querySelectorAll('#pMed textarea').forEach(autoTa)}
+function autoTaAll(root){(root||$('#pMed')).querySelectorAll('textarea').forEach(autoTa)}
 function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:'',cat:S.cat,src:'手動'};commit(e);save();soonSync();return e}
 let mT=null;
-$('#pMed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.lgo){S.mtab='list';mOpen=d.lgo;renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');const n=P.querySelector('.mdb.open');if(n){slideOpen(n.querySelector('.mdx'));if(n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}return}
+function medClick(ev){const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.lgo){const G=$('#pMed .lgw');const sl=G?G.scrollLeft:0;const was=mOpen===d.lgo;const old=document.querySelector('#pMed .ginl');if(was&&old){closeMedCard(old);setTimeout(()=>{if(!mOpen)renderMed()},380);return}
+    if(old)medFlush(old.dataset.mid);mOpen=d.lgo;renderMed();const G2=$('#pMed .lgw');if(G2)G2.scrollLeft=sl;const n=document.querySelector('#pMed .ginl');if(n)slideOpen(n.querySelector('.mdx'));return}
   if(d.mt){if(S.mtab===d.mt||(!S.mtab&&d.mt==='list'))return;S.mtab=d.mt;mOpen=null;renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
   const card=b.closest('.mcard');if(card){const w=card.closest('.mdb');const was=w.classList.contains('open');document.querySelectorAll('#pMed .mdb.open').forEach(o=>{if(o!==w)closeMedCard(o)});was?closeMedCard(w):openMedCard(w);return}
   if(d.mn==='vet'||d.mn==='lab'){S.mtab='list';const e=newMed(d.mn);mOpen=e.id;render();const n=document.querySelector('#pMed .mdb.open');if(n){slideOpen(n.querySelector('.mdx'));if(n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}return}
@@ -1689,19 +1704,20 @@ $('#pMed').addEventListener('click',ev=>{const b=ev.target.closest('button');if(
     const fi=$('#medIn');if(d.mn==='cam')fi.setAttribute('capture','environment');else fi.removeAttribute('capture');fi.value='';fi.click();return}
   if(d.lfold){const x=b.nextElementSibling;const op=!b.classList.contains('open');S.lfo=S.lfo||{};S.lfo[d.lfold]=op;b.classList.toggle('open',op);op?slideOpen(x):slideClose(x);return}
   const gf=b.closest('tr[data-gfold]');if(gf){const g=gf.dataset.gfold,op=!gf.classList.contains('open');S.gfo=S.gfo||{};S.gfo[g]=op;gf.classList.toggle('open',op);document.querySelectorAll('#pMed tr[data-gi]').forEach(r=>{if(r.dataset.gi===g)r.hidden=!op});return}
-  if(d.xadd){const e=S.entries.find(x=>x.id===d.xadd);const i=document.querySelector('#pMed [data-xn="'+d.xadd+'"]');const n=String(i&&i.value||'').trim().toUpperCase();if(!e||!n)return;const q=labCode(n);if(q&&(LABDEF[q.id])){const m=LABMAIN[q.id];const go=[...document.querySelectorAll('#pMed .mdb.open input')].find(x=>m?x.dataset.f===m:x.dataset.xk&&(labCode(x.dataset.xk)||{}).id===q.id);
+  if(d.xadd){const e=S.entries.find(x=>x.id===d.xadd);const mw=b.closest('.mdb');const i=mw.querySelector('[data-xn]');const n=String(i&&i.value||'').trim().toUpperCase();if(!e||!n)return;const q=labCode(n);if(q&&(LABDEF[q.id])){const m=LABMAIN[q.id];const go=[...mw.querySelectorAll('input')].find(x=>m?x.dataset.f===m:x.dataset.xk&&(labCode(x.dataset.xk)||{}).id===q.id);
     if(go){const bx=go.closest('.lgb');if(bx&&bx.hidden)bx.previousElementSibling.click();i.value='';setTimeout(()=>go.focus(),380);return}}
-    e.ext=e.ext||{};if(!e.ext[n])e.ext[n]={v:'',u:'',ref:''};commit(e);save();soonSync();renderMed();const t=document.querySelector('#pMed [data-xk="'+n+'"]');if(t)t.focus();return}
-  if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();if(mT){clearTimeout(mT);mT=null;const e=S.entries.find(x=>x.id===mOpen);if(e){commit(e);save()}}const w=b.closest('.mdb');soonSync();toast('已儲存');if(w){closeMedCard(w);setTimeout(()=>{if(!mOpen)render()},380)}else{mOpen=null;render()}return}
+    e.ext=e.ext||{};if(!e.ext[n])e.ext[n]={v:'',u:'',ref:''};commit(e);save();soonSync();const fx=mw.querySelector('.fxin');fx.innerHTML=medEdit(e);autoTaAll(fx);const t=[...fx.querySelectorAll('[data-xk]')].find(y=>y.dataset.xk===n);if(t)t.focus();return}
+  if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();const w=b.closest('.mdb');medFlush(w?w.dataset.mid:mOpen);soonSync();toast('已儲存');if(w&&w.classList.contains('dinl')){inlClose(w)}else if(w){closeMedCard(w);setTimeout(()=>{if(!mOpen)render()},380)}else{mOpen=null;render()}return}
   if(d.mphoto){const e=S.entries.find(x=>x.id===d.mphoto);if(e&&e.photo)window.open(e.photo,'_blank');return}
-  if(d.mdel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==d.mdel);delete S.imgs[d.mdel];upsertQ(d.mdel,null);save();soonSync();mOpen=null;render();toast('已刪除');return}});
+  if(d.mdel){if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==d.mdel);delete S.imgs[d.mdel];upsertQ(d.mdel,null);save();soonSync();const dw=b.closest('.dinl');mOpen=null;if(dw)inlRefresh();else render();toast('已刪除');return}}
+$('#pMed').addEventListener('click',medClick);
 function medInput(ev){const i=ev.target;const d=i.dataset;if(i.tagName==='TEXTAREA')autoTa(i);
   if(d.yn){S.meta.ynote=S.meta.ynote||{};const o=S.meta.ynote[S.cat]=S.meta.ynote[S.cat]||{};o[d.yn]=i.value;clearTimeout(mT);mT=setTimeout(()=>{mT=null;metaChanged()},700);return}
   if(!d.me)return;const e=S.entries.find(x=>x.id===d.me);if(!e)return;let v=i.value;
   if(d.xk){v=String(v).trim();const nv=v!==''&&/^-?\d*\.?\d+$|^-?\d+\.$/.test(v)?parseFloat(v):v;e.ext=e.ext||{};const o=Object.assign({u:'',ref:''},e.ext[d.xk]||{},{v:nv});if(nv===''&&!o.u&&!o.ref)delete e.ext[d.xk];else e.ext[d.xk]=o;i.classList.toggle('hi',!!extFlag(d.xk,o));}else{
   if(/^(sdma|crea|bun|phos|kg)$/.test(d.f)){v=String(v).trim();if(v!==''&&isNaN(parseFloat(v)))return;if(v!=='')v=parseFloat(v)}
   if(d.f==='date'&&!v)return;e[d.f]=v;if(/^(sdma|crea|bun|phos)$/.test(d.f))i.classList.toggle('hi',!!labFlag(e,d.f));}
-  const w=i.closest('.mdb');if(w){const t=document.createElement('div');t.innerHTML=medCard(e);w.querySelector('.mcard').replaceWith(t.firstChild)}
+  const w=i.closest('.mdb');if(w&&w.querySelector('.mcard')){const t=document.createElement('div');t.innerHTML=medCard(e);w.querySelector('.mcard').replaceWith(t.firstChild)}
   clearTimeout(mT);mT=setTimeout(()=>{mT=null;commit(e);save();soonSync();setSumBar()},600)}
 $('#pMed').addEventListener('input',medInput);$('#pMed').addEventListener('change',medInput);
 async function medShot(b64){const bz=document.querySelector('#pMed .mbusy');if(bz)bz.classList.add('on');
@@ -1779,7 +1795,7 @@ async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if
     if(!WEB&&S.cfg.url&&PAGES&&history.replaceState){try{history.replaceState(null,'',PAGES+'?s='+S.cfg.url)}catch(e){}}
     if(loud)toast('同步好了');
     // 正在改食物資料時不要重畫（會把正在打的字洗掉）
-    const ae=document.activeElement;const editing=(S.view==='led'&&lOpen)||(S.view==='food'&&fOpen)||(S.view==='med'&&(mOpen||(ae&&ae.closest&&ae.closest('#pMed')&&/INPUT|TEXTAREA/.test(ae.tagName))));
+    const ae=document.activeElement;const editing=!!inlEl()||(S.view==='led'&&lOpen)||(S.view==='food'&&fOpen)||(S.view==='med'&&(mOpen||(ae&&ae.closest&&ae.closest('#pMed')&&/INPUT|TEXTAREA/.test(ae.tagName))));
     if(!$('#scrim').classList.contains('on')&&!editing)render();else{foot();setSumBar()}
   }catch(e){S.lastErr=e.message;save();updDot('err');if(loud)toast(e.message);else showBar('還沒同步：'+e.message,'再試',()=>sync(true))}
   finally{syncing=false;if(again){again=false;setTimeout(()=>sync(false),300)}}}
@@ -1793,14 +1809,14 @@ $('#ttl').onclick=()=>{const t=new Date();S.day=ymd(t);S.ym=[t.getFullYear(),t.g
 $('#bSet').onclick=()=>openSettings();$('#bSync').onclick=()=>sync(true);
 $('#fab').onclick=()=>{if(S.view==='led')return ledNew();openAdd({})};$('#mic').onclick=()=>openAdd({start:'voice'});
 document.querySelector('main').addEventListener('click',e=>{
-  if(e.target.closest('#calDay')&&dayGo(e.target))return;
+  if((e.target.closest('#calDay')||e.target.closest('.dinl'))&&dayGo(e))return;
   const xb=e.target.closest('.xa button,.xr button');if(xb)return expAction(xb);
   const it=e.target.closest('.it');if(it)return toggleExp(it.closest('.itw'));
   const sn=e.target.closest('[data-sn]');if(sn){S.statN=+sn.dataset.sn;render.last='';render();return}
   const c=e.target.closest('.c');if(c){S.selDay=c.dataset.d;const d=pd(c.dataset.d);if(d.getMonth()!==S.ym[1])S.ym=[d.getFullYear(),d.getMonth()];render();const cell=document.querySelector('.c[data-d="'+c.dataset.d+'"]')||c;openId=null;openDay(c.dataset.d,cell);return}});
 // 今日頁、月曆左右滑換天／換月
 (function(){let x0=0,y0=0;const m=document.querySelector('main');m.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-  m.addEventListener('touchend',e=>{if(S.view==='stat'||S.view==='food'||S.view==='med')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
+  m.addEventListener('touchend',e=>{if(inlEl()||S.view==='stat'||S.view==='food'||S.view==='med')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ymd(new Date());if(S.dayWas&&S.dayWas!==t&&S.day===S.dayWas){S.day=t;render()}S.dayWas=t;sync(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn())sync(false)},180000);
 S.dayWas=S.day;render();updDot('');
