@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="健康多多">
 <meta name="theme-color" content="#c2e1ff">
 <title>健康多多</title>
-<link rel="apple-touch-icon" href="icon.png?v=65">
-<link rel="icon" type="image/png" href="icon.png?v=65">
+<link rel="apple-touch-icon" href="icon.png?v=66">
+<link rel="icon" type="image/png" href="icon.png?v=66">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet">
 <style>@layer base{
@@ -1162,7 +1162,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v6.5', BUILD='2026-12-24 17:43';
+const APPVER='v6.6', BUILD='2026-12-24 17:48';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1338,7 +1338,7 @@ function dayLine(d){const s=dayStats(d);const n=dayList(d).length;const now=d===
   if(s.target&&s.pct>=100)return [w+'吃飽了','記了 '+n+' 筆，沒有異常','ok'];
   return [w+'都還好','記了 '+n+' 筆，沒有異常','ok']}
 function catHero(d){const k0=S.cat+d,fresh=catHero.last!==k0;catHero.last=k0;const c=curCat(),pic=c===S.meta.cats[0];const [a,b,k]=dayLine(d);
-  return '<div class="cath'+(pic?'':' np')+'"><div class="ct"><span>'+esc(c.name)+'</span><b class="'+k+'">'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</div>'+(pic?'<img class="'+(fresh?'in':'')+'" src="cat1.webp?v=65" width="640" height="907" alt="" onerror="this.parentNode.classList.add(\'np\');this.remove()">':'')+'</div>'}
+  return '<div class="cath'+(pic?'':' np')+'"><div class="ct"><span>'+esc(c.name)+'</span><b class="'+k+'">'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</div>'+(pic?'<img class="'+(fresh?'in':'')+'" src="cat1.webp?v=66" width="640" height="907" alt="" onerror="this.parentNode.classList.add(\'np\');this.remove()">':'')+'</div>'}
 function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(s.pct,100);let h='';
   const lk=s.target&&s.kcal<s.target;
   h+='<div class="hero"><div class="ring'+(s.pct>100?' over':'')+'"><svg viewBox="0 0 138 138"><circle class="bg" cx="69" cy="69" r="'+R+'"/><circle class="fg" cx="69" cy="69" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/></svg>'+
