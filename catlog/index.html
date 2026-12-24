@@ -631,9 +631,12 @@ button:active{transform:scale(.97)}
 .lgt td.na{color:var(--line)}
 .lgt tr.sep td{background:var(--soft,rgba(0,0,0,.03));font-size:12px;color:var(--mute);padding:5px 10px;text-align:left}
 .lgt tr.sep .st{background:var(--soft,#f4f7fb)}
+.lgt tr.sep td.st{color:var(--pri);font-weight:700;font-size:13px}:root[data-style=sky] .lgt tr.sep td{background:#e4f1ff}
+.lgh{font-size:13px;font-weight:700;color:var(--pri);margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .lgt tbody tr:last-child th,.lgt tbody tr:last-child td{border-bottom:0}
 :root[data-style=sky] .lgw{background:#fff;border-color:#d6e8f7}:root[data-style=sky] .lgt .st,:root[data-style=sky] .lgt thead th{background:#fff}
 .mtx .mpl{font-weight:500;font-size:14px;color:var(--pri);margin-left:10px}.mtx i.msy{color:var(--ink);font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.mtx i.mad{color:#c8571f;font-weight:600;background:rgba(232,120,60,.10);border-radius:6px;padding:2px 6px;align-self:flex-start;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:2px}
+.mtx i.mad.msb,.dmed em.sy{color:#17466f;background:#c2e1ff}
 #pMed textarea.inp{resize:none;overflow:hidden;line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .ynote{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.ynote .yh{font-weight:700;font-size:15px;margin-bottom:6px;color:var(--pri)}
 .ynl{margin-top:8px;font-size:13px;color:var(--mute);display:grid;gap:4px}.ynl div{display:flex;gap:8px}.ynl b{flex:none;color:var(--ink);font-weight:600;min-width:3em}
@@ -734,7 +737,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v3.9', BUILD='2026-12-23 18:27';
+const APPVER='v4.0', BUILD='2026-12-24 12:08';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -755,7 +758,7 @@ const KIND=['乾乾','罐罐','點心'];const KK={'乾乾':'dry','罐罐':'wet',
 const ADDCH=[['乾乾','乾乾'],['罐罐','罐罐'],['點心','點心'],['water','水'],['med','藥物'],['poop','便便'],['abn','異常'],['note','備註']];
 const LV=['少','正常','多'],TX=['乾','正常','溼'];
 const TYPES=['food','water','poop','med','abn','weight','note','vet','lab'];
-const MEDT=['vet','lab'];const LABK=[['sdma','SDMA','µg/dL',[0,14]],['crea','肌酸酐 CREA','mg/dL',[0.8,2.4]],['bun','尿素氮 BUN','mg/dL',[16,36]],['phos','磷 PHOS','mg/dL',[3.1,7.5]],['kg','體重','kg',null]];
+const MEDT=['vet','lab'];const LABK=[['sdma','SDMA','µg/dL',[0,14]],['crea','肌酸酐 CREA','mg/dL',[0.8,2.4]],['bun','血中尿素氮 BUN','mg/dL',[16,36]],['phos','血磷 PHOS','mg/dL',[3.1,7.5]],['kg','體重','kg',null]];
 const ICON={food:'🍚',water:'💧',poop:'💩',med:'💊',abn:'⚠️',note:'📝',weight:'⚖️',vet:'🏥',lab:'🧪'};
 const TNAME={food:'主食',water:'水量',poop:'便便',med:'藥物',abn:'異常',note:'備註',weight:'體重',vet:'看醫生',lab:'血檢指數'};
 
@@ -833,7 +836,8 @@ function entTitle(e){
 function labRef(e,k){const r=e.ref&&e.ref[k];if(r){const m=String(r).match(/([\d.]+)\s*[-~～－]\s*([\d.]+)/);if(m)return [+m[1],+m[2]]}const d=LABK.find(x=>x[0]===k);return d?d[3]:null}
 function labFlag(e,k){const v=parseFloat(e[k]);const r=labRef(e,k);if(!r||!isFinite(v))return '';return v>r[1]?'↑':v<r[0]?'↓':''}
 function extFlag(o){const v=parseFloat(o&&o.v);const m=String((o&&o.ref)||'').match(/([\d.]+)\s*[-~～－]\s*([\d.]+)/);if(!m||!isFinite(v))return '';return v>+m[2]?'↑':v<+m[1]?'↓':''}
-function labSum(e){return LABK.filter(x=>e[x[0]]!==undefined&&e[x[0]]!=='').map(x=>x[1].replace(/^.* /,'')+' '+e[x[0]]+labFlag(e,x[0])).concat(Object.entries(e.ext||{}).filter(([k,o])=>o&&o.v!==''&&o.v!=null).map(([k,o])=>k+' '+o.v+extFlag(o))).join('、')}
+function labExt(e){const p=k=>{const q=labCode(k);if(!q)return 9e4;const x=LABPOS[q.c];return x[0]*100+x[1]*2+(q.pct?1:0)};return Object.entries(e.ext||{}).filter(([k,o])=>o&&o.v!==''&&o.v!=null).sort((a,b)=>p(a[0])-p(b[0]))}
+function labSum(e){return LABK.filter(x=>e[x[0]]!==undefined&&e[x[0]]!=='').map(x=>x[1].replace(/^.* /,'')+' '+e[x[0]]+labFlag(e,x[0])).concat(labExt(e).map(([k,o])=>k+' '+o.v+extFlag(o))).join('、')}
 function entAmt(e){if(e.type==='food')return fmt(e.g)+' g';if(e.type==='water')return fmt(e.ml)+' ml';if(e.type==='weight')return kg2(e.kg)+' kg';return ''}
 function isMed(e){return MEDT.includes(e.type)}
 
@@ -916,8 +920,8 @@ function expHtml(e){const dt=pd(e.date);const rows=[['時間',(dt.getMonth()+1)+
   if(e.type==='med'){rows.push(['種類',e.mk||''],['品項',(e.items||[]).join('、')]);if(e.dose)rows.push(['劑量',e.dose])}
   if(e.type==='abn')rows.push(['狀況',(e.items||[]).join('、')]);
   if(e.type==='weight')rows.push(['體重',kg2(e.kg)+' kg']);
-  if(e.type==='vet')[['clinic','醫院'],['symptom','症狀'],['tests','檢查項目'],['drugs','藥物'],['advice','醫囑']].forEach(([k,n])=>{if(e[k])rows.push([n,e[k]])});
-  if(e.type==='lab'){if(e.clinic)rows.push(['醫院',e.clinic]);LABK.forEach(x=>{if(e[x[0]]!==undefined&&e[x[0]]!=='')rows.push([x[1],e[x[0]]+' '+x[2]+labFlag(e,x[0])])});Object.entries(e.ext||{}).forEach(([k,o])=>{if(o&&o.v!==''&&o.v!=null)rows.push([k,o.v+(o.u?' '+o.u:'')+extFlag(o)])});if(e.other)rows.push(['其他',e.other])}
+  if(e.type==='vet')[['clinic','醫院'],['symptom','症狀'],['tests','檢查項目'],['dx','診斷'],['drugs','治療'],['advice','醫囑']].forEach(([k,n])=>{if(e[k])rows.push([n,e[k]])});
+  if(e.type==='lab'){if(e.clinic)rows.push(['醫院',e.clinic]);LABK.forEach(x=>{if(e[x[0]]!==undefined&&e[x[0]]!=='')rows.push([x[1],e[x[0]]+' '+x[2]+labFlag(e,x[0])])});labExt(e).forEach(([k,o])=>{rows.push([k,o.v+(o.u?' '+o.u:'')+extFlag(o)])});if(e.other)rows.push(['其他',e.other])}
   if(e.text)rows.push([e.type==='note'?'內容':'備註',e.text]);
   if(e.src)rows.push(['記錄方式',e.src]);
   let h=rows.map(r=>'<div class="xr"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('');
@@ -969,8 +973,8 @@ function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date()
   return '<span class="dbig'+(k===today?' t':'')+'" id="dyN">'+d.getDate()+'</span><span class="dmeta"><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+(k===today?'<em>今天</em>':'')+'</b><span>'+lunarTxt(d)+((s.list.length+dayLed(k).length)?'　'+(s.list.length+dayLed(k).length)+' 筆':'')+'</span>'+
     '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span>'+(()=>{const t=dayLed(k).filter(r=>!isPay(r)).reduce((a,r)=>a+(Number(r.amt)||0),0);return t?'<span class="dsp"><i>消費</i><b>$'+money(t)+'</b></span>':''})()+'</span></span>'}
 function dayLed(k){const d=pd(k);return ledRows().filter(r=>+r.y===d.getFullYear()&&+r.m===d.getMonth()+1&&+r.d===d.getDate())}
-function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):(e.symptom||'');const rx=!t&&(e.drugs||e.advice)?[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　'):'';
-  return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
+function medRow(e){const t=e.type==='lab';const top=t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=t?labSum(e):'';const sy=!t&&e.symptom?'症狀：'+e.symptom:'';const rx=!t&&e.drugs?'治療：'+e.drugs:'';
+  return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(sy?'<em class="sy">'+esc(sy)+'</em>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button>'}
 function ledRow(r){return '<button class="dled" data-lgoto="'+esc(r.key)+'">'+(isPay(r)?'<span class="ltag lc-g">💰 還款</span><span class="lrest">'+esc(r.note||'')+'</span><b style="color:var(--inc)">+$'+money(r.amt)+'</b>':ledLine2(r)+'<span class="lrest"></span><b>$'+money(r.amt)+'</b>')+'</button>'}
 function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.filter(e=>!isMed(e));const lr=dayLed(k);let h='';
   if(med.length)h+='<div class="dsec">🏥 醫療</div>'+med.map(medRow).join('');
@@ -1569,14 +1573,16 @@ function trendSvg(pts,ref,unit){const W=340,H=130,P=34;const vs=pts.map(x=>x.v);
 function medCard(e){const dt=pd(e.date);const ds=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+(e.time?'　'+e.time:'');
   const l1='<b>'+ds+(e.clinic?'<span class="mpl">'+esc(e.clinic)+'</span>':'')+'</b>';
   const ln=(t,c)=>'<i class="'+(c||'')+'">'+esc(t)+'</i>';
-  let body;if(e.type==='vet'){const da=[e.drugs?'藥物：'+e.drugs:'',e.advice?'醫囑：'+e.advice:''].filter(Boolean).join('　');body=(e.symptom?ln(e.symptom,'msy'):'')+(da?ln(da,'mad'):'');if(!body)body=ln('點一下填寫症狀和醫囑')}
+  let body;if(e.type==='vet'){body=(e.symptom?ln('症狀：'+e.symptom,'mad msb'):'')+(e.drugs?ln('治療：'+e.drugs,'mad'):'');if(!body)body=ln('點一下填寫症狀和治療')}
   else body=ln(labSum(e)||'點一下填寫指數','msy');
   return '<button class="mcard"><span class="mi2">'+ICON[e.type]+'</span><span class="mtx">'+l1+body+'</span>'+CHEV+'</button>'}
 function medEdit(e){const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'+(ta?'<textarea class="inp" rows="2" data-me="'+e.id+'" data-f="'+k+'" placeholder="'+(ph||'')+'">'+esc(e[k]||'')+'</textarea>':'<input class="inp" data-me="'+e.id+'" data-f="'+k+'" value="'+esc(e[k]==null?'':e[k])+'" placeholder="'+(ph||'')+'"'+(/^(sdma|crea|bun|phos|kg)$/.test(k)?' inputmode="decimal"':'')+'>')+'</label>';
   let h='<div class="fedh">修改這一筆（改完按最下面「完成」）</div><div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" data-me="'+e.id+'" data-f="date" value="'+esc(e.date)+'"></label>'+f('clinic','醫院','例如 沐愛動物醫院')+'</div>';
-  if(e.type==='vet')h+=f('symptom','症狀','例如 食慾差、嘔吐',1)+f('tests','檢查項目','例如 血檢、尿檢、超音波',1)+f('drugs','藥物','例如 止吐藥 3 天',1)+f('advice','醫囑','例如 兩週後回診、多喝水',1);
-  else{h+='<div class="lgrid">'+LABK.map(x=>{const r=labRef(e,x[0]);return '<label class="fld"><span>'+x[1]+'<small>'+x[2]+(r?'・正常 '+r[0]+'–'+r[1]:'')+'</small></span><input class="inp'+(labFlag(e,x[0])?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-f="'+x[0]+'" value="'+esc(e[x[0]]==null?'':e[x[0]])+'"></label>'}).join('')+Object.entries(e.ext||{}).map(([k,o])=>'<label class="fld"><span>'+esc(k)+'<small>'+esc(o.u||'')+(o.ref?'・正常 '+esc(o.ref):'')+'</small></span><input class="inp'+(extFlag(o)?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-xk="'+esc(k)+'" value="'+esc(o.v==null?'':o.v)+'"></label>').join('')+'</div>'+
-    '<div class="addrow"><input class="inp" data-xn="'+e.id+'" placeholder="加其他指數，例如 GLU、TT4"><button class="btn" data-xadd="'+e.id+'">加入</button></div>'+f('other','其他說明（可不填）','',1)}
+  if(e.type==='vet')h+=f('symptom','症狀','例如 食慾差、嘔吐',1)+f('tests','檢查項目','例如 血檢、尿檢、超音波',1)+f('dx','診斷','例如 急性腸胃炎',1)+f('drugs','治療','例如 止吐藥 3 天、皮下輸液',1)+f('advice','醫囑','例如 兩週後回診、多喝水',1);
+  else{const inp=(r)=>{if(r.m){const x=LABK.find(y=>y[0]===r.m);const rf=labRef(e,r.m);return '<label class="fld"><span>'+x[1]+'<small>'+x[2]+(rf?'・正常 '+rf[0]+'–'+rf[1]:'')+'</small></span><input class="inp'+(labFlag(e,r.m)?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-f="'+r.m+'" value="'+esc(e[r.m]==null?'':e[r.m])+'"></label>'}
+      const k=r.keys[0],o=e.ext[k];return '<label class="fld"><span>'+esc((r.zh?r.zh+' ':'')+r.n)+'<small>'+esc(o.u||'')+(o.ref?'・正常 '+esc(o.ref):'')+'</small></span><input class="inp'+(extFlag(o)?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-xk="'+esc(k)+'" value="'+esc(o.v==null?'':o.v)+'"></label>'};
+    h+=labRows([e],true).map(g=>'<div class="lgh">'+g.g+'</div><div class="lgrid">'+g.rows.map(inp).join('')+'</div>').join('')+
+    '<div class="addrow"><input class="inp" data-xn="'+e.id+'" placeholder="加其他指數，例如 WBC、HCT、GLU"><button class="btn" data-xadd="'+e.id+'">加入</button></div>'+f('other','其他說明（可不填）','',1)}
   h+=f('text','備註（可不填）','',1);
   if(S.imgs[e.id])h+='<div class="ph"><img src="data:image/jpeg;base64,'+S.imgs[e.id]+'"></div>';else if(e.photo)h+='<button class="lnk" data-mphoto="'+e.id+'">打開雲端上的照片</button>';
   return h+'<div class="acts"><button class="btn d" data-mdel="'+e.id+'">刪除</button><button class="btn p" data-mdone="1">完成</button></div>'}
@@ -1590,33 +1596,57 @@ function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').sl
   h+='<div class="sech">血檢紀錄</div>'+(labs.length?labs.slice().reverse().map(mk).join(''):'<div class="small" style="padding:6px 0 10px">還沒有血檢紀錄</div>');
   }else if(tab==='grid'){h+=labGrid(labs)}else{
   if(labs.length===1)h+='<div class="small" style="margin:4px 0 6px">目前只有 '+labs.length+' 次血檢，記到第二次以後就會連成趨勢線。</div>';
-  const core=LABK.filter(x=>x[0]!=='kg'&&labs.some(e=>isFinite(parseFloat(e[x[0]]))));
-  const extN=[];labs.forEach(e=>Object.keys(e.ext||{}).forEach(k=>{if(!extN.includes(k)&&isFinite(parseFloat(e.ext[k].v)))extN.push(k)}));
   const wpts=S.entries.filter(e=>(e.cat||S.meta.cats[0].id)===S.cat&&((e.type==='weight'&&Number(e.kg))||(e.type==='lab'&&isFinite(parseFloat(e.kg))))).map(e=>({d:e.date,v:parseFloat(e.kg),c:e.type==='lab'?'var(--sun)':'var(--pri)'})).sort((a,b)=>a.d.localeCompare(b.d));
-  if(!core.length&&!extN.length&&!wpts.length)h+='<div class="empty" style="padding:18px 0">還沒有血檢指數<br>截一張檢驗單就會開始畫趨勢圖</div>';
-  core.forEach(x=>{const ls=labs.filter(e=>isFinite(parseFloat(e[x[0]])));const pts=ls.map(e=>({d:e.date,v:parseFloat(e[x[0]])}));const last=ls[ls.length-1];const ref=labRef(last,x[0]);
-    h+='<div class="card"><h3>'+x[1]+'<small>'+x[2]+'・最近 <b class="'+(labFlag(last,x[0])?'hi':'')+'">'+last[x[0]]+labFlag(last,x[0])+'</b></small></h3>'+trendSvg(pts,ref)+'</div>'});
-  extN.forEach(k=>{const ls=labs.filter(e=>e.ext&&e.ext[k]&&isFinite(parseFloat(e.ext[k].v)));const last=ls[ls.length-1].ext[k];const m=String(last.ref||'').match(/([\d.]+)\s*[-~～－]\s*([\d.]+)/);
-    h+='<div class="card"><h3>'+esc(k)+'<small>'+esc(last.u||'')+'・最近 <b class="'+(extFlag(last)?'hi':'')+'">'+last.v+extFlag(last)+'</b></small></h3>'+trendSvg(ls.map(e=>({d:e.date,v:parseFloat(e.ext[k].v)})),m?[+m[1],+m[2]]:null)+'</div>'});
-  if(wpts.length)h+='<div class="card"><h3>體重<small>kg・<i class="dot" style="background:var(--sun)"></i>看醫生 <i class="dot" style="background:var(--pri)"></i>平常記錄</small></h3>'+trendSvg(wpts,null)+'</div>';
+  const wCard=wpts.length?'<div class="card"><h3>體重<small>kg・<i class="dot" style="background:var(--sun)"></i>看醫生 <i class="dot" style="background:var(--pri)"></i>平常記錄</small></h3>'+trendSvg(wpts,null)+'</div>':'';
+  let any=false,wDone=false;
+  labRows(labs).forEach(g=>{let c='';g.rows.forEach(r=>{if(r.m==='kg'){c+=wCard;wDone=true;return}
+    const ls=labs.map(e=>({d:e.date,o:r.get(e)})).filter(x=>x.o&&isFinite(parseFloat(x.o.v)));if(!ls.length)return;const last=ls[ls.length-1].o;
+    c+='<div class="card"><h3>'+esc((r.zh?r.zh+' ':'')+r.n)+'<small>'+esc(last.u||'')+'・最近 <b class="'+(last.f?'hi':'')+'">'+last.v+last.f+'</b></small></h3>'+trendSvg(ls.map(x=>({d:x.d,v:parseFloat(x.o.v)})),last.r)+'</div>'});
+    if(c){any=true;h+='<div class="sech">'+g.g+'</div>'+c}});
+  if(wCard&&!wDone){any=true;h+='<div class="sech">體重</div>'+wCard}
+  if(!any)h+='<div class="empty" style="padding:18px 0">還沒有血檢指數<br>截一張檢驗單就會開始畫趨勢圖</div>';
   }
   h+='<input type="file" accept="image/*" id="medIn" hidden>';
   $('#pMed').innerHTML=h;setTimeout(()=>autoTaAll(),0);{const g=document.querySelector('#pMed .lgw');if(g)g.scrollLeft=g.scrollWidth}const mi=$('#medIn');mi.onchange=ev=>{const file=ev.target.files[0];if(!file)return;fileB64(file).then(b=>medShot(b),er=>toast(er.message))}}
 function openMedCard(w){const e=S.entries.find(x=>x.id===w.dataset.mid);if(!e)return;const x=w.querySelector('.mdx');x.innerHTML='<div class="fxin">'+medEdit(e)+'</div>';w.classList.add('open');mOpen=e.id;x.hidden=false;autoTaAll(x);slideOpen(x)}
 function closeMedCard(w){const x=w.querySelector('.mdx');w.classList.remove('open');if(mOpen===w.dataset.mid)mOpen=null;slideClose(x,()=>{if(!w.classList.contains('open')){x.innerHTML='';x.hidden=false}})}
-/* 血檢矩陣：列＝檢查項目（主要在前、其他在後），欄＝每一次 */
+/* 醫檢報告分類（順序照她給的清單）；沒列到的放最後「體重與其他」 */
+const LABG=[['腎臟功能',[['SDMA',''],['CREA','肌酸酐'],['BUN','血中尿素氮'],['PHOS','血磷']]],
+  ['電解質與蛋白質',[['NA','鈉','Na'],['K','鉀'],['CL','氯','Cl'],['ALB','白蛋白']]],
+  ['紅血球',[['RBC','紅血球'],['HCT','血球比容'],['HGB','血紅素'],['MCV',''],['MCH',''],['MCHC',''],['RDW',''],['RETIC','網狀紅血球'],['RETIC-HGB','']]],
+  ['白血球',[['WBC','白血球總數'],['NEU','嗜中性球'],['LYM','淋巴球'],['MONO','單核球'],['EOS','嗜酸性球'],['BASO','嗜鹼性球']]],
+  ['血小板',[['PLT','血小板'],['MPV',''],['PCT','']]]];
+const LABMAIN={SDMA:'sdma',CREA:'crea',BUN:'bun',PHOS:'phos'};
+const LABAL={'NA+':'NA',SODIUM:'NA','K+':'K',POTASSIUM:'K','CL-':'CL',CHLORIDE:'CL',ALBUMIN:'ALB',HEMATOCRIT:'HCT',HB:'HGB',HEMOGLOBIN:'HGB',NEUT:'NEU',NEUTROPHIL:'NEU',NEUTROPHILS:'NEU',LYMPH:'LYM',LYMPHOCYTE:'LYM',LYMPHOCYTES:'LYM',MONOCYTE:'MONO',MONOCYTES:'MONO',EOSINOPHIL:'EOS',EOSINOPHILS:'EOS',BASOPHIL:'BASO',BASOPHILS:'BASO',PLATELET:'PLT',PLATELETS:'PLT',RETICS:'RETIC',RETICULOCYTE:'RETIC',RETICULOCYTES:'RETIC',RETICHGB:'RETIC-HGB','RETIC HGB':'RETIC-HGB','RETIC-HB':'RETIC-HGB',CREATININE:'CREA'};
+const LABPOS={};LABG.forEach((g,gi)=>g[1].forEach((x,i)=>{LABPOS[x[0]]=[gi,i];if(x[1])LABAL[x[1]]=x[0]}));LABAL['紅血球']='RBC';LABAL['血小板']='PLT';
+/* 把「NEU」「Neut」「NEU（嗜中性球）」認成同一項；百分比（NEU%）是另一項，但放同一類 */
+function labCode(k){let s=String(k||'').trim().toUpperCase().replace(/（/g,'(').replace(/）/g,')');const pct=/[%％]/.test(s);s=s.replace(/[%％#]/g,'').replace(/\(\s*\)/g,'').trim();
+  let c=LABAL[s]||s;if(!LABPOS[c]){const t=s.replace(/\(.*?\)/g,'').replace(/[\u4e00-\u9fff]+/g,'').trim();c=LABAL[t]||t;if(!LABPOS[c])return null}
+  return {c,pct}}
+function labRows(labs,all){const G=LABG.map(g=>({g:g[0],rows:[]}));const oth=[];const by={};
+  labs.forEach(e=>Object.keys(e.ext||{}).forEach(k=>{const o=e.ext[k];if(!o||(!all&&(o.v===''||o.v==null)))return;const q=labCode(k);const id=q?q.c+(q.pct?'%':''):'~'+k;const b=by[id]||(by[id]={q,keys:[]});if(!b.keys.includes(k))b.keys.push(k)}));
+  const exG=k=>e=>{const o=(e.ext||{})[k];return o&&o.v!==''&&o.v!=null?{v:o.v,u:o.u||'',r:refPair(o.ref),f:extFlag(o)}:null};
+  const mk=(keys,m,n,zh)=>({keys,m,n,zh,get:e=>{if(m&&e[m]!==undefined&&e[m]!=='')return {v:e[m],u:LABK.find(x=>x[0]===m)[2],r:labRef(e,m),f:labFlag(e,m)};for(const k of keys){const o=exG(k)(e);if(o)return o}return null}});
+  LABG.forEach((g,gi)=>g[1].forEach(x=>{const m=LABMAIN[x[0]]||'';const n=x[2]||x[0];
+    [x[0],x[0]+'%'].forEach((id,p)=>{const b=by[id];const nm=p?n+'%':n;const mm=p?'':m;if(!b){if(mm)G[gi].rows.push(mk([],mm,nm,x[1]));return}
+      // 同一次報告裡同一項出現兩個名字：分開列，不要蓋掉
+      const clash=all||labs.some(e=>b.keys.filter(k=>exG(k)(e)).length+(mm&&e[mm]!==undefined&&e[mm]!==''?1:0)>1);
+      if(clash){if(mm)G[gi].rows.push(mk([],mm,nm,x[1]));b.keys.forEach(k=>G[gi].rows.push(mk([k],'',b.keys.length>1||mm?k:nm,b.keys.length>1||mm?'':x[1])))}
+      else G[gi].rows.push(mk(b.keys,mm,nm,x[1]))})}));
+  oth.push(mk([],'kg','體重',''));Object.keys(by).filter(id=>id[0]==='~').forEach(id=>oth.push(mk(by[id].keys,'',by[id].keys[0],'')));
+  G.push({g:oth.length>1?'體重與其他項目':'體重',rows:oth});return G.filter(g=>g.rows.length)}
+function refPair(s){const m=String(s||'').match(/([\d.]+)\s*[-~～－–]\s*([\d.]+)/);return m?[+m[1],+m[2]]:null}
+/* 血檢矩陣：列＝檢查項目（照分類），欄＝每一次 */
 function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding:18px 0">還沒有血檢紀錄<br>截一張檢驗單就會排進這張表</div>';
-  const cols=labs.slice();const rows=[];
-  LABK.forEach(x=>{rows.push({k:x[0],n:x[1].replace(/^(.*) (\w+)$/,'$2'),sub:x[1].replace(/ \w+$/,''),u:x[2],main:1})});
-  const ext=[];cols.forEach(e=>Object.keys(e.ext||{}).forEach(k=>{if(!ext.includes(k))ext.push(k)}));ext.forEach(k=>rows.push({x:k,n:k,sub:'',u:'',main:0}));
-  const cell=(e,r)=>{if(r.x){const o=(e.ext||{})[r.x];if(!o||o.v===''||o.v==null)return '<td class="na">—</td>';const f=extFlag(o);return '<td class="'+(f==='↑'?'hi':f==='↓'?'lo':'')+'">'+o.v+(f?'<i>'+f+'</i>':'')+'</td>'}
-    const v=e[r.k];if(v===undefined||v==='')return '<td class="na">—</td>';const f=labFlag(e,r.k);return '<td class="'+(f==='↑'?'hi':f==='↓'?'lo':'')+'">'+v+(f?'<i>'+f+'</i>':'')+'</td>'};
-  const refOf=r=>{if(r.x){const o=cols.slice().reverse().map(e=>(e.ext||{})[r.x]).find(o=>o&&o.ref);return o?o.ref:''}const last=cols.slice().reverse().find(e=>e[r.k]!==undefined&&e[r.k]!=='')||cols[cols.length-1];const rf=labRef(last,r.k);return rf?rf[0]+'–'+rf[1]:''};
-  const unitOf2=r=>{if(!r.x)return r.u;const o=cols.slice().reverse().map(e=>(e.ext||{})[r.x]).find(o=>o&&o.u);return o?o.u:''};
+  const cols=labs.slice();const groups=labRows(labs);
+  const cell=(e,r)=>{const o=r.get(e);if(!o)return '<td class="na">—</td>';return '<td class="'+(o.f==='↑'?'hi':o.f==='↓'?'lo':'')+'">'+o.v+(o.f?'<i>'+o.f+'</i>':'')+'</td>'};
+  const lastOf=(r,k)=>{const o=cols.slice().reverse().map(e=>r.get(e)).find(o=>o&&o[k]);return o?o[k]:''};
+  const refOf=r=>{const rf=lastOf(r,'r');if(rf)return rf[0]+'–'+rf[1];if(r.m){const d=labRef({},r.m);return d?d[0]+'–'+d[1]:''}return ''};
+  const unitOf2=r=>r.m?LABK.find(x=>x[0]===r.m)[2]:lastOf(r,'u');
   let h='<div class="small" style="margin:0 0 8px">紅色＝高於正常、藍色＝低於正常。左右滑可以看更早的。點日期可以到清單修改。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">正常範圍</th>'+
     cols.map(e=>{const d=pd(e.date);return '<th class="dt"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
-  let sep=false;rows.forEach(r=>{if(!r.main&&!sep){sep=true;h+='<tr class="sep"><td class="st" colspan="2">其他項目</td>'+cols.map(()=>'<td></td>').join('')+'</tr>'}
-    h+='<tr class="'+(r.main?'mainr':'')+'"><th class="st">'+esc(r.n)+(r.sub&&r.sub!==r.n?'<small>'+esc(r.sub)+'</small>':'')+'</th><td class="rf">'+esc(refOf(r))+'<small>'+esc(unitOf2(r))+'</small></td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'});
+  groups.forEach(g=>{h+='<tr class="sep"><td class="st" colspan="2">'+g.g+'</td>'+cols.map(()=>'<td></td>').join('')+'</tr>';
+    g.rows.forEach(r=>{h+='<tr><th class="st">'+esc(r.n)+(r.zh?'<small>'+esc(r.zh)+'</small>':'')+'</th><td class="rf">'+esc(refOf(r))+'<small>'+esc(unitOf2(r))+'</small></td>'+cols.map(e=>cell(e,r)).join('')+'</tr>'})});
   h+='</tbody></table></div>';
   const yrs=[...new Set(cols.map(e=>e.date.slice(0,4)))].sort().reverse();const yn=((S.meta.ynote||{})[S.cat])||{};
   h+='<div class="sech">各年度備註</div>'+yrs.map(y=>{const ns=cols.filter(e=>e.date.startsWith(y)&&e.text).slice().reverse();
@@ -1651,7 +1681,7 @@ async function medShot(b64){const bz=document.querySelector('#pMed .mbusy');if(b
   try{const r=await call({action:'medparse',mime:'image/jpeg',img:b64});const recs=(r.records||[]).filter(x=>x&&(x.kind==='lab'||x.kind==='vet'));if(!recs.length)throw new Error('看不出是檢驗單或看診單');
     const img=await small(b64);let first=null;
     recs.forEach((x,i)=>{const e={type:x.kind,date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:ymd(new Date()),time:/^\d{1,2}:\d{2}$/.test(x.time||'')?r30(pad(+x.time.split(':')[0])+':'+x.time.split(':')[1]):'',cat:S.cat,src:'截圖',clinic:x.clinic||''};
-      if(x.kind==='vet')['symptom','tests','drugs','advice'].forEach(k=>{if(x[k])e[k]=String(x[k])});
+      if(x.kind==='vet')['symptom','tests','dx','drugs','advice'].forEach(k=>{if(x[k])e[k]=String(x[k])});
       else{LABK.forEach(k=>{const v=parseFloat(x[k[0]]);if(isFinite(v))e[k[0]]=v});const ref={};LABK.forEach(k=>{if(x[k[0]+'_ref'])ref[k[0]]=String(x[k[0]+'_ref'])});if(Object.keys(ref).length)e.ref=ref;(x.others||[]).forEach(o=>{const n=String(o&&o.name||'').trim();const v=parseFloat(o&&o.value);if(n&&isFinite(v)){e.ext=e.ext||{};e.ext[n.toUpperCase()]={v,u:o.unit||'',ref:o.ref||''}}});if(x.other)e.other=String(x.other)}
       if(x.note)e.text=String(x.note);commit(e,i===0?img:null);if(!first)first=e});
     save();soonSync();mOpen=first.id;S.mtab='list';S.view='med';render();const n=document.querySelector('#pMed .mdb.open');if(n&&n.scrollIntoView)n.scrollIntoView({block:'center'});toast('已建好 '+recs.length+' 筆，請核對一下數字')}
