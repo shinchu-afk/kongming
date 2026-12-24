@@ -588,7 +588,8 @@ textarea.inp{min-height:52px;resize:none}
 .lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.lgrid .fld span small{display:block;font-size:11px;color:var(--mute);letter-spacing:0}
 :root[data-style] .mdb{border-radius:3px}:root[data-style=sky] .mdb{border-radius:12px;background:#fff;border-color:#d6e8f7}
 /* 月曆上的看醫生、血檢 */
-.c.mv{box-shadow:inset 0 0 0 2px var(--sun);border-radius:8px}
+/* 紅框＝今天（選到別天也一直在） */
+:root .c.c.c.c.t{box-shadow:inset 0 0 0 2px var(--sun);border-radius:8px}
 .c .cv{font-size:10px;line-height:1.3;color:#fff;background:var(--sun);border-radius:4px;padding:0 3px;white-space:nowrap;margin:1px 0}
 /* 記一筆固定高度 */
 .sheet,.sheet.ds,.sheet.fixh{height:var(--shH,90dvh);max-height:none}
@@ -739,7 +740,7 @@ button:active{transform:scale(.97)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v4.6', BUILD='2026-12-24 14:38';
+const APPVER='v4.7', BUILD='2026-12-24 14:39';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
