@@ -395,7 +395,7 @@ function impGo(){const I=S.imp,go=I.go,pg=I.paid?I.pg:[];if(S.demo){wipe();S.imp
   S.imp=null;S.open={};commit('匯入了 '+go.length+' 個班');rSet()}
 function impUndo(){const o=JSON.parse(LS.get('preimp','')||'null');if(!o)return;restore(o);LS.set('preimp','');rSet();toast('還原到匯入之前了')}
 'use strict';
-const APPVER='v2.0',BUILD='2026-12-25 11:51';
+const APPVER='v2.1',BUILD='2026-12-25 18:01';
 const DEMO=false;
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -681,9 +681,9 @@ function rDay(){placeDs();const d=S.sel,L=ofDay(d),E=evOf(d),x=sumOf(L,d),G=grou
    (L.length+E.length?'<div class="rows flat">'+L.map(s=>[s.ps,row(s,{day:1})]).concat(E.map(e=>[e.all?'':e.ps,evRow(e)])).sort((a,b)=>String(a[0]||'').localeCompare(String(b[0]||''))).map(x=>x[1]).join('')+'</div>':'')+(G.length?'<div class="rows">'+G.map(grow).join('')+'</div>':'')+(P.length?'<div class="rows">'+P.map(prow).join('')+'</div>':'')+(!L.length&&!E.length&&!G.length&&!P.length?'<div class="empty">這天沒有班，也沒有要收的錢<br><button class="btn onlyd" style="margin-top:12px" data-a="add">在這天排班</button></div>':'')}
 
 /* 統計 */
-function rStat(){const M=[];for(let m=11;m>=0;m--){const L=ofMonth(S.yr,m),x=monthSum(S.yr,m);if(L.length+x.evN)M.push([m,L,x])}const cur=today().slice(0,7);
+function rStat(){const M=[];for(let m=11;m>=0;m--){const L=ofMonth(S.yr,m),x=monthSum(S.yr,m);if(L.length+x.evN)M.push([m,L,x])}
   let h=M.length?'<div class="moh moc"><b>月份</b><span>工時</span><span>預估金額</span><span>未領</span><i></i></div>':'<div class="empty">'+S.yr+' 年還沒有記錄</div>';
-  for(const [m,L,x] of M){const k='m'+S.yr+'-'+pad(m+1);if(S.open[k]===undefined&&S.yr+'-'+pad(m+1)===cur)S.open[k]=1;const op=S.open[k];
+  for(const [m,L,x] of M){const k='m'+S.yr+'-'+pad(m+1);const op=S.open[k];
     h+='<div class="mo'+(op?' open':'')+'" data-k="'+k+'"><button class="moh" data-x="'+k+'"><b>'+(m+1)+'月</b><span>'+hh(x.min)+'</span><span>'+(x.n?money(x.amt):'—')+'</span><span class="'+(x.un?'u':x.amt?'z':'')+'">'+(x.un?money(x.un):x.amt?'已領完':'—')+'</span>'+CHEV+'</button><div class="xw" style="height:'+(op?'auto':0)+'">'+(op?moDet(L,x):'')+'</div></div>'}
   $('#pStat').innerHTML=h}
 function jobSum(J,ks){return '<div class="js">'+ks.map(k=>{const q=tot(J[k]);return '<div class="kv"><span>'+jd(job(k))+esc(job(k).name)+'</span><b>'+hh(q.min)+' 小時・'+money(q.amt)+'</b></div>'}).join('')+'</div>'}
