@@ -146,6 +146,9 @@ textarea.inp{resize:vertical;min-height:70px;line-height:1.5}
 
 .c .ce{color:#41576a;background:#e3e9ef;border-radius:4px;padding:0 3px;width:calc(100% - 2px);text-align:start}.lg em.n{background:#cfd8e1}.ev .ic{background:#eef1f4;color:#5a7084}.ev .am em{color:var(--pri);font-weight:500}
 
+.li .j small{display:block;white-space:normal;font-size:12.5px;color:var(--mute);line-height:1.3;padding-left:14px}.li:not(.lh){min-height:54px}.li .a.fill{color:var(--pri);font-weight:500;font-size:13.5px}
+@media (min-width:760px){.li .j small{display:none}.li:not(.lh){min-height:46px}}
+
 </style>
 </head>
 <body>
@@ -202,7 +205,7 @@ function lawPay(min,rate,type,off){const T=TIER[type]||TIER.work,rows=[];let p=(
   return {rows,sum:Math.round(sum+1e-7)}}
 if(typeof module!=='undefined')module.exports={minWage,holidayOf,netMin,lawPay,TIER};
 'use strict';
-const APPVER='v1.2',BUILD='2026-12-25 10:47';
+const APPVER='v1.3',BUILD='2026-12-25 10:51';
 const DEMO=false;
 const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -293,6 +296,10 @@ function takeEvents(from,to){const seen={};
 /* 還沒填金額的行程 */
 const plain=()=>S.evs.filter(e=>!isIgn(e)&&!S.shifts.some(s=>s.id==='g_'+e.id)).sort((a,b)=>(a.date+a.ps).localeCompare(b.date+b.ps));
 const evOf=d=>plain().filter(e=>e.date===d);
+const evMin=e=>e.all?0:netMin(e.ps,e.pe,0);
+/* 工時合計：填了金額的班＋還沒填的行程（照行事曆時間）。每一頁都用這個，數字才會一樣 */
+function sumOf(L,pre){const x=tot(L),E=plain().filter(e=>e.date.startsWith(pre));x.E=E;x.evN=E.length;x.evMin=E.reduce((n,e)=>n+evMin(e),0);x.all=x.min+x.evMin;return x}
+const ymk=(y,m)=>y+'-'+pad(m+1),monthSum=(y,m)=>sumOf(ofMonth(y,m),ymk(y,m));
 
 /* ---------- 同步（Google 端的接收程式；沒連接就只存在這台） ---------- */
 const EXEC=/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
@@ -335,8 +342,8 @@ function gcal(title,det,date,recur){const d=date.replace(/-/g,'');return 'https:
 /* ---------- 畫面 ---------- */
 function render(){memo=null;const v=S.view;$('#app').dataset.v=v;let a,b,s3=null;const t=today();
   if(v==='today'){const d=pd(S.day);a=(d.getMonth()+1)+'月'+d.getDate()+'日';b='週'+WD[d.getDay()]+(S.day===t?'・今天':'・'+d.getFullYear()+' 年')+(holidayOf(S.day)?'・'+holidayOf(S.day):'')}
-  else if(v==='cal'){a=S.ym[0]+'年'+(S.ym[1]+1)+'月';b='班表、金額、提醒收款';const x=tot(ofMonth(...S.ym));s3=[['工時',hh(x.min)+'<small>小時</small>'],['預估金額',money(x.amt)],['未領',money(x.un)]]}
-  else if(v==='stat'){a=S.yr+'年';b='每個月的工時和金額';const x=tot(S.shifts.filter(s=>s.date.startsWith(S.yr+'-')));s3=[['全年工時',hh(x.min)+'<small>小時</small>'],['預估金額',money(x.amt)],['未領',money(x.un)]]}
+  else if(v==='cal'){a=S.ym[0]+'年'+(S.ym[1]+1)+'月';b='班表、金額、提醒收款';const x=monthSum(...S.ym);s3=[['工時',hh(x.all)+'<small>小時</small>'],['預估金額',money(x.amt)],['未領',money(x.un)]]}
+  else if(v==='stat'){a=S.yr+'年';b='每個月的工時和金額';const x=sumOf(S.shifts.filter(s=>s.date.startsWith(S.yr+'-')),S.yr+'-');s3=[['全年工時',hh(x.all)+'<small>小時</small>'],['預估金額',money(x.amt)],['未領',money(x.un)]]}
   else{a='收款';b='確認錢有沒有進來';const g=groups(),k=t.slice(0,7);s3=[['該確認',money(g.filter(x=>x.late).reduce((n,x)=>n+x.amt,0))],['全部未領',money(g.reduce((n,x)=>n+x.amt,0))],['本月已收',money(S.pays.filter(p=>p.on.startsWith(k)).reduce((n,p)=>n+p.amt,0))]]}
   $('#ttl').innerHTML='<b>'+a+'</b><i>'+esc(b)+'</i>';$('#prev').hidden=$('#next').hidden=v==='pay';
   $('#sum').hidden=!s3;if(s3)$('#sum').innerHTML=s3.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join('');
@@ -350,7 +357,7 @@ function barSet(){const B=$('#bar'),b=$('button',B);let m='',t='',f=null;if(S.de
 
 /* 一班：收合一列，展開是 班表／金額／提醒收款 */
 function row(s,opt){opt=opt||{};const c=C(s),j=job(s.job),k='s'+s.id,[cl,st]=payState(s),op=S.open[k];
-  const h=opt.compact?'<button class="li it2" data-x="'+k+'"><span class="dt">'+md(s.date)+' '+WD[pd(s.date).getDay()]+'</span><span class="j">'+jd(j)+esc(j.name)+'</span><span class="tm">'+(real(s)?tm(s.as,s.ae):tm(s.ps,s.pe))+'</span><span class="h">'+hh(c.min)+'</span><span class="a">'+money(c.amt)+'</span><i class="sic '+cl+'" title="'+st+'"></i></button>'
+  const h=opt.compact?'<button class="li it2" data-x="'+k+'"><span class="dt">'+md(s.date)+' '+WD[pd(s.date).getDay()]+'</span><span class="j">'+jd(j)+esc(j.name)+'<small>'+(real(s)?tm(s.as,s.ae):tm(s.ps,s.pe))+'</small></span><span class="tm">'+(real(s)?tm(s.as,s.ae):tm(s.ps,s.pe))+'</span><span class="h">'+hh(c.min)+'</span><span class="a">'+money(c.amt)+'</span><i class="sic '+cl+'" title="'+st+'"></i></button>'
    :'<button class="it" data-x="'+k+'"><span class="ic'+(opt.warn?' warn':'')+'">'+(opt.warn?GI.clock:GI.work)+'</span><span class="tx"><b>'+(opt.date?mdw(s.date)+(opt.warn?'':' <small>'+tm(s.ps,s.pe)+'</small>'):(real(s)?tm(s.as,s.ae):tm(s.ps,s.pe)))+'</b><i>'+jd(j)+esc(j.name)+'・'+(opt.warn?'補上下班時間':hh(c.min)+' 小時'+(real(s)?'':'（預估）'))+'</i></span><span class="am"><b>'+money(c.amt)+'</b><em class="'+cl+'">'+st+'</em></span>'+CHEV+'</button>';
   return '<div class="itw'+(op?' open':'')+'" data-k="'+k+'">'+h+'<div class="xw" style="height:'+(op?'auto':0)+'">'+(op?detail(s):'')+'</div></div>'}
 function amtRows(s,c){if(s.mode==='flat')return '<div class="kv"><span>直接填的金額</span><b>'+money(c.amt)+'</b></div>'+(s.flat===''?'<p class="hint">還沒填金額，按「修改」補上。</p>':'');
@@ -370,20 +377,20 @@ function detail(s){const c=C(s),k='r'+s.id,canFill=s.date<=today(),show=canFill&
   h+='<div class="sec"><h4>提醒收款</h4><div><div class="kv"><span>方式</span><b>'+PM[s.pm]+'</b></div><div class="kv"><span>'+(s.pm==='bank'?'預計匯款':'預計領錢')+'</span><b>'+(s.due?mdw(s.due):'還沒填日期')+'</b></div><div class="kv"><span>狀態</span><b class="st '+payState(s)[0]+'">'+(p?mdw(p.on)+' 已收':payState(s)[1])+'</b></div></div></div>';
   h+='<div class="xa">'+(p?'<button class="btn" data-a="unpay" data-id="'+p.id+'">取消已收</button>':done(s)?'<button class="btn" data-a="paid1" data-id="'+s.id+'">確認收到</button>':'')+(canFill&&!show?'<button class="btn" data-a="showfill" data-id="'+s.id+'">'+(real(s)?'改時間':'填實際時間')+'</button>':'')+'<button class="btn" data-a="edit" data-id="'+s.id+'">修改</button><button class="btn d" data-a="del" data-id="'+s.id+'">刪除</button></div></div>';return h}
 
-function rToday(){const d=S.day,t=today(),L=ofDay(d),now=d===t;const y=+d.slice(0,4),m=+d.slice(5,7)-1,x=tot(ofMonth(y,m)),late=groups().filter(g=>g.late),nr=needReal(),E=evOf(d),PL=plain(),lo=PL.filter(e=>e.date<=t&&e.date!==d&&e.date.startsWith(d.slice(0,7))).reverse(),nx=S.shifts.filter(s=>s.date>d).map(s=>({s,date:s.date,k:started(s)})).concat(PL.filter(e=>e.date>d).map(e=>({e,date:e.date,k:e.date+'T'+(e.ps||'00:00')}))).sort((a,b)=>a.k.localeCompare(b.k)).slice(0,8);
+function rToday(){const d=S.day,t=today(),L=ofDay(d),now=d===t;const y=+d.slice(0,4),m=+d.slice(5,7)-1,x=monthSum(y,m),late=groups().filter(g=>g.late),nr=needReal(),E=evOf(d),PL=plain(),lo=PL.filter(e=>e.date<=t&&e.date!==d&&e.date.startsWith(d.slice(0,7))).reverse(),nx=S.shifts.filter(s=>s.date>d).map(s=>({s,date:s.date,k:started(s)})).concat(PL.filter(e=>e.date>d).map(e=>({e,date:e.date,k:e.date+'T'+(e.ps||'00:00')}))).sort((a,b)=>a.k.localeCompare(b.k)).slice(0,8);
   if(!S.shifts.length&&!PL.length){$('#pToday').innerHTML='<div><div class="top"><div><span>打工薪資</span><b>先排第一個班</b><i>工時和工資會自動算</i></div>'+ART+'</div><div class="empty">按「排班」填工作、日期和預估時間。<br>下班後回來補真正的上下班時間，<br>領錢那天再確認收到。'+(linked()?'':'<div class="xa" style="margin-top:16px"><button class="btn" data-a="demo">先看範例</button><button class="btn p" data-a="add">排第一個班</button></div>')+'</div></div>';return}
   const w=now?'今天':'這天';const act=L.length+E.length?w+'有 '+(L.length+E.length)+(E.length?' 個行程':' 個班'):w+'沒有行程';const n0=nx[0],sub=L.length+E.length?L.map(s=>(real(s)?s.as:s.ps||'時間未定')+' '+job(s.job).name).concat(E.map(e=>(e.ps||'整天')+' '+e.title)).join('、'):n0?'下一個 '+mdw(n0.date)+' '+(n0.s?n0.s.ps:n0.e.ps||''):'好好休息';
   const pc=x.amt?Math.round(x.paid/x.amt*100):0,R=57,Z=2*Math.PI*R,nd=groups().find(g=>g.due>=t);
   let h='<div><div class="top"><div><span>'+(late.length?late.length+' 筆錢該確認':nr.length?nr.length+' 個班要補時間':'都記好了')+'</span><b>'+act+'</b><i>'+esc(sub)+'</i></div>'+ART+'</div>'+
    '<div class="hero"><div class="ring" role="img" aria-label="'+(m+1)+'月已領 '+pc+'%"><svg viewBox="0 0 124 124"><circle cx="62" cy="62" r="'+R+'"/>'+(pc?'<circle class="fg" cx="62" cy="62" r="'+R+'" stroke-dasharray="'+Z.toFixed(1)+'" stroke-dashoffset="'+(Z*(1-pc/100)).toFixed(1)+'"/>':'')+'</svg><div><b>'+pc+'<small>%</small></b><span>已領</span></div></div>'+
    '<div class="ht"><span>'+(m+1)+'月未領</span><b>'+money(x.un)+'</b><p>預估 <b>'+money(x.amt)+'</b><br>已領 <b>'+money(x.paid)+'</b></p></div>'+
-   '<div class="hm"><div><span>工時</span><b>'+hh(x.min)+'<small>小時</small></b></div><div><span>班數</span><b>'+x.n+'<small>班</small></b></div><div><span>下次收款</span><b>'+(nd?md(nd.due):'—')+'</b></div></div></div>';
+   '<div class="hm"><div><span>工時</span><b>'+hh(x.all)+'<small>小時</small></b></div><div><span>'+(x.evN?'行程':'班數')+'</span><b>'+(x.n+x.evN)+'<small>'+(x.evN?'個':'班')+'</small></b></div><div><span>下次收款</span><b>'+(nd?md(nd.due):'—')+'</b></div></div></div>';
   if(late.length||nr.length)h+='<div class="dh">要處理的<small>'+(late.length+nr.length)+' 件</small></div><div class="rows">'+late.map(g=>grow(g)).join('')+nr.map(s=>row(s,{warn:1,date:1})).join('')+'</div>';
   if(lo.length)h+='<div class="dh">還沒填金額<small>'+(m+1)+'月 '+lo.length+' 個</small></div><p class="note" style="margin:0 4px 10px">點開填金額，就算進工作薪資。不填就只是行程，不會存進試算表。</p><div class="rows">'+lo.slice(0,S.evAll?999:6).map(e=>evRow(e,1)).join('')+'</div>'+(lo.length>6&&!S.evAll?'<button class="btn w" style="margin-bottom:14px" data-a="evall">看全部 '+lo.length+' 個</button>':'');
   h+='</div><div><div class="dh">'+(now?'今天':mdw(d))+'<small>'+(L.length+E.length)+' 個</small></div>'+(L.length+E.length?'<div class="rows">'+L.map(s=>row(s)).join('')+E.map(e=>evRow(e)).join('')+'</div>':'<div class="empty">沒有行程</div>')+(nx.length?'<div class="dh">接下來</div><div class="rows">'+nx.map(x=>x.s?row(x.s,{date:1}):evRow(x.e,1)).join('')+'</div>':'')+'</div>';
   $('#pToday').innerHTML=h}
 /* 行事曆上的行程：還沒填金額。點開填了就變成一班 */
-function evRow(e,date){const k='e'+e.id,op=S.open[k];return '<div class="itw ev'+(op?' open':'')+'" data-k="'+esc(k)+'"><button class="it" data-x="'+esc(k)+'"><span class="ic">'+GI.cal+'</span><span class="tx"><b>'+esc(e.title)+'</b><i>'+(date?mdw(e.date)+' ':'')+(e.all?'整天':tm(e.ps,e.pe))+'</i></span><span class="am"><em>填金額</em></span>'+CHEV+'</button><div class="xw" style="height:'+(op?'auto':0)+'">'+(op?evDet(e):'')+'</div></div>'}
+function evRow(e,date,compact){const k='e'+e.id,op=S.open[k],T=e.all?'整天':tm(e.ps,e.pe);return '<div class="itw ev'+(op?' open':'')+'" data-k="'+esc(k)+'">'+(compact?'<button class="li it2" data-x="'+esc(k)+'"><span class="dt">'+md(e.date)+' '+WD[pd(e.date).getDay()]+'</span><span class="j"><i class="jd" style="background:#b7c6d4"></i>'+esc(e.title)+'<small>'+T+'</small></span><span class="tm">'+T+'</span><span class="h">'+(e.all?'—':hh(evMin(e)))+'</span><span class="a fill">填金額</span><span></span></button>':'<button class="it" data-x="'+esc(k)+'"><span class="ic">'+GI.cal+'</span><span class="tx"><b>'+esc(e.title)+'</b><i>'+(date?mdw(e.date)+' ':'')+(e.all?'整天':tm(e.ps,e.pe))+'</i></span><span class="am"><em>填金額</em></span>'+CHEV+'</button>')+'<div class="xw" style="height:'+(op?'auto':0)+'">'+(op?evDet(e):'')+'</div></div>'}
 function evSt(e){const id='e'+e.id;if(S.ev[id])return S.ev[id];const j=titleJob(e.title);return S.ev[id]={a:e.all?'':e.ps,b:e.all?'':e.pe,br:j.br||0,mode:j.mode||'law',rate:j.rate||'',flat:j.flat||'',pm:j.pm||'cash',due:dueOf(e.date,j.rule),was:!!(j.rate||j.flat)}}
 const evDone=e=>done({date:e.date,ps:e.ps,pe:e.pe});
 function evDraft(e){const F=evSt(e),j=titleJob(e.title),t=evDone(e),own=t||e.all;return newShift({id:'g_'+e.id,job:j.id,date:e.date,ps:e.all?F.a:e.ps,pe:e.all?F.b:e.pe,as:t?F.a:'',ae:t?F.b:'',br:+F.br||0,mode:F.mode,rate:+F.rate||0,flat:F.mode==='flat'&&F.flat!==''?+F.flat||0:'',pm:F.pm,due:F.due||e.date,src:'cal',evt:e.title})}
@@ -403,19 +410,19 @@ function rCal(){const [y,m]=S.ym,t=today();const s0=new Date(y,m,1).getDay(),n=n
     h+='<button class="c'+(o?' o':'')+(w===0||holidayOf(d)?' su':w===6?' sa':'')+(d===t?' t':'')+(d===S.sel?' sel':'')+'" data-d="'+d+'" aria-label="'+mdw(d)+(L.length?' '+L.length+' 班 '+money(a):'')+(E.length?' '+E.length+' 個行程':'')+(DU[d]?' 提醒收款 '+money(DU[d]):'')+'"><span class="d">'+ +d.slice(8)+'</span>'+
      L.slice(0,2).map(s=>{const j=job(s.job),r=real(s);return '<u class="cs'+(r?'':' p')+'" style="--jc:'+esc(j.color)+';background:'+esc(j.color)+'"><s>'+esc(j.name)+' </s>'+(ct(r?s.as:s.ps)?'<span>'+ct(r?s.as:s.ps)+'-</span><span>'+ct(r?s.ae:s.pe)+'</span>':'未定')+'</u>'}).join('')+E.slice(0,Math.max(0,2-L.length)).map(e=>'<u class="ce">'+esc(e.title)+'</u>').join('')+(L.length+E.length>2?'<u>+'+(L.length+E.length-2)+'</u>':'')+(a?'<u class="cm">'+money(a)+'</u>':'')+(DU[d]?'<u class="cb">'+GI.bell+money(DU[d]).slice(1)+'</u>':OK[d]?'<u class="cb ok"><svg class="gi" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'+money(OK[d]).slice(1)+'</u>':'')+'</button>'}
   $('#month').innerHTML=h;$('#lg').innerHTML='<span><em></em>班表</span>'+(plain().length?'<span><em class="n"></em>行程</span>':'')+'<span class="m">$ 金額</span><span>'+GI.bell+'提醒收款</span>';rDay()}
-function rDay(){const d=S.sel,L=ofDay(d),E=evOf(d),x=tot(L),G=groups().filter(g=>g.due===d),P=S.pays.filter(p=>p.on===d);const due=G.reduce((n,g)=>n+g.amt,0);
-  $('#calDay').innerHTML='<div class="dh">'+mdw(d)+(holidayOf(d)?' '+holidayOf(d):'')+'<small>'+(L.length?hh(x.min)+' 小時':'')+'</small></div><div class="trio"><div><span>班表</span><b>'+(L.length?L.length+' 班':E.length?E.length+' 個行程':'—')+'</b></div><div><span>金額</span><b>'+(L.length?money(x.amt):'—')+'</b></div><div><span>提醒收款</span><b>'+(due?money(due):P.length?'已收':'—')+'</b></div></div>'+
+function rDay(){const d=S.sel,L=ofDay(d),E=evOf(d),x=sumOf(L,d),G=groups().filter(g=>g.due===d),P=S.pays.filter(p=>p.on===d);const due=G.reduce((n,g)=>n+g.amt,0);
+  $('#calDay').innerHTML='<div class="dh">'+mdw(d)+(holidayOf(d)?' '+holidayOf(d):'')+'<small>'+(x.all?hh(x.all)+' 小時':'')+'</small></div><div class="trio"><div><span>班表</span><b>'+(L.length?L.length+' 班':E.length?E.length+' 個行程':'—')+'</b></div><div><span>金額</span><b>'+(L.length?money(x.amt):'—')+'</b></div><div><span>提醒收款</span><b>'+(due?money(due):P.length?'已收':'—')+'</b></div></div>'+
    (L.length+E.length?'<div class="rows">'+L.map(s=>row(s)).join('')+E.map(e=>evRow(e)).join('')+'</div>':'')+(G.length?'<div class="rows">'+G.map(grow).join('')+'</div>':'')+(P.length?'<div class="rows">'+P.map(prow).join('')+'</div>':'')+(!L.length&&!E.length&&!G.length&&!P.length?'<div class="empty">這天沒有班，也沒有要收的錢<br><button class="btn" style="margin-top:12px" data-a="add">在這天排班</button></div>':'')}
 
 /* 統計 */
-function rStat(){const M=[];for(let m=11;m>=0;m--){const L=ofMonth(S.yr,m);if(L.length)M.push([m,L])}const cur=today().slice(0,7);
+function rStat(){const M=[];for(let m=11;m>=0;m--){const L=ofMonth(S.yr,m),x=monthSum(S.yr,m);if(L.length+x.evN)M.push([m,L,x])}const cur=today().slice(0,7);
   let h=M.length?'<div class="moh moc"><b>月份</b><span>工時</span><span>預估金額</span><span>未領</span><i></i></div>':'<div class="empty">'+S.yr+' 年還沒有記錄</div>';
-  for(const [m,L] of M){const k='m'+S.yr+'-'+pad(m+1);if(S.open[k]===undefined&&S.yr+'-'+pad(m+1)===cur)S.open[k]=1;const x=tot(L),op=S.open[k];
-    h+='<div class="mo'+(op?' open':'')+'" data-k="'+k+'"><button class="moh" data-x="'+k+'"><b>'+(m+1)+'月</b><span>'+hh(x.min)+'</span><span>'+money(x.amt)+'</span><span class="'+(x.un?'u':'z')+'">'+(x.un?money(x.un):'已領完')+'</span>'+CHEV+'</button><div class="xw" style="height:'+(op?'auto':0)+'">'+(op?moDet(L,x):'')+'</div></div>'}
+  for(const [m,L,x] of M){const k='m'+S.yr+'-'+pad(m+1);if(S.open[k]===undefined&&S.yr+'-'+pad(m+1)===cur)S.open[k]=1;const op=S.open[k];
+    h+='<div class="mo'+(op?' open':'')+'" data-k="'+k+'"><button class="moh" data-x="'+k+'"><b>'+(m+1)+'月</b><span>'+hh(x.all)+'</span><span>'+(x.n?money(x.amt):'—')+'</span><span class="'+(x.un?'u':x.amt?'z':'')+'">'+(x.un?money(x.un):x.amt?'已領完':'—')+'</span>'+CHEV+'</button><div class="xw" style="height:'+(op?'auto':0)+'">'+(op?moDet(L,x):'')+'</div></div>'}
   $('#pStat').innerHTML=h}
 function moDet(L,x){const J={};L.forEach(s=>(J[s.job]=J[s.job]||[]).push(s));const ks=Object.keys(J);
-  return '<div class="mj">'+(ks.length>1?ks.map(k=>{const q=tot(J[k]);return '<div class="kv"><span>'+jd(job(k))+esc(job(k).name)+'</span><b>'+hh(q.min)+' 小時・'+money(q.amt)+'</b></div>'}).join(''):'')+'<div class="kv"><span>已領</span><b>'+money(x.paid)+'</b></div>'+(x.futN?'<div class="kv"><span>未領裡面，還沒上班的</span><b>'+x.futN+' 班・'+money(x.fut)+'</b></div>':'')+'</div>'+
-   '<div class="li lh"><span>日期</span><span>工作</span><span class="tm">時間</span><span class="h">工時</span><span class="a">金額</span><span></span></div>'+L.map(s=>row(s,{compact:1})).join('')}
+  return '<div class="mj">'+(ks.length>1?ks.map(k=>{const q=tot(J[k]);return '<div class="kv"><span>'+jd(job(k))+esc(job(k).name)+'</span><b>'+hh(q.min)+' 小時・'+money(q.amt)+'</b></div>'}).join(''):'')+(x.evN?'<div class="kv"><span>還沒填金額（照行事曆時間）</span><b>'+x.evN+' 個・'+hh(x.evMin)+' 小時</b></div>':'')+'<div class="kv"><span>已領</span><b>'+money(x.paid)+'</b></div>'+(x.futN?'<div class="kv"><span>未領裡面，還沒上班的</span><b>'+x.futN+' 班・'+money(x.fut)+'</b></div>':'')+'</div>'+
+   '<div class="li lh"><span>日期</span><span>工作</span><span class="tm">時間</span><span class="h">工時</span><span class="a">金額</span><span></span></div>'+L.map(s=>[started(s),row(s,{compact:1})]).concat(x.E.map(e=>[e.date+'T'+(e.ps||'00:00'),evRow(e,1,1)])).sort((a,b)=>a[0].localeCompare(b[0])).map(a=>a[1]).join('')}
 
 /* 收款 */
 function grow(g){const k='g'+g.k,op=S.open[k],j=job(g.job);const st=g.late?(g.due===today()?'今天確認':'過了 '+Math.round((pd(today())-pd(g.due))/864e5)+' 天'):g.due?'還有 '+Math.round((pd(g.due)-pd(today()))/864e5)+' 天':'沒有日期';
@@ -482,7 +489,7 @@ function csv(){const H=['日期','工作','預估上班','預估下班','實際�
 
 /* ---------- 操作 ---------- */
 function toggle(b){const k=b.dataset.x,box=b.parentNode,w=$('.xw',box);if(S.open[k]){S.open[k]=0;box.classList.remove('open');slide(w,false,()=>{if(!S.open[k])w.innerHTML=''});return}
-  S.open[k]=1;let h='';const id=k.slice(1);if(k[0]==='s'){delete S.open['r'+id];h=detail(S.shifts.find(s=>s.id===id))}else if(k[0]==='g')h=gDet(groups().find(g=>g.k===id));else if(k[0]==='p')h=pDet(S.pays.find(p=>p.id===id));else if(k[0]==='e')h=evDet(S.evs.find(e=>e.id===id));else{const [y,m]=id.split('-');const L=ofMonth(+y,+m-1);h=moDet(L,tot(L))}
+  S.open[k]=1;let h='';const id=k.slice(1);if(k[0]==='s'){delete S.open['r'+id];h=detail(S.shifts.find(s=>s.id===id))}else if(k[0]==='g')h=gDet(groups().find(g=>g.k===id));else if(k[0]==='p')h=pDet(S.pays.find(p=>p.id===id));else if(k[0]==='e')h=evDet(S.evs.find(e=>e.id===id));else{const [y,m]=id.split('-');h=moDet(ofMonth(+y,+m-1),monthSum(+y,+m-1))}
   w.innerHTML=h;box.classList.add('open');slide(w,true)}
 const A={close:closeSheet,add(){openForm(null,S.view==='cal'?S.sel:S.view==='today'?S.day:today())},saveform:saveForm,
  edit(b){openForm(S.shifts.find(s=>s.id===b.dataset.id))},
