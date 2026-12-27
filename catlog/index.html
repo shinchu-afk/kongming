@@ -1126,6 +1126,8 @@ main{background:var(--bg)}
 .cath.roll:not(.go) .catw,.cath.roll:not(.go) .ct{opacity:0}
 .cath .catw.in{animation:facein .6s ease both}
 .cath.np{height:auto}.cath.np .ct{padding:4px 0 16px}
+.fxl{position:absolute;inset:0;pointer-events:none;z-index:3}.catw .fxl i{position:absolute;inset:auto;background:none;opacity:0;bottom:auto}.fxl svg{width:100%;height:100%;display:block}
+.fxp{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60;perspective:700px}.fxp i{position:absolute;top:0;opacity:0;display:block;box-shadow:0 1px 2px rgba(20,40,60,.12)}
 @keyframes facein{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.cath .catw.in{animation:none}}
 @media (max-width:350px){.cath{height:136px}.cath .catw{height:150px;bottom:-28px;inset-inline-end:4px}}
@@ -1179,7 +1181,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.2', BUILD='2026-12-27 22:21';
+const APPVER='v7.3', BUILD='2026-12-28 00:06';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1357,7 +1359,7 @@ function dayLine(d){const s=dayStats(d);const n=dayList(d).length;const now=d===
   if(s.target&&s.pct>=100)return [w+'吃飽了','記了 '+n+' 筆，沒有異常','ok'];
   return [w+'都還好','記了 '+n+' 筆，沒有異常','ok']}
 function catHero(d){const k0=S.cat+d,fresh=catHero.last!==k0;catHero.last=k0;const c=curCat(),pic=c===S.meta.cats[0];const [a,b,k]=dayLine(d);
-  return '<div class="cath'+(pic?'':' np')+'"><div class="ct"><span>'+esc(c.name)+'</span><b class="'+k+'">'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</div>'+(pic?'<div class="catw'+(fresh?' in':'')+'"><i></i><img class="cs" src="cat1s.webp?v=70" alt=""><img class="cb" src="cat1.webp?v=70" width="640" height="907" alt="" role="button" aria-label="點一下，再滾一次" onerror="const w=this.closest(\'.cath\');w.classList.add(\'np\');w.classList.remove(\'roll\');this.parentNode.remove()"></div>':'')+'</div>'}
+  return '<div class="cath'+(pic?'':' np')+'"><div class="ct"><span>'+esc(c.name)+'</span><b class="'+k+'">'+esc(a)+'</b>'+(b?'<i>'+esc(b)+'</i>':'')+'</div>'+(pic?'<div class="catw'+(fresh?' in':'')+'"><i></i><img class="cs" src="cat1s.webp?v=70" alt=""><img class="cb" src="cat1.webp?v=70" width="640" height="907" alt="" role="button" aria-label="點一下，貓會動" onerror="const w=this.closest(\'.cath\');w.classList.add(\'np\');w.classList.remove(\'roll\');this.parentNode.remove()"></div>':'')+'</div>'}
 /* 開場動畫：打開時貓從左邊滾進來坐好，每次打開只滾一次。位置由 圖/滾動.py 算好：[時間,x%,y%,角度,寬,高] */
 const ROLL=[[0.0,-287.0,14.7,-360.0,1.1,0.7],[0.018,-276.4,13.2,-347.7,1.1,0.7],[0.0367,-264.9,11.9,-335.0,1.1,0.7],[0.0547,-253.6,12.0,-322.7,1.1,0.7],[0.0727,-242.6,13.8,-310.5,1.1,0.7],[0.0907,-232.5,17.1,-298.3,1.1,0.7],[0.1094,-223.2,21.8,-285.7,1.1,0.7],[0.1274,-215.8,26.0,-273.6,1.1,0.7],[0.1454,-209.3,28.3,-261.6,1.1,0.7],[0.1634,-202.8,24.7,-249.6,1.1,0.7],[0.1821,-194.7,20.2,-237.3,1.1,0.7],[0.2001,-185.8,17.0,-225.6,1.1,0.7],[0.2181,-176.3,15.2,-213.9,1.1,0.7],[0.2362,-166.6,14.8,-202.4,1.1,0.7],[0.2548,-156.7,15.7,-190.7,1.1,0.7],[0.2728,-147.8,17.8,-179.5,1.1,0.7],[0.2909,-139.1,16.5,-168.4,1.1,0.7],[0.3089,-130.3,16.0,-157.6,1.1,0.7],[0.3276,-121.3,16.7,-146.6,1.1,0.7],[0.3456,-113.2,18.4,-136.1,1.1,0.7],[0.3636,-105.8,20.9,-125.9,1.1,0.7],[0.3816,-99.2,24.3,-116.0,1.1,0.7],[0.4003,-93.6,28.4,-105.9,1.1,0.7],[0.4183,-88.6,26.4,-96.5,1.1,0.7],[0.4363,-83.2,23.7,-87.3,1.098,0.707],[0.4543,-77.4,21.4,-78.5,1.09,0.731],[0.473,-71.1,19.4,-69.6,1.078,0.767],[0.491,-65.0,18.0,-61.4,1.064,0.807],[0.509,-58.8,16.2,-53.6,1.05,0.85],[0.527,-52.4,12.1,-46.1,1.037,0.89],[0.5457,-45.3,8.2,-38.7,1.024,0.927],[0.5637,-38.2,5.0,-32.0,1.015,0.956],[0.5817,-31.1,2.5,-25.7,1.007,0.978],[0.5997,-24.2,0.7,-19.8,1.002,0.993],[0.6184,-17.4,-0.3,-14.2,1.0,0.999],[0.6364,-11.3,-0.6,-9.2,1.0,1.0],[0.6544,-5.8,-0.4,-4.7,1.0,1.0],[0.6724,-0.9,0.0,-0.7,1.001,0.998],[0.6911,2.4,0.7,2.0,1.006,0.991],[0.7091,3.9,1.7,3.3,1.015,0.976],[0.7272,4.2,2.7,3.6,1.028,0.956],[0.7452,3.9,3.2,3.3,1.035,0.945],[0.7638,3.1,2.6,2.6,1.029,0.955],[0.7819,2.1,1.5,1.8,1.016,0.975],[0.7999,1.2,0.6,1.0,1.006,0.991],[0.8179,0.5,0.2,0.4,1.002,0.998],[0.8366,0.0,0.0,0.0,1.0,1.0],[0.8546,-0.3,-0.0,-0.2,1.0,1.0],[0.8726,-0.4,-0.0,-0.3,1.0,1.0],[0.8906,-0.4,-0.0,-0.3,1.0,1.0],[0.9093,-0.3,-0.0,-0.2,1.0,1.0],[0.9273,-0.2,-0.0,-0.2,1.0,1.0],[0.9453,-0.1,-0.0,-0.1,1.0,1.0],[0.9633,-0.0,-0.0,-0.0,1.0,1.0],[0.982,-0.0,-0.0,-0.0,1.0,1.0],[1.0,0.0,-0.0,-0.0,1.0,1.0]],ROLLMS=1850;
 const ROLLIN=.6757,BACKMS=780;   /* 點貓：先倒著滾回左邊，再滾進來一次 */
@@ -1384,8 +1386,40 @@ function rollCat(){const box=document.querySelector('#pToday .cath');if(!box||!b
     main.onfinish=()=>{end();A.forEach(a=>a.cancel())}};
   const late=setTimeout(end,4000);
   Promise.all([cat,sh].map(i=>i.decode?i.decode().catch(()=>{}):0)).then(()=>{clearTimeout(late);if(!rollCat.done)requestAnimationFrame(start)})}
-document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.catw .cb');if(!c||!rollCat.done||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  rollCat.done=false;rollCat.t0=0;rollCat.again=true;rollCat()});
+/* 貓的小動作：都用同一張真照片做，不重畫貓。點一下換一個 */
+const TRICKS=['roll','hop','stretch','peek','sway'];
+const FXS={heart:['#e79aa8','M12 21S3.6 15.6 2.2 11C1.100 7.400 3.300 4.500 6.500 4.500c2.300 0 4 1.300 5.500 3.500 1.500-2.200 3.200-3.500 5.500-3.500 3.200 0 5.400 2.900 4.300 6.500C20.400 15.600 12 21 12 21z'],
+ fish:['#7fa9cf','M2 12c3.200-4.600 7-6.400 11-5.400 2.300.6 4 2 5.300 3.600L22.500 7v10l-4.200-3.200c-1.300 1.600-3 3-5.300 3.600C9 18.400 5.200 16.600 2 12z'],
+ kib:['#b98a5a','M12 4.500c4.600 0 8 3.200 8 7.500s-3.400 7.500-8 7.500-8-3.200-8-7.500 3.400-7.500 8-7.500z'],drop:['#69a9dd','M12 2.500c3.800 4.800 6.800 8.300 6.800 12.200a6.800 6.800 0 0 1-13.600 0c0-3.900 3-7.400 6.800-12.200z']};
+function fxOff(){return matchMedia('(prefers-reduced-motion:reduce)').matches}
+function fxBit(L,k,x,y,s){const d=document.createElement('i');d.innerHTML='<svg viewBox="0 0 24 24" fill="'+FXS[k][0]+'"'+(k==='fish'?' style="transform:scaleX(-1)"':'')+'><path d="'+FXS[k][1]+'"/></svg>';d.style.cssText='left:'+x+'%;top:'+y+'%;width:'+s+'px;height:'+s+'px';L.appendChild(d);return d}
+function fxLayer(w,ms){const L=document.createElement('div');L.className='fxl';w.appendChild(L);setTimeout(()=>L.remove(),ms);return L}
+function fxHearts(w,n,delay){const L=fxLayer(w,delay+2000);for(let i=0;i<n;i++){const d=fxBit(L,'heart',30+i*(46/n),14-i%2*8,15+i%3*4),s=i%2?1:-1;
+  d.animate([{opacity:0,transform:'translate(-50%,10px) scale(.3)'},{offset:.2,opacity:1,transform:'translate(-50%,-6px) scale(1.1)'},{offset:.6,opacity:.95,transform:'translate(calc(-50% + '+s*8+'px),-24px) scale(1)'},{opacity:0,transform:'translate(calc(-50% + '+s*2+'px),-46px) scale(.9)'}],{duration:1250,delay:delay+i*130,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'})}}
+/* 吃東西、喝水：東西飛到嘴邊，貓點點頭 */
+function fxFeed(w,k){const L=fxLayer(w,2600);for(let i=0;i<4;i++){const d=fxBit(L,k==='mix'?(i%2?'drop':'fish'):k,54,30,k==='fish'||k==='mix'?22:14);const x=-150-i*14;
+  d.animate([{opacity:0,transform:'translate(calc(-50% + '+x+'px),-20px) rotate(-40deg)'},{offset:.25,opacity:1,transform:'translate(calc(-50% + '+x*.72+'px),-58px) rotate(-15deg)'},{offset:.62,opacity:1,transform:'translate(calc(-50% + '+x*.3+'px),-48px) rotate(12deg)'},{offset:.93,opacity:1,transform:'translate(-50%,-50%) rotate(30deg) scale(.8)'},{opacity:0,transform:'translate(-50%,-50%) scale(.2)'}],{duration:760,delay:80+i*230,easing:'ease-in-out',fill:'both'})}}
+/* 熱量達標、跨年：灑彩帶 */
+function fxParty(){if(fxOff())return;const L=document.createElement('div');L.className='fxp';document.body.appendChild(L);setTimeout(()=>L.remove(),3600);const C=['#8fc0ec','#17466f','#e7c98a','#f0b9c1','#ffffff','#a9d3c4'];const R=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
+  for(let i=0;i<64;i++){const d=document.createElement('i'),w=6+R(i)*5,h=i%3?w*1.700:w,x=R(i+90)*100,dx=(R(i+30)-.5)*150;d.style.cssText='left:'+x+'%;width:'+w+'px;height:'+h+'px;background:'+C[i%6]+';border-radius:'+(i%3?'2px':'50%');L.appendChild(d);
+    d.animate([{opacity:0,transform:'translate(0,-30px) rotateZ(0) rotateX(0)'},{offset:.06,opacity:1},{offset:.8,opacity:1},{opacity:0,transform:'translate('+dx+'px,86vh) rotateZ('+(R(i+7)*900-450)+'deg) rotateX('+(600+R(i+3)*900)+'deg)'}],{duration:2000+R(i+50)*900,delay:R(i+11)*500,easing:'cubic-bezier(.25,.5,.6,1)',fill:'both'})}}
+function catTrick(name){const w=document.querySelector('#pToday .catw');if(!w||catTrick.busy||fxOff()||!w.animate)return;const cat=w.querySelector('.cb'),sh=w.querySelector('.cs'),dot=w.querySelector('i');
+  const O='50% 95%',K=a=>a.map(([o,x,y,r,sx,sy])=>({offset:o,transformOrigin:O,transform:'translate('+x+'%,'+y+'%) rotate('+r+'deg) scale('+sx+','+sy+')',easing:'cubic-bezier(.4,0,.4,1)'}));
+  let D=1000,P,air=null,clip=null;
+  if(name==='hop'){D=1500;P=[[0,0,0,0,1,1],[.12,0,0,0,1.080,.88],[.3,0,-13,-3,.98,1.020],[.46,0,0,0,1.070,.9],[.62,0,-7,3,.99,1.010],[.76,0,0,0,1.040,.95],[.88,0,0,0,.99,1.015],[1,0,0,0,1,1]];air=[[0,1],[.14,1],[.3,0],[.46,1],[.52,0],[.7,0],[.76,1],[1,1]]}
+  if(name==='stretch'){D=1900;P=[[0,0,0,0,1,1],[.2,0,0,0,1.120,.84],[.38,0,0,-2,1.130,.83],[.6,0,0,2,.93,1.120],[.74,0,0,1,.94,1.100],[.88,0,0,0,1.020,.98],[1,0,0,0,1,1]]}
+  if(name==='sway'){D=1900;P=[[0,0,0,0,1,1],[.13,0,0,-7,1.010,.985],[.31,0,0,7,1.010,.985],[.49,0,0,-6,1.010,.985],[.67,0,0,6,1.010,.985],[.84,0,0,-2.500,1,1],[1,0,0,0,1,1]];fxHearts(w,4,260)}
+  if(name==='nod'){D=1500;P=[[0,0,0,0,1,1],[.42,0,0,0,1,1],[.5,0,0,2.500,1.020,.965],[.6,0,0,0,1,1],[.7,0,0,2.500,1.020,.965],[.82,0,0,0,.995,1.010],[1,0,0,0,1,1]]}
+  if(name==='peek'){D=3000;P=[[0,0,0,0,1,1],[.05,0,0,0,1.060,.92],[.12,0,-15,0,1,1],[.24,0,100,0,1,1],[.34,0,100,0,1,1],[.43,0,41,-5,1,1],[.55,0,41,5,1,1],[.62,0,41,5,1,1],[.68,0,100,0,1,1],[.75,0,100,0,1,1],[.86,0,-15,0,1,1],[.94,0,0,0,1.060,.92],[1,0,0,0,1,1]];air=[[0,1],[.05,1],[.1,0],[.92,0],[.96,1],[1,1]];clip=[.13,.865]}
+  if(!P)return;catTrick.busy=true;const T={duration:D,fill:'none'};cat.animate(K(P),T);if(air)sh.animate(air.map(([o,v])=>({offset:o,opacity:v})),T);else if(name!=='nod')sh.animate([{opacity:1},{offset:.15,opacity:.35},{offset:.85,opacity:.35},{opacity:1}],T);
+  if(clip){const c=getComputedStyle(w),b=Math.max(0,-parseFloat(c.bottom)),A='inset(-200px -200px '+b+'px -200px)',N='inset(-200px -200px -200px -200px)';w.animate([{offset:0,clipPath:N,easing:'steps(1)'},{offset:clip[0],clipPath:A,easing:'steps(1)'},{offset:clip[1],clipPath:N},{offset:1,clipPath:N}],T)}
+  setTimeout(()=>{catTrick.busy=false},D+40)}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.catw .cb');if(!c||!rollCat.done||catTrick.busy||fxOff())return;
+  const n=TRICKS[(catTrick.n=(catTrick.n===undefined?0:catTrick.n+1)%TRICKS.length)];if(n!=='roll')return catTrick(n);rollCat.done=false;rollCat.t0=0;rollCat.again=true;rollCat()});
+/* 存好一筆之後：吃的、喝的飛到貓嘴邊；當天熱量剛好達標就灑彩帶 */
+function savedFx(es,p0){if(S.view!=='today'||fxOff()||!es.length||S.day!==ymd(new Date()))return;setTimeout(()=>{const s=dayStats(S.day),w=document.querySelector('#pToday .catw');const P=$('#pToday');if(P&&P.scrollTop>40)P.scrollTo({top:0,behavior:'smooth'});
+  const f=es.find(x=>x.type==='food'),d=es.some(x=>x.type==='water');if(w&&rollCat.done&&!catTrick.busy&&(f||d)){fxFeed(w,f&&d?'mix':d?'drop':f.kind==='乾乾'?'kib':'fish');catTrick('nod')}
+  if(s.target&&p0<100&&s.pct>=100)setTimeout(fxParty,f||d?900:0)},380)}
 function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(s.pct,100);let h='';
   const lk=s.target&&s.kcal<s.target;
   h+='<div class="hero"><div class="ring'+(s.pct>100?' over':'')+'"><svg viewBox="0 0 138 138"><circle class="bg" cx="69" cy="69" r="'+R+'"/><circle class="fg" cx="69" cy="69" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/></svg>'+
@@ -1718,17 +1752,17 @@ function commit(e,img){const now=Date.now();if(e.time)e.time=r30(e.time);const o
 async function saveForm(){const f=S.form;if(!f||f.saving)return;
   if(f.adding&&String(($('#addv')||{}).value||'').trim())addItem(f.adding);
   readForm();const qi=$('#qIn');if(qi&&qi.value!==f.quick)onQuick(false);
-  let qn=null;{const q=String(f.quick||'').trim();if(q&&!f.edit&&!f.pend&&f.pi<0&&f.type!=='note'&&!parseLocal(q).length&&q.replace(/凌晨|早上|上午|中午|下午|傍晚|晚上|睡前|今天|昨天|吃了?|喝了?|餵了?|[\s，。、]/g,'').replace(/^(乾乾|乾糧|飼料|點心|零食|凍乾|肉泥|肉條|零嘴|罐罐|罐頭|主食罐|餐包|濕食|溼食|水|體重)$/,'')&&!formToEntry(f,true)){qn={date:f.date,time:f.time||hm(new Date()),cat:S.cat,type:'note',src:'打字',text:[q,String(f.text||'').trim()].filter(Boolean).join('；')};if(!(f.cart&&f.cart.length)){f.type='note';f.text=qn.text}}}
+  const p0=dayStats(f.date).pct||0;let qn=null;{const q=String(f.quick||'').trim();if(q&&!f.edit&&!f.pend&&f.pi<0&&f.type!=='note'&&!parseLocal(q).length&&q.replace(/凌晨|早上|上午|中午|下午|傍晚|晚上|睡前|今天|昨天|吃了?|喝了?|餵了?|[\s，。、]/g,'').replace(/^(乾乾|乾糧|飼料|點心|零食|凍乾|肉泥|肉條|零嘴|罐罐|罐頭|主食罐|餐包|濕食|溼食|水|體重)$/,'')&&!formToEntry(f,true)){qn={date:f.date,time:f.time||hm(new Date()),cat:S.cat,type:'note',src:'打字',text:[q,String(f.text||'').trim()].filter(Boolean).join('；')};if(!(f.cart&&f.cart.length)){f.type='note';f.text=qn.text}}}
   if(f.pend&&f.pi<0){const on=f.pend.filter(x=>x._on);if(!on.length)return ferr('沒有勾選任何一筆');f.saving=1;
     const img=f.img?await small(f.img):null;on.forEach((x,i)=>{const y=Object.assign({},x);if(y.type==='food'&&!foodOf(y.food)){const fo=matchFood(y.brand,y.kind)||newFood(y.kind||'乾乾',y.brand||(y.kind||'乾乾')+'（未指定牌子）');y.food=fo.id;y.brand=foodLabel(fo);y.kpg=kpgOf(y.kind,fo)}commit(y,i===0?img:null)});
-    save();soonSync();const d=on[0].date;closeSheet();S.day=d;render();toast('已存 '+on.length+' 筆');return}
+    save();soonSync();const d=on[0].date;closeSheet();S.day=d;render();savedFx(on,p0);toast('已存 '+on.length+' 筆');return}
   if(!f.edit&&f.pi<0&&f.cart&&f.cart.length){const cur=formToEntry(f,true)||qn;const all=f.cart.concat(cur?[cur]:[]);f.saving=1;const img=f.img?await small(f.img):null;
-    all.forEach((x,i)=>{const y=Object.assign({},x);y.date=f.date;y.time=f.time;commit(y,i===0?img:null)});save();soonSync();closeSheet();S.day=f.date;if(S.view==='cal'){const d=pd(f.date);S.ym=[d.getFullYear(),d.getMonth()];S.selDay=f.date}render();
+    all.forEach((x,i)=>{const y=Object.assign({},x);y.date=f.date;y.time=f.time;commit(y,i===0?img:null)});save();soonSync();closeSheet();S.day=f.date;if(S.view==='cal'){const d=pd(f.date);S.ym=[d.getFullYear(),d.getMonth()];S.selDay=f.date}render();savedFx(all,p0);
     const s=dayStats(f.date);toast('已存 '+all.length+' 項！'+dayLabel(f.date)+' '+fmt(s.kcal)+' kcal'+(s.target?'，達成 '+Math.round(s.pct)+'%':''));return}
   const e=formToEntry(f);if(!e){const m=$('#ferr');if(m&&m.textContent){toast(m.textContent);if(m.scrollIntoView)m.scrollIntoView({block:'center',behavior:'smooth'})}return}
   if(f.pi>=0){e._on=true;f.pend[f.pi]=e;f.pi=-1;return drawForm()}
   if(f.edit)e.id=f.edit;f.saving=1;const img=f.img?await small(f.img):null;if(f.noPhoto&&f.edit)e.photo='';commit(e,img);save();soonSync();
-  const back=f.back;closeSheet();if(!back){S.day=e.date;if(S.view==='cal'){const d=pd(e.date);S.ym=[d.getFullYear(),d.getMonth()];S.selDay=e.date}}render();
+  const back=f.back;closeSheet();if(!back){S.day=e.date;if(S.view==='cal'){const d=pd(e.date);S.ym=[d.getFullYear(),d.getMonth()];S.selDay=e.date}}render();if(!f.edit)savedFx([e],p0);
   const s=dayStats(e.date);
   toast((f.edit?'已修改':qn?'記下了，先存成備註':'記下了')+(e.type==='food'?'！'+dayLabel(e.date)+' '+fmt(s.kcal)+' kcal'+(s.target?'，達成 '+Math.round(s.pct)+'%':''):e.type==='water'?'！'+dayLabel(e.date)+'喝了 '+fmt(s.water)+' ml':''))}
 function small(b64){return new Promise(res=>{const im=new Image();setTimeout(()=>res(b64),4000);im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72).split(',')[1])};im.onerror=()=>res(b64);im.src='data:image/jpeg;base64,'+b64})}
@@ -2353,7 +2387,7 @@ const caOk=()=>parseFloat(String(S.recvVer||'').replace(/^v/i,''))>=7.1;
 function foodOut(f){if(caOk()||f.ca==null||f.ca===''||f.del)return f;const o=Object.assign({},f);delete o.ca;o.note='鈣 '+f.ca+'%'+(f.note?'；'+f.note:'');return o}
 function foodIn(f){const m=/^鈣 ([\d.]+)%(?:；|$)/.exec(f.note||'');if(m){if(f.ca==null||f.ca==='')f.ca=parseFloat(m[1]);f.note=f.note.slice(m[0].length)}if(f.ca==null)f.ca='';return f}
 let ptrAt=0;document.addEventListener('pointerdown',()=>{ptrAt=Date.now()},{capture:true,passive:true});['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{ptrAt=ptrAt?Date.now()-2600:0},{capture:true,passive:true}));
-function afterTap(fn){if(Date.now()-ptrAt<3000)setTimeout(()=>afterTap(fn),150);else fn()}
+function afterTap(fn){if(catTrick.busy||Date.now()-ptrAt<3000)setTimeout(()=>afterTap(fn),150);else fn()}
 function typingNow(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|file)$/.test(a.type))}
 async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if(syncing){again=true;return}syncing=true;updDot('busy');
   try{
@@ -2399,6 +2433,8 @@ document.querySelector('main').addEventListener('click',e=>{
   m.addEventListener('touchend',e=>{if(inlEl()||S.view==='stat'||S.view==='food'||S.view==='med')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ymd(new Date());if(S.dayWas&&S.dayWas!==t&&S.day===S.dayWas){S.day=t;render()}S.dayWas=t;sync(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn())sync(false)},180000);
+/* 跨年：12/31、1/1 每天第一次打開灑一次彩帶 */
+{const k=ymd(new Date());if(/-(12-31|01-01)$/.test(k)&&LS.get('party')!==k){LS.set('party',k);setTimeout(fxParty,2300)}}
 /* iPhone 鍵盤收起後，畫面偶爾停在被推上去的位置，按鈕看到的和按到的會差一截 */
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;const v=window.visualViewport;if(window.scrollY||(v&&v.offsetTop&&v.scale===1))window.scrollTo(0,0)},150));
 S.dayWas=S.day;render();updDot('');
