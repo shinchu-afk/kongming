@@ -1201,6 +1201,11 @@ main{background:var(--bg)}
 .sver{white-space:normal!important;overflow-wrap:anywhere}
 @media (max-width:360px){#fbBox .pills.three button{padding-inline:2px!important;font-size:14px}.im{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
+/* ---- v7.7 版本紀錄 ---- */
+.vrow{border-top:1px solid var(--line)}.vrow:first-child{border:0}.vrow>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto 14px;gap:8px;align-items:baseline;width:100%;padding:12px 0;text-align:start;background:none;border:0;color:var(--ink)}.vrow b{font-size:15px;font-variant-numeric:tabular-nums}.vrow>button span{font-size:15px;overflow-wrap:anywhere}.vrow em{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.vrow>button>i{font-style:normal;color:var(--mute);transition:transform .2s;justify-self:center}.vrow>button[aria-expanded=true]>i{transform:rotate(90deg)}
+.vli{list-style:none;margin:0;padding:0 0 12px}.vli li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:4px 0;font-size:15px;line-height:1.6}.vli i{font-style:normal;font-size:12px;font-weight:700;line-height:20px;height:20px;margin-top:2px;border-radius:6px;text-align:center;background:var(--soft);color:var(--ink);align-self:start}.vli i.k0{background:var(--key);color:var(--key-ink)}.vli i.k2{background:color-mix(in srgb,var(--inc) 16%,transparent);color:var(--inc)}
+.vnew{margin-bottom:14px}.vnew>b{font-size:17px}.vnew ul{list-style:none;margin:8px 0 12px;padding:0;font-size:15px;line-height:1.8}.vnew i{font-style:normal;color:var(--mute);margin-inline-end:10px;font-variant-numeric:tabular-nums}.vnew .acts{margin:0}:root #foot{cursor:pointer;pointer-events:auto}
+
 </style>
 </head>
 <body>
@@ -1231,7 +1236,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.6', BUILD='2026-12-28 15:47';
+const APPVER='v7.7', BUILD='2026-12-28 16:57';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1489,7 +1494,7 @@ function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(
   if(s.weight||s.note.length)h+='<div class="tile w">'+(s.weight?'<div class="t">'+GI.scale+'體重</div><div class="v">'+kg2(s.weight)+' <small>kg</small></div>':'')+(s.note.length?'<div class="t" style="margin-top:'+(s.weight?'12px':'0')+'">'+GI.note+'備註</div>'+s.note.map(n=>'<div class="s" style="color:var(--ink);white-space:normal">'+esc(n.text)+'</div>').join(''):'')+'</div>';
   return h+'</div>'}
 function renderToday(){const d=S.day;const L=dayList(d);
-  $('#pToday').innerHTML='<div class="tcl">'+catHero(d)+summaryHTML(d)+'</div><div class="tcr"><div class="dh"><span class="'+(d===ymd(new Date())?'t':'')+'">'+dayLabel(d)+'的記錄</span><small>'+L.length+' 筆</small></div>'+
+  $('#pToday').innerHTML='<div class="tcl">'+(d===ymd(new Date())?verCard():'')+catHero(d)+summaryHTML(d)+'</div><div class="tcr"><div class="dh"><span class="'+(d===ymd(new Date())?'t':'')+'">'+dayLabel(d)+'的記錄</span><small>'+L.length+' 筆</small></div>'+
     (L.length?'<div class="rows">'+L.map(itemHtml).join('')+'</div>':'<div class="empty">還沒有記錄<br>按「記一筆」打字、拍照或截圖<br>按麥克風用說的，例如「乾乾 9 克、喝水 20」</div>')+'</div>';rollCat()}
 
 /* 一筆：點了原地展開／收合（同記帳） */
@@ -1948,6 +1953,7 @@ function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx"
   if(!netOn)h+=grp('cloud','雲端試算表','',cloudHtml());
   h+=grp('data','資料','','<div class="acts"><button class="btn" id="xall">匯出 Excel</button><button class="btn" id="csv">匯出 CSV</button></div><div class="small">Excel 有每日記錄、血檢、看診、食物四張表。</div>');h+=setExtra();
   if(netOn)h+=grp('net','連線','','<button class="frow quiet" id="stNetRow" aria-expanded="'+(focus==='cloud')+'"><span>已連上「'+esc(WEB?(WEB.name||S.sheetName||'試算表'):(S.sheetName||'試算表'))+'」'+(S.gemini?'・AI 可用':'')+(S.recvVer?'・接收程式 '+esc(S.recvVer):'')+'</span><i>›</i></button><div id="stNetBox" class="fbox2"'+(focus==='cloud'?'':' hidden')+'>'+cloudHtml()+'</div>');
+  h+=grp('ver','版本紀錄','每一版改了什麼，點一版可以展開。','<div>'+verHtml()+'</div>');
   h+='<div class="sver">健康多多 '+APPVER+'（'+BUILD+'）'+(S.lastSync?'・上次同步 '+new Date(S.lastSync).toLocaleString('zh-TW',{hour12:false}):'')+'</div>';
   const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sgrp[data-k="'+focus+'"]')||s.querySelector('#stNetRow');if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
 function nrow(path,label,u){const [a,b]=path.split('.');return '<div class="nrow"><span>'+label+'</span><input class="inp" inputmode="decimal" data-meta="'+path+'" value="'+esc(S.meta[a][b])+'"><i>'+u+'</i></div>'}
@@ -2749,6 +2755,82 @@ function exportSheets(){const o=[{name:'每日記錄',rows:dayRows(),w:[13,8,10,
   const labs=S.entries.filter(e=>!e.del&&e.type==='lab').sort((a,b)=>a.date.localeCompare(b.date));if(labs.length){const G=labRows(labs).flatMap(g=>g.rows).filter(r=>labs.some(e=>r.get(e)));o.push({name:'血檢',rows:[['日期','貓咪','醫院'].concat(G.map(r=>(r.zh?r.zh+' ':'')+r.n),['備註'])].concat(labs.map(e=>[e.date,catName(catOfE(e)),e.clinic||''].concat(G.map(r=>{const x=r.get(e);return x?x.v:''}),[e.text||'']))),w:[13,10,16]})}
   const v=S.entries.filter(e=>!e.del&&e.type==='vet').sort((a,b)=>a.date.localeCompare(b.date));if(v.length)o.push({name:'看診',rows:[['日期','貓咪','醫院','看診症狀','檢查項目','診斷','治療','醫囑','備註']].concat(v.map(e=>[e.date,catName(catOfE(e)),e.clinic||'',e.symptom||'',e.tests||'',e.dx||'',e.drugs||'',e.advice||'',e.text||''])),w:[13,10,16,28,20,24,28,30,24]});
   o.push({name:'食物',rows:[['品牌','口味','種類','成分','熱量 kcal/100g','蛋白質 %','脂肪 %','磷 %','鈣 %','鈉 %','水份 %','容量 g','備註']].concat(S.foods.slice().sort(fCmp).map(f=>[f.brand,f.flavor||'',f.kind,f.ingr||''].concat(['kcal100','protein','fat','phos','ca','na','moist','size'].map(k=>{const x=n_(f[k]);return x==null?'':x}),[f.note||'']))),w:[22,18,8,30]});return o}
+
+/* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
+   [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
+const VLOG=[
+['v7.7','2026/12/28 16:57','版本紀錄',[['新','「設定」最下面多了版本紀錄，看得到每一版改了什麼'],['新','更新後第一次打開，「今日」會說這次改了哪些'],['新','點畫面最下面那行版本號，也會打開版本紀錄']]],
+['v7.6','2026/12/28 15:47','牠肯吃什麼、搬舊紀錄',[['新','記食物時可以選吃了多少：吃光、大半、一半、幾口、沒吃'],['新','打字也看得懂，例如「罐罐 40 克吃一半」「剩一半」'],['新','「食物」最上面多了「牠肯吃什麼」：每款平均吃幾成，旁邊標磷'],['新','連續吃不到一半，「健康觀察」會提醒問醫生'],['新','「設定」可以自己加欄位，例如皮下點滴、血壓、眼藥水'],['新','「設定」可以把以前的 Excel 或 CSV 搬進來，先看結果再存，也可以整批拿掉'],['新','「設定」可以匯出 Excel：每日記錄、血檢、看診、食物'],['新','「設定」可以寫下想改什麼']]],
+['v7.5','2026/12/28 15:38','回診摘要、狀況追蹤',[['新','「醫療」多了「回診」：近況、血檢變化、看診紀錄整理成一頁，可以複製給醫生'],['新','「回診」可以自己加想問醫生的問題'],['新','「健康觀察」多了「正在追蹤」：腎臟、腸胃、牙齒，可以關掉'],['新','「健康觀察」多了「什麼狀況要馬上就醫」，可以先填醫院電話'],['改','「趨勢」可以只看一種狀況、選看多久，也會寫上次和這次差多少'],['改','檢驗單照片留大一點的圖，字比較清楚']]],
+['v7.4','2026/12/28 00:53','健康觀察',[['新','「醫療」多了「健康觀察」：把症狀、醫囑、血檢、吃喝和便便尿尿放在一起看'],['新','每一項都寫依據、出處，和可以問醫生的話'],['新','有要先問醫生的事，「今日」會提醒']]],
+['v7.3','2026/12/28 00:07','多多會動了',[['新','點多多會輪流翻滾、跳一下、伸懶腰、躲貓貓、撒嬌'],['新','記吃的或喝的，小魚、飼料或水滴會飛到牠嘴邊'],['新','熱量達標和跨年時會灑彩帶']]],
+['v7.2','2026/12/27 22:23','按一次就能存',[['修','打完字要按好幾次才存得進去'],['修','打字打到一半，畫面不會再把字洗掉'],['改','看不懂的字會先存成備註，不會不見']]],
+['v7.1','2026/12/27 22:06','沒有便便、沒有尿尿',[['新','便便和尿尿的量可以選「沒有」'],['新','食物多了「鈣」和「備注」'],['改','iPhone 畫面最下面空的那一條改成同一個底色']]],
+['v7.0','2026/12/24 18:02','點多多再滾一次',[['新','點多多，牠會再滾一次'],['改','影子照原本照片的光線重做']]],
+['v6.9','2026/12/24 17:58','多多的影子',[['改','拿掉身體正下方的影子，只留腳掌貼地']]],
+['v6.8','2026/12/24 17:55','多多滾進來',[['新','打開時，多多會從左邊滾進來坐好'],['改','多多坐進卡片裡，影子貼著地']]],
+['v6.6','2026/12/24 17:48','照片調亮',[['改','多多的照片調亮，手機圖示一起換']]],
+['v6.5','2026/12/24 17:44','換成多多的真照片',[['改','「今日」換成多多全身的照片，坐在熱量卡片上'],['改','手機圖示換成多多']]],
+['v6.4','2026/12/24 17:15','新的大頭照',[['改','換成另一張多多的大頭照']]],
+['v6.3','2026/12/24 17:13','圓形大頭照',[['改','多多的照片改成圓形大頭照']]],
+['v6.2','2026/12/24 17:06','多多上畫面',[['新','「今日」放上多多的照片'],['改','「統計」的便便和尿尿合成一張圖']]],
+['v6.1','2026/12/24 16:53','便便尿尿憑感覺記',[['改','便便尿尿不用算次數，改選多少、有沒有異常'],['新','「今日」可以按一下記「都正常」']]],
+['v6.0','2026/12/24 16:38','電腦也好用',[['新','電腦和平板有自己的版面：左邊選單、右邊兩欄'],['改','每一頁的字級、卡片和按鈕重新整理，比較好懂']]],
+['v5.0','2026/12/24 15:37','體重',[['新','「記一筆」可以記體重']]],
+['v4.9','2026/12/24 15:31','趨勢圖日期',[['修','趨勢圖的日期疊在一起、最右邊被切掉']]],
+['v4.8','2026/12/24 15:16','血檢報告好幾頁',[['新','血檢報告可以一次選好幾張，同一天會合成一筆']]],
+['v4.7','2026/12/24 14:40','月曆的今天',[['改','月曆紅框改成標今天']]],
+['v4.6','2026/12/24 14:38','原地修改',[['改','月曆明細、今日的醫療紀錄、檢驗表的日期，點了直接在原地修改']]],
+['v4.5','2026/12/24 14:26','記帳原地修改',[['改','「每月花費」裡的修改不會再跳到別頁']]],
+['v4.4','2026/12/24 14:16','血檢分類',[['改','血檢項目分成 11 類，附上參考區間']]],
+['v4.3','2026/12/24 12:29','記帳顏色',[['改','記帳清單只有分類有顏色，品牌用粗黑字'],['修','手機上每天明細上方的數字被切掉']]],
+['v4.2','2026/12/24 12:25','結帳',[['改','結帳畫面拿掉「說明」欄']]],
+['v4.1','2026/12/24 12:22','記帳品項',[['改','記帳清單每筆加回品項']]],
+['v4.0','2026/12/24 12:08','看醫生',[['新','看醫生多了「診斷」'],['改','「藥物」改叫「治療」，卡片依序是時間地點、症狀、治療'],['改','血檢項目分類排好']]],
+['v3.9','2026/12/23 18:27','每天明細',[['新','月曆點開某一天，看得到醫療、日常和消費'],['新','「每月花費」點一下，展開當月明細']]],
+['v3.8','2026/12/23 18:05','記帳',[['改','記帳分類有顏色，代墊只算還沒結的'],['修','記帳有時讀不到資料']]],
+['v3.7','2026/12/23 17:47','更新提醒',[['新','有新版時，畫面下方會提醒，點一下就更新']]],
+['v3.6','2026/12/23 17:42','一次結帳',[['新','收到還款可以一次結好幾筆代墊，從最早的開始勾']]],
+['v3.5','2026/12/23 17:32','記帳日期',[['改','記帳日期加上年份，還沒結的代墊會顯示金額']]],
+['v3.4','2026/12/23 17:22','月曆格子',[['改','月曆每格顯示看醫生、熱量、喝水和消費']]],
+['v3.3','2026/12/23 17:14','多多記帳',[['新','多了「記帳」：清單、統計、發票照片']]],
+['v3.2','2026/12/23 16:35','食物排序',[['新','食物可以調順序，「記一筆」的牌子照這個順序排']]],
+['v3.1','2026/12/23 16:31','改名',[['改','名字從「貓咪日常」改成「健康多多」']]],
+['v3.0','2026/12/23 16:27','醫療備註',[['新','檢驗表下面可以寫每一年的備註'],['改','醫療的文字框會自動換行、變高']]],
+['v2.9','2026/12/23 16:14','檢驗表',[['新','「醫療」多了「檢驗表」，歷次血檢排成一張表']]],
+['v2.8','2026/12/23 15:33','畫面順一點',[['改','新增和修改用同一個畫面，展開和收合會滑動']]],
+['v2.7','2026/12/23 15:28','月曆',[['改','月曆點開的當天視窗變高'],['修','Android 手機的農曆顯示不對']]],
+['v2.6','2026/12/23 15:20','趨勢',[['改','「醫療」分成清單和趨勢兩頁']]],
+['v2.5','2026/12/23 15:12','磷',[['新','食物卡片多了每 100 kcal 的磷']]],
+['v2.4','2026/12/23 14:56','醫療',[['新','多了「醫療」：看醫生紀錄、血檢趨勢圖，也能用截圖建檔']]],
+['v2.3','2026/12/23 14:47','點心',[['新','食物多了「點心」'],['改','「記一筆」的按鈕點了就直接展開']]],
+['v2.2','2026/12/23 14:29','時間',[['改','每筆記錄用時間當標題']]],
+['v2.1','2026/12/23 14:28','一次記好幾項',[['新','「記一筆」可以一次記好幾項']]],
+['v2.0','2026/12/23 14:22','設定',[['改','設定重新分組，單位和熱量放在同一張表']]],
+['v1.9','2026/12/23 14:18','修改食物',[['修','食物資料可以直接修改，邊打邊存']]],
+['v1.8','2026/12/23 14:11','鈉',[['新','食物成分表多了鈉']]],
+['v1.7','2026/12/23 14:08','食物資料庫',[['新','多了「食物」：成分、乾物比，也能用截圖建檔']]],
+['v1.6','2026/12/23 14:00','月曆',[['改','月曆格子直接寫熱量和喝水']]],
+['v1.5','2026/12/23 13:55','天空藍',[['新','多了天空藍的外觀，也是一開始的樣子']]],
+['v1.4','2026/12/23 13:53','時間',[['改','時間只選整點和半點']]],
+['v1.3','2026/12/23 13:48','食物清單',[['修','食物清單的箭頭太大，擠掉名字']]],
+['v1.2','2026/12/23 13:26','設定',[['改','設定每一塊都直接攤開']]],
+['v1.1','2026/12/23 13:02','多種記法',[['新','可以打字、用說的、拍照或截圖來記']]],
+['v1.0','2026/12/23 12:46','第一版',[['新','記吃的、喝水、便便尿尿、藥物和異常，資料存在 Google 試算表']]]
+];
+const VK={'新':'新增','改':'調整','修':'修好'};
+const vItems=x=>'<ul class="vli">'+x[3].map(([k,t])=>'<li><i class="k'+'新改修'.indexOf(k)+'">'+VK[k]+'</i><span>'+esc(t)+'</span></li>').join('')+'</ul>';
+/* 設定最下面：最新一版直接看得到，舊的點了原地展開；先列十版 */
+function verHtml(){const n=S.vAll?VLOG.length:10,D=x=>esc(x[1].replace(/^2026\//,''));return '<div class="vlg">'+VLOG.slice(0,n).map((x,i)=>'<div class="vrow"><button data-vtog="1" aria-expanded="'+(i===0)+'"><b>'+x[0]+'</b><span>'+esc(x[2])+'</span><em>'+D(x)+'</em><i>›</i></button><div class="vbd"'+(i?' hidden':'')+'>'+vItems(x)+'</div></div>').join('')+'</div>'+(n<VLOG.length?'<button class="lnk" data-vall="1">看更早的（還有 '+(VLOG.length-n)+' 版）</button>':'')}
+/* 更新後第一次打開，在「今日」說一次；每支手機各記各的 */
+function verNew(){const s=S.cfg.seenVer;if(s===APPVER)return [];const i=s?VLOG.findIndex(x=>x[0]===s):-1;return VLOG.slice(0,i>0?Math.min(i,3):i===0?0:3)}
+function verSeen(){S.cfg.seenVer=APPVER;save()}
+function verCard(){if(!S.cfg.seenVer&&!S.entries.length){S.cfg.seenVer=APPVER;return ''}const L=verNew();if(!L.length)return '';return '<div class="card vnew"><b>更新到 '+APPVER+' 了</b><ul>'+L.map(x=>'<li><i>'+x[0]+'</i>'+esc(x[2])+'</li>').join('')+'</ul><div class="acts"><button class="btn p" data-vgo="1">看改了什麼</button><button class="btn" data-vok="1">知道了</button></div></div>'}
+document.addEventListener('click',ev=>{const T=ev.target;if(!T.closest)return;if(T.closest('#foot')){verSeen();openSettings('ver');return}
+  const b=T.closest('[data-vtog],[data-vall],[data-vgo],[data-vok]');if(!b)return;const d=b.dataset;
+  if(d.vtog){const x=b.nextElementSibling,o=x.hidden;b.setAttribute('aria-expanded',o);o?slideOpen(x):slideClose(x);return}
+  if(d.vall){S.vAll=1;const g=b.closest('.sgrp');b.previousElementSibling.outerHTML=verHtml();b.remove();S.vAll=0;return}
+  verSeen();const c=b.closest('.vnew');if(c)c.remove();if(d.vgo)openSettings('ver')});
 
 function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').slice().reverse(),vets=L.filter(e=>e.type==='vet');
   const tab=S.mtab||'obs';let h='<div class="seg mseg">'+[['obs','健康觀察'],['visit','回診'],['list','清單'],['trend','趨勢'],['grid','檢驗表']].map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
