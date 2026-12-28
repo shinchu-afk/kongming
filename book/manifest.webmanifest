@@ -1,0 +1,1 @@
+{"name": "我的記帳", "short_name": "我的記帳", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#c2e1ff", "theme_color": "#c2e1ff", "lang": "zh-Hant", "icons": [{"src": "icon.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
