@@ -488,6 +488,8 @@ textarea.inp{min-height:52px;resize:none}
 :root[data-style=sky] .dhd{border-color:var(--line)}:root[data-style=sky] .dhd::after{background:var(--key)}:root[data-style=sky] .dbig{color:#123a5e;font-size:56px;font-weight:600}
 :root[data-style=sky] .dyadd button{background:var(--key);color:#fff;border:0;border-radius:14px;letter-spacing:0;font-weight:700}:root[data-style=sky] .dyadd .nv{background:var(--soft);color:var(--ink)}
 @media(min-width:700px){:root[data-style=sky] .pane{padding-left:max(24px,calc((100% - 760px)/2));padding-right:max(24px,calc((100% - 760px)/2))}:root[data-style=sky] #nav{padding-left:calc((100% - 520px)/2);padding-right:calc((100% - 520px)/2)}}
+.lg{display:block;pointer-events:auto;font-size:11px}.lg a{color:inherit;text-decoration:underline;text-underline-offset:2px;padding:4px 2px}.lg2{text-align:center}.lg2 a{color:inherit}
+:root[data-style=sky] .lg{display:inline}:root[data-style=sky] .lg::before{content:'　'}
 </style>
 </head>
 <body>
@@ -511,7 +513,7 @@ textarea.inp{min-height:52px;resize:none}
   <button id="mic" aria-label="用說的記帳"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button id="fab" aria-label="記一筆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="fabt">記一筆</span></button>
 </main>
-<footer id="foot"></footer>
+<footer id="foot"><span id="fv"></span><span class="lg"><a href="privacy.html">隱私權</a>・<a href="terms.html">條款</a></span></footer>
 </div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -520,7 +522,7 @@ textarea.inp{min-height:52px;resize:none}
 <script src="config.js"></script>
 <script>
 'use strict';
-const APPVER='v3.0 測試2', BUILD='2026-12-28 14:58';
+const APPVER='v3.0 測試3', BUILD='2026-12-28 15:18';
 const AB=null; // 這一版只有網頁版（Google 不准在 APP 內嵌的網頁登入）
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1099,7 +1101,7 @@ async function sync(quiet){
 function setupHint(){if(!CFG.clientId){showBar('試用中：還沒設定 Google 登入，帳只存在這支手機。','',()=>{});return}showBar('帳目前只存在這支手機，換手機或清資料就會不見。','用 Google 登入',()=>openWelcome())}
 function showBar(t,b,fn){$('#barTx').textContent=t;$('#barBtn').textContent=b;$('#barBtn').onclick=fn;$('#bar').classList.add('on')}
 function hideBar(){$('#bar').classList.remove('on')}
-function foot(){const q=S.queue.length;$('#foot').textContent=APPVER+' · '+BUILD.slice(5)+(cloudOn()?(q?' · '+q+' 筆待傳':S.lastSync?' · 同步 '+new Date(S.lastSync).toTimeString().slice(0,5):''):' · 只存手機')}
+function foot(){const q=S.queue.length;$('#fv').textContent=APPVER+' · '+BUILD.slice(5)+(cloudOn()?(q?' · '+q+' 筆待傳':S.lastSync?' · 同步 '+new Date(S.lastSync).toTimeString().slice(0,5):''):' · 只存手機')}
 
 /* ---------- 畫面 ---------- */
 function monthKey(){return S.ym[0]+'-'+pad(S.ym[1]+1)}
@@ -1403,7 +1405,7 @@ function openWelcome(){
     s.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wOut')go(u);if(b.id==='wCopy'){b.textContent=await copyTxt(u)?'已複製':'請長按上面的網址複製'}};return}
   const s=openSheet('<div class="grab"></div><div class="wel"><h2>我的記帳</h2><p>帳會存在<b>你自己的</b> Google 雲端硬碟，做這個 APP 的人看不到。</p>'+gBtn('用 Google 登入')+
     '<ol class="fsteps"><li>選你的 Google 帳號。</li><li>Google 問可不可以，按「繼續」或「允許」。</li><li>自動回到這裡，就能記第一筆。</li></ol>'+
-    '<p class="small">這個 APP 只碰得到它自己建立的記帳本，看不到你雲端裡的其他檔案，也看不到信件和照片。</p><button class="lnk" id="wSkip">先不登入，直接試記</button></div>');
+    '<p class="small">這個 APP 只碰得到它自己建立的記帳本，看不到你雲端裡的其他檔案，也看不到信件和照片。</p><button class="lnk" id="wSkip">先不登入，直接試記</button><p class="small lg2"><a href="privacy.html">隱私權政策</a>・<a href="terms.html">服務條款</a></p></div>');
   s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='gLogin')login({});if(b.id==='wSkip'){LS.set('welcomed',true);closeSheet();setupHint()}}}
 /* 邀請（主要負責人 → 家人） */
 function openJoin(){const j=LS.get('inv_join',null);if(!j)return;
