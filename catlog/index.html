@@ -1253,7 +1253,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.10', BUILD='2026-12-29 16:31';
+const APPVER='v7.11', BUILD='2026-12-29 17:04';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1977,7 +1977,7 @@ function openSettings(focus){let h='<div class="etb"><button class="etx" id="sx"
 function nrow(path,label,u){const [a,b]=path.split('.');return '<div class="nrow"><span>'+label+'</span><input class="inp" inputmode="decimal" data-meta="'+path+'" value="'+esc(S.meta[a][b])+'"><i>'+u+'</i></div>'}
 function catRows(){return S.meta.cats.map(c=>'<div class="crow"><label class="fld"><span>名字</span><input class="inp" data-cat="'+c.id+'" data-f="name" value="'+esc(c.name)+'"></label><label class="fld"><span>熱量目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="target" value="'+esc(c.target)+'"></label><label class="fld"><span>喝水目標</span><input class="inp" inputmode="decimal" data-cat="'+c.id+'" data-f="water" value="'+esc(c.water||0)+'"></label>'+(S.meta.cats.length>1?'<button class="x" data-catdel="'+c.id+'" aria-label="刪除">×</button>':'<span></span>')+'</div>'+mealRow(c)).join('')}
 function cloudHtml(){if(WEB)return '<div class="srow">已連上「'+esc(WEB.name||S.sheetName||'試算表')+'」<span>'+(S.sheetUrl?'<button class="lnk" id="openSheetBtn">打開試算表</button>':'')+'</span></div><div class="small">每筆記錄都會存進試算表，換手機也不會不見。</div><div class="acts"><button class="btn" id="syncNow">立即同步</button></div>';
-  return '<div class="small">貼上試算表的部署網址（https://script.google.com/macros/s/…/exec）。設定步驟在「設定步驟（給逸君）」。</div><input class="inp" id="curl" value="'+esc(S.cfg.url||'')+'" placeholder="https://script.google.com/macros/s/…/exec" style="margin:6px 0">'+
+  return '<div class="small">貼上試算表的部署網址（https://script.google.com/macros/s/…/exec）。設定步驟在給 18 歲美少女的那份「設定步驟」。</div><input class="inp" id="curl" value="'+esc(S.cfg.url||'')+'" placeholder="https://script.google.com/macros/s/…/exec" style="margin:6px 0">'+
     '<div class="acts"><button class="btn p" id="csave">儲存並連線</button>'+(cloudOn()?'<button class="btn" id="syncNow">立即同步</button>':'')+'</div>'+(S.sheetUrl?'<button class="lnk" id="openSheetBtn">打開試算表</button>':'')+
     (cloudOn()?'<button class="lnk" id="coff" style="color:var(--sun);display:block">中斷連線（資料留在這支手機）</button>':'')+'<div class="err" id="cerr">'+esc(S.lastErr||'')+'</div>'}
 function accSettings(s,focus){s.querySelectorAll('.sec[data-k]').forEach(sec=>{const k=sec.dataset.k;const acc=document.createElement('div');acc.className='acc';acc.dataset.k=k;
@@ -2784,7 +2784,7 @@ function exportSheets(){const o=[{name:'每日記錄',rows:dayRows(),w:[13,8,10,
 
 /* ================= v7.9：一天吃幾餐 =================
    每隻貓自己設定（cat.ml＝[[從哪天開始,[時間…]]…]，改了只影響當天以後）。
-   和熱量一樣算當天 00:00～24:00。時間只是參考（逸君：時間不用很嚴苛），有記到乾乾或罐罐就算一餐。 */
+   和熱量一樣算當天 00:00～24:00。時間只是參考（時間不用很嚴苛），有記到乾乾或罐罐就算一餐。 */
 const MDEF=['00:00','06:00','11:00','15:00','19:00'],MGAP=60;
 const MSET={1:['08:00'],2:['08:00','20:00'],3:['08:00','14:00','20:00'],4:['06:00','12:00','18:00','23:00'],5:MDEF,6:['00:00','06:00','10:00','14:00','18:00','21:00'],7:['00:00','06:00','09:00','12:00','15:00','18:00','21:00'],8:['00:00','03:00','06:00','09:00','12:00','15:00','18:00','21:00']};
 const mMin=t=>+t.slice(0,2)*60+ +t.slice(3,5);
@@ -2823,6 +2823,7 @@ document.addEventListener('change',e=>{const i=e.target,D=i.dataset;if(!D||!(D.m
 /* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['v7.11','2026/12/29 17:08','稱呼改成 18 歲美少女',[['改','「設定」裡的稱呼改成 18 歲美少女']]],
 ['v7.10','2026/12/29 16:35','喝水和食物水分分開',[['改','「健康觀察」和「回診」的喝水只算喝的，食物水分自己一行，不再加在一起'],['改','喝水提醒改成看自己的目標，和前幾天比']]],
 ['v7.9','2026/12/29 16:10','一天吃幾餐',[['新','「設定」可以設一天目標幾餐，時間只當參考'],['新','「今日」會顯示吃了幾餐、還差幾餐'],['改','「今天的記錄」每一餐收成一行，寫第幾餐、吃了什麼、幾 kcal，點一下才展開'],['新','「月曆」每天有小點點，「統計」看得到每天吃幾餐']]],
 ['v7.8','2026/12/29 16:00','打的數字不會再變',[['修','邊打邊存的時候，食物成分的數字會少掉或變成別的'],['修','剛記下的帳馬上再改，修改會不見'],['改','注音鍵盤打的全形數字也看得懂；看不懂時留著原本的，不會變成 0'],['改','「食物」最上面的「牠肯吃什麼」拿掉了']]],
