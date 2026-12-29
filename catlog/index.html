@@ -1253,7 +1253,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.9', BUILD='2026-12-29 16:07';
+const APPVER='v7.10', BUILD='2026-12-29 16:31';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -2330,13 +2330,16 @@ function healthObs(){const T=ymd(new Date()),O=[],add=(lv,t,d,todo,basis,src,ask
     if(dl>=5)add(dl>=10?'r':'y','體重少了 '+Math.round(dl)+'%',mdS(mx[0])+' '+mx[1]+' kg → '+mdS(W[0][0])+' '+kg+' kg。',dl>=10?'少 10% 以上算明顯變瘦，請聯絡醫生。':'每週量一次，再往下掉就問醫生。',b,['wt'],'體重一直掉，要查什麼？');
     else if(up>=10)add('y','體重多了 '+Math.round(up)+'%',mdS(mn[0])+' '+mn[1]+' kg → '+mdS(W[0][0])+' '+kg+' kg。','回診時問醫生理想體重是多少。',b,[],'理想體重和每天熱量應該是多少？');
     else add('g','體重變化不大',mdS(W[0][0])+' '+kg+' kg，半年內 '+Math.min(mn[1],kg)+'–'+Math.max(mx[1],kg)+' kg。','',b,[])}}
-  /* 水：喝的＋食物裡的 */
+  /* 喝水 */
   const wd=DS.filter(x=>x[2]>0&&x[2]<=7&&x[1].kcal>0&&x[1].water>0);
   const naL=labs[0]&&labs[0].ext&&Object.entries(labs[0].ext).find(([k,o])=>/^NA$/i.test(k)&&extFlag(k,o)==='↑'),nab=naL?[mdS(labs[0].date)+' 血檢：鈉 '+naL[1].v+'↑']:[];
-  if(kg&&wd.length>=2){const tot=x=>x[1].water+x[1].moist,av=wd.reduce((s,x)=>s+tot(x),0)/wd.length,pk=av/kg,dk=wd.reduce((s,x)=>s+x[1].water,0)/wd.length/kg,b=wd.slice(0,5).reverse().map(x=>mdS(x[0])+'：喝 '+fmt(x[1].water)+' ＋ 食物 '+Math.round(x[1].moist)+' ＝ '+Math.round(tot(x))+' ml');
+  // 喝的水和食物水分分開看，不加在一起（她 12/29 要求）
+  if(wd.length>=2){const W=wd.map(x=>x[1].water),M=wd.map(x=>x[1].moist),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,av=mean(W),fm=mean(M),tg=wd[0][1].wtarget,dk=kg?av/kg:0,b=wd.slice(0,5).reverse().map(x=>mdS(x[0])+'：喝 '+fmt(x[1].water)+' ml'+(x[1].moist?'；食物水分 '+Math.round(x[1].moist)+' g':''));
+    const r3=wd.length>=6?mean(W.slice(0,3)):0,old=wd.length>=6?mean(W.slice(3)):0,say='平均一天喝 '+Math.round(av)+' ml'+(tg?'，目標 '+tg+' ml':'')+'。',ask='貓一天需要的水，醫生通常連食物裡的一起看，所以喝的和食物水分兩個數字都可以拿給醫生看。',q=(nab.length?'水喝得少，上次血檢鈉也偏高，兩件事有關嗎？':'一天要喝多少水才夠？')+'需不需要打皮下點滴？';
     if(dk>100)add('y','喝水特別多','平均每公斤喝 '+Math.round(dk)+' ml。','每公斤超過 100 ml 就算喝太多，請問醫生。',b,['drink'],'喝水變多，要不要驗血驗尿？');
-    else if(pk<25)add('y','記到的水分偏少','連食物裡的水，一天大約 '+Math.round(av)+' ml。貓一天大約需要瘦體重每公斤 50 ml。','罐罐多加點水、多放幾個水碗。如果只是沒全部記到，就不用擔心。',b.concat('體重 '+kg+' kg，平均每公斤 '+Math.round(pk)+' ml',nab),['water'],(nab.length?'水喝得少，上次血檢鈉也偏高，兩件事有關嗎？':'一天要喝多少水才夠？')+'需不需要打皮下點滴？');
-    else add('g','水分還可以','連食物裡的水，一天大約 '+Math.round(av)+' ml。','',b,['water'])}
+    else if(old&&r3<old*.6)add('y','喝水比前幾天少','最近三次平均 '+Math.round(r3)+' ml，之前平均 '+Math.round(old)+' ml。','多放幾個水碗。如果只是沒全部記到，就不用擔心。',b.concat(ask,nab),['water'],q);
+    else if(tg&&av<tg*.5)add('y','喝水離目標還很多',say,'多放幾個水碗。如果只是沒全部記到，就不用擔心。目標要抓多少，可以問醫生。',b.concat(ask,nab),['water'],q);
+    else add('g','喝水還可以',say,'',b,['water'])}
   /* 便便 */
   const pn=[];for(const x of DS.filter(x=>x[1].pst&&x[1].pst.amt)){if(x[1].pst.amt===NONE)pn.push(x[0]);else break}const pb=DS.filter(x=>x[2]<4&&x[1].pst&&x[1].pst.px&&x[1].pst.px.includes('有血')),pl=DS.filter(x=>x[2]<4&&x[1].pst&&x[1].pst.px&&x[1].pst.px.includes('拉肚子'));
   if(pb.length)add('r','便便有血','','今天拍照給醫生看。',[pb.map(x=>mdS(x[0])).join('、')+' 便便記到有血'],[],'便便有血，要帶檢體過去嗎？');
@@ -2418,7 +2421,7 @@ function phosOf(D){let mg=0,g=0,all=0,k=0;D.forEach(([d,s])=>s.list.forEach(e=>{
 /* 這兩週跟這個狀況有關的平常記錄 */
 function cdNow(k){const D=cdDays(14),R=[],dl=a=>a.slice(-6).map(mdS).join('、')+(a.length>6?' 等':'');const ab=rx=>D.filter(([d,s])=>s.abn.some(e=>(e.items||[]).some(x=>rx.test(x)))).map(x=>x[0]);const E=D.filter(x=>x[1].kcal>0);
   if(k==='ckd'){const P=D.filter(x=>x[1].ust&&x[1].ust.amt),c={};P.forEach(x=>(c[x[1].ust.amt]=c[x[1].ust.amt]||[]).push(x[0]));if(P.length)R.push(['尿尿',[NONE,'少','正常','多'].filter(a=>c[a]).map(a=>a+' '+c[a].length+' 天').join('、')+'（記了 '+P.length+' 天）']);
-    const w=E.filter(x=>x[1].water>0);if(w.length)R.push(['水分','平均一天 '+Math.round(w.reduce((s,x)=>s+x[1].water+x[1].moist,0)/w.length)+' ml（連食物裡的水，'+w.length+' 天）']);
+    const w=E.filter(x=>x[1].water>0);if(w.length)R.push(['喝水','平均一天 '+Math.round(w.reduce((s,x)=>s+x[1].water,0)/w.length)+' ml（'+w.length+' 天）']);const fw=E.filter(x=>x[1].moist>0);if(fw.length)R.push(['食物水分','平均一天 '+Math.round(fw.reduce((s,x)=>s+x[1].moist,0)/fw.length)+' g（'+fw.length+' 天，另外算）']);
     const p=phosOf(E);if(p.g&&p.k)R.push(['吃到的磷','每 100 kcal 大約 '+Math.round(p.mg/p.k*100)+' mg'+(p.g/p.all<.95?'（有 '+Math.round((1-p.g/p.all)*100)+'% 的食物還沒填磷）':'')]);else if(E.length)R.push(['吃到的磷','吃的食物還沒填磷，到「食物」補上就會算'])}
   if(k==='gi'){const v=ab(/嘔吐/),n=ab(/拒食/),b=D.filter(x=>x[1].pst&&x[1].pst.bad).map(x=>x[0]);R.push(['嘔吐',v.length?v.length+' 天（'+dl(v)+'）':'沒有記到']);if(n.length)R.push(['拒食',n.length+' 天（'+dl(n)+'）']);if(D.some(x=>x[1].pst))R.push(['便便',b.length?'有異常 '+b.length+' 天（'+dl(b)+'）':'沒有記到異常']);
     if(E.length){const f=new Set();E.forEach(x=>x[1].list.forEach(e=>e.type==='food'&&f.add(e.food||e.brand)));R.push(['吃的','平均一天 '+Math.round(E.reduce((s,x)=>s+x[1].kcal,0)/E.length)+' kcal，'+f.size+' 種食物'])}}
@@ -2455,7 +2458,7 @@ function visitData(){const T=ymd(new Date()),lv=lastVisit(),k=S.vr||(lv&&dGap(lv
   const W=S.entries.filter(e=>!e.del&&catOfE(e)===S.cat&&(e.type==='weight'||e.type==='lab')&&parseFloat(e.kg)).map(e=>[e.date,Math.round(parseFloat(e.kg)*100)/100]).sort((a,b)=>b[0].localeCompare(a[0]));o.w=W;
   const wy=W.filter(x=>dGap(x[0],T)<=370);if(W.length)add('體重',W[0][1]+' kg（'+mdS(W[0][0])+'）'+(wy.length>1?'，一年內 '+Math.min(...wy.map(x=>x[1]))+'–'+Math.max(...wy.map(x=>x[1]))+' kg':''));
   const Z=Y.length?Y:E;if(Z.length)add('吃','平均一天 '+Math.round(Z.reduce((s,x)=>s+x[1].kcal,0)/Z.length)+' kcal'+(Z[0][1].target?'，目標 '+Z[0][1].target:'')+'（'+Z.length+' 天）');
-  const w=Z.filter(x=>x[1].water>0);if(w.length)add('水分','平均一天喝 '+Math.round(w.reduce((s,x)=>s+x[1].water,0)/w.length)+' ml，加食物裡的水約 '+Math.round(w.reduce((s,x)=>s+x[1].water+x[1].moist,0)/w.length)+' ml');
+  const w=Z.filter(x=>x[1].water>0);if(w.length)add('喝水','平均一天 '+Math.round(w.reduce((s,x)=>s+x[1].water,0)/w.length)+' ml（'+w.length+' 天）');const fw=Z.filter(x=>x[1].moist>0);if(fw.length)add('食物水分','平均一天 '+Math.round(fw.reduce((s,x)=>s+x[1].moist,0)/fw.length)+' g（另外算，沒有加進喝水）');
   [['尿尿','ust'],['便便','pst']].forEach(([n,f])=>{const P=DS.filter(x=>x[1][f]&&x[1][f].amt);if(!P.length)return;const c={},bad={};P.forEach(x=>{c[x[1][f].amt]=(c[x[1][f].amt]||0)+1;(x[1][f].px||[]).forEach(p=>(bad[p]=bad[p]||[]).push(x[0]))});add(n,[NONE,'少','正常','多'].filter(a=>c[a]).map(a=>a+' '+c[a]+' 天').join('、')+Object.keys(bad).map(p=>'；'+p+' '+dl(bad[p])).join(''))});
   const ab={};DS.forEach(([d,s])=>[...new Set(s.abn.flatMap(e=>e.items||[]))].forEach(n=>(ab[n]=ab[n]||[]).push(d)));const A=Object.entries(ab).sort((a,b)=>b[1].length-a[1].length);add('不舒服',A.length?A.map(([n,d])=>n+' '+d.length+' 天（'+dl(d)+'）').join('、'):R.length?'這段時間沒有記到異常':'沒有記錄');
   const md={};DS.forEach(([d,s])=>s.med.forEach(e=>(e.items||[]).forEach(n=>{const m=md[n]=md[n]||{d:new Set(),dose:''};m.d.add(d);if(e.dose)m.dose=e.dose})));add('有記到的藥和保健品',Object.entries(md).map(([n,m])=>n+(m.dose?' '+m.dose:'')+' '+m.d.size+' 天').join('、'));
@@ -2820,6 +2823,7 @@ document.addEventListener('change',e=>{const i=e.target,D=i.dataset;if(!D||!(D.m
 /* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['v7.10','2026/12/29 16:35','喝水和食物水分分開',[['改','「健康觀察」和「回診」的喝水只算喝的，食物水分自己一行，不再加在一起'],['改','喝水提醒改成看自己的目標，和前幾天比']]],
 ['v7.9','2026/12/29 16:10','一天吃幾餐',[['新','「設定」可以設一天目標幾餐，時間只當參考'],['新','「今日」會顯示吃了幾餐、還差幾餐'],['改','「今天的記錄」每一餐收成一行，寫第幾餐、吃了什麼、幾 kcal，點一下才展開'],['新','「月曆」每天有小點點，「統計」看得到每天吃幾餐']]],
 ['v7.8','2026/12/29 16:00','打的數字不會再變',[['修','邊打邊存的時候，食物成分的數字會少掉或變成別的'],['修','剛記下的帳馬上再改，修改會不見'],['改','注音鍵盤打的全形數字也看得懂；看不懂時留著原本的，不會變成 0'],['改','「食物」最上面的「牠肯吃什麼」拿掉了']]],
 ['v7.7','2026/12/28 16:57','版本紀錄',[['新','「設定」最下面多了版本紀錄，看得到每一版改了什麼'],['新','更新後第一次打開，「今日」會說這次改了哪些'],['新','點畫面最下面那行版本號，也會打開版本紀錄']]],
