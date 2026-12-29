@@ -1259,6 +1259,14 @@ main{background:var(--bg)}
 :root:root .gnew{width:100%;min-height:50px;margin:4px 0 0;border:0;border-radius:14px;background:var(--key);color:#fff;font-size:16px;font-weight:700}
 @media (min-width:1000px) and (min-height:560px){.gwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}:root:root .gwrap .dh{margin-top:0}:root:root .gnew{display:none}#app[data-v=goal] #fab{display:flex}}
 
+/* ---- v7.14 階段、換糧試驗 ---- */
+.gps{display:flex;gap:8px;margin-top:10px}.gps .btn{flex:1;margin:0;min-height:46px;padding:0 8px}
+.gps1{border-bottom:1px solid var(--line)}:root:root .gpb{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:56px;margin:0;padding:8px 0;border:0;border-radius:0;box-shadow:none;background:none;text-align:start;color:var(--ink);font:inherit}
+.gpi{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--soft);color:var(--ink);font-style:normal;font-size:13px;font-weight:700}.gps1.now .gpi{background:var(--pri);color:#fff}.gpb .ctx b{font-size:16px;overflow-wrap:anywhere}.gps1.ok .ctx b{color:var(--mute)}.gpb>.chev{width:16px;height:16px;color:var(--mute);transition:transform .25s}.gpb[aria-expanded=true]>.chev{transform:rotate(90deg)}
+.gpx{padding:0 0 14px 36px}.gpa{margin-top:12px}.gpe{padding:0 0 12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.gpe .gad:not(:first-child){padding-inline-start:16px}.gpn{font-weight:700}
+.gtr{padding:14px;border-radius:14px;background:var(--soft)}.gtr>:first-child{margin-top:0}.gtr .inp{width:100%;background:var(--card)}.gtr .btn{background:var(--card)}.gtr .small{margin:0 0 10px}.gtn{display:block;font-size:16.5px;overflow-wrap:anywhere}.gtd{display:block;margin:2px 0 12px;font-size:14px;color:var(--mute)}
+.gwn{margin:10px 0;font-size:14.5px;line-height:1.6;color:var(--sun);font-weight:500}.gsy{margin:12px 0 0;font-size:15.5px;line-height:1.6;font-weight:700}.gto li{grid-template-columns:58px minmax(0,1fr)}.gto small{display:block;font-size:13px;color:var(--mute)}
+
 </style>
 </head>
 <body>
@@ -1289,7 +1297,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.13', BUILD='2026-12-29 17:51';
+const APPVER='v7.14', BUILD='2026-12-29 18:07';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -2400,7 +2408,7 @@ function healthObs(){const T=ymd(new Date()),O=[],add=(lv,t,d,todo,basis,src,ask
       else add('g','有照醫生換的飲食吃',cs.join('、')+' 這週有吃到。','',src.concat(fb),[])}
     const al=vets.find(e=>dGap(e.date,T)<=370&&/單一蛋白|過敏原/.test([e.advice,e.text,e.drugs].join(' ')));
     if(al&&FL.length>=3)add('y','這週吃了 '+FL.length+' 種食物',mdS(al.date)+' 的看診記錄寫到「'+oCut([al.advice,al.text,al.drugs].find(s=>/單一蛋白|過敏原/.test(s||'')),30)+'」。種類多，吐的時候比較難找出是哪一種。','先問醫生要不要固定吃一種，不要一次全換。',fb,[],'要不要先固定吃一種，觀察還會不會吐？');
-    const fa=vets.find(e=>/魚[^、。]{0,3}過敏/.test([e.symptom,e.dx,e.text,e.advice].join(' '))),fi=fa?FL.filter(([n,o])=>/魚|鮪|鮭|鱈|鯖|鰹/.test((n+(o.f&&o.f.ing||'')).replace(/鱷魚|魚油/g,''))):[];
+    const fa=fishVet(vets),fi=fa?FL.filter(([n,o])=>hasFish(n+(o.f&&o.f.ingr||''))):[];
     if(fi.length)add('y','吃到有魚的食物',mdS(fa.date)+' 記過「'+oCut(fa.symptom||fa.dx,24)+'」，這週有吃 '+fi.map(x=>x[0]).join('、')+'。','吃完有沒有吐，記下來給醫生看。',[mdS(fa.date)+' '+(fa.clinic||'')+'：'+(fa.symptom||fa.dx)].concat(fb),[],'還需要避開魚嗎？')}
   /* 腎指數、血檢 */
   if(crea.length){const [d0,c0]=crea[0],pr=crea[1],s0=sdma[0],up=pr?(c0-pr[1])/pr[1]*100:0,ser=crea.slice(0,6).reverse().map(x=>mdS(x[0])+' '+x[1]).join(' → '),b=['肌酸酐：'+ser].concat(sdma.length?['SDMA：'+sdma.slice(0,6).reverse().map(x=>mdS(x[0])+' '+x[1]).join(' → ')]:[]);
@@ -2818,7 +2826,7 @@ async function moveChange(i){const d=i.dataset;
 function exportSheets(){const o=[{name:'每日記錄',rows:dayRows(),w:[13,8,10,10,26,9,8,11,9,30,10]}];
   const labs=S.entries.filter(e=>!e.del&&e.type==='lab').sort((a,b)=>a.date.localeCompare(b.date));if(labs.length){const G=labRows(labs).flatMap(g=>g.rows).filter(r=>labs.some(e=>r.get(e)));o.push({name:'血檢',rows:[['日期','貓咪','醫院'].concat(G.map(r=>(r.zh?r.zh+' ':'')+r.n),['備註'])].concat(labs.map(e=>[e.date,catName(catOfE(e)),e.clinic||''].concat(G.map(r=>{const x=r.get(e);return x?x.v:''}),[e.text||'']))),w:[13,10,16]})}
   const v=S.entries.filter(e=>!e.del&&e.type==='vet').sort((a,b)=>a.date.localeCompare(b.date));if(v.length)o.push({name:'看診',rows:[['日期','貓咪','醫院','看診症狀','檢查項目','診斷','治療','醫囑','備註']].concat(v.map(e=>[e.date,catName(catOfE(e)),e.clinic||'',e.symptom||'',e.tests||'',e.dx||'',e.drugs||'',e.advice||'',e.text||''])),w:[13,10,16,28,20,24,28,30,24]});
-  const gs=S.entries.filter(e=>e.goal&&!e.del);if(gs.length)o.push({name:'目標',rows:[['貓咪','目標名稱','所屬分類','目標說明','具體任務','追蹤指標','目前進度','預計完成日','備註']].concat(gs.map(e=>{const g=e.goal;return [catName(catOfE(e)),gName(g),g.c||'',g.d||'',(g.t||[]).map(x=>(x.ok?'✓ ':'○ ')+x.x).join('\n'),(g.m||[]).map(k=>(GMET.find(x=>x[0]===k)||['',''])[1]).concat(g.mt||[]).filter(Boolean).join('、'),gStN(g.s),g.due||'',(g.log||[]).map(x=>x.d+' '+x.t).join('\n')]})),w:[10,24,10,30,34,20,10,12,40]});
+  const gs=S.entries.filter(e=>e.goal&&!e.del);if(gs.length)o.push({name:'目標',rows:[['貓咪','目標名稱','所屬分類','目標說明','具體任務','追蹤指標','目前進度','預計完成日','備註','階段','換糧試驗']].concat(gs.map(e=>{const g=e.goal;return [catName(catOfE(e)),gName(g),g.c||'',g.d||'',(g.t||[]).map(x=>(x.ok?'✓ ':'○ ')+x.x).join('\n'),(g.m||[]).map(k=>(GMET.find(x=>x[0]===k)||['',''])[1]).concat(g.mt||[]).filter(Boolean).join('、'),gStN(g.s),g.due||'',(g.log||[]).map(x=>x.d+' '+x.t).join('\n'),(g.ph||[]).map((p,i)=>(i+1)+'. '+p.n+(p.at?'（'+p.at+' 做完）':'')).join('\n'),(g.trs||[]).map(trLine).join('\n')]})),w:[10,24,10,30,34,20,10,12,40,26,50]});
   o.push({name:'食物',rows:[['品牌','口味','種類','成分','熱量 kcal/100g','蛋白質 %','脂肪 %','磷 %','鈣 %','鈉 %','水份 %','容量 g','備註']].concat(S.foods.slice().sort(fCmp).map(f=>[f.brand,f.flavor||'',f.kind,f.ingr||''].concat(['kcal100','protein','fat','phos','ca','na','moist','size'].map(k=>{const x=n_(f[k]);return x==null?'':x}),[f.note||'']))),w:[22,18,8,30]});return o}
 
 /* ================= v7.9：一天吃幾餐 =================
@@ -2942,7 +2950,7 @@ const gOpen=new Set(),gTx={};let gEdit='',gDraft=null,gSaveT=null;
 function goalList(){return S.entries.filter(e=>e.goal&&!e.del&&catOfE(e)===S.cat).sort((a,b)=>(a.ts||0)-(b.ts||0))}
 function goalOf(id){return gDraft&&gDraft.id===id?gDraft:S.entries.find(e=>e.id===id&&e.goal)}
 /* 試算表上看得懂的一行字 */
-function goalText(g){const t=g.t||[];return ['目標：'+gName(g),g.c||'',gStN(g.s),t.length?'任務 '+t.filter(x=>x.ok).length+'/'+t.length+'（'+t.map(x=>(x.ok?'✓':'○')+x.x).join('、')+'）':'',g.due?'預計 '+g.due:'',g.d?'說明：'+g.d:'',(g.log||[]).map(x=>x.d+' '+x.t).join('；')].filter(Boolean).join('；')}
+function goalText(g){const t=g.t||[];return ['目標：'+gName(g),g.c||'',gStN(g.s),t.length?'任務 '+t.filter(x=>x.ok).length+'/'+t.length+'（'+t.map(x=>(x.ok?'✓':'○')+x.x).join('、')+'）':'',g.due?'預計 '+g.due:'',g.d?'說明：'+g.d:'',(g.ph||[]).length?'階段：'+g.ph.map((p,i)=>(p.at?'✓':'○')+(i+1)+'.'+p.n).join('、'):'',(g.trs||[]).length?'換糧：'+g.trs.map(trLine).join('、'):'',(g.log||[]).map(x=>x.d+' '+x.t).join('；')].filter(Boolean).join('；')}
 /* 每改一下就換成新的一份並排進待傳，同步途中又打的字才不會被舊的蓋掉 */
 function goalPut(id,fn){const o=goalOf(id);if(!o)return null;const e=JSON.parse(JSON.stringify(o));fn(e.goal);e.upd=Date.now();e.fb={k:'目標',t:gName(e.goal)};e.text=goalText(e.goal);
   if(gDraft&&gDraft.id===id){if(!String(e.goal.n||'').trim()){gDraft=e;return e}gDraft=null;S.entries.push(e)}else S.entries=S.entries.map(x=>x.id===id?e:x);
@@ -2971,38 +2979,82 @@ function goalMet(keys){if(!keys.length)return [];const T=ymd(new Date()),D=[];fo
 function goalDue(g){if(!g.due)return '';const n=dGap(ymd(new Date()),g.due);if(g.s==='done')return '';return n<0?'過了 '+(-n)+' 天':n===0?'今天到期':'還有 '+n+' 天'}
 function goalView(e){const g=e.goal,t=g.t||[],M=goalMet(g.m||[]),L=(g.log||[]).map((x,i)=>[x,i]).reverse(),all=t.length&&t.every(x=>x.ok)&&g.s!=='done';
   return (g.d?'<h4>想達成的狀態</h4><p class="gd">'+esc(g.d).replace(/\n/g,'<br>')+'</p>':'')+
-   '<h4>目前進度</h4><div class="gst">'+GST.map(([k,n])=>'<button data-gs="'+k+'" aria-pressed="'+(g.s===k)+'">'+n+'</button>').join('')+'</div>'+(all?'<p class="small">任務都做完了，達成的話可以點「已達成」。</p>':'')+
-   '<h4>具體任務</h4><div class="gts">'+t.map((x,i)=>'<button class="gtk'+(x.ok?' ok':'')+'" data-gk="'+i+'" aria-pressed="'+!!x.ok+'">'+CKI(x.ok)+'<span>'+esc(x.x)+'</span>'+(x.ok&&x.at?'<em>'+mdS(x.at)+'</em>':'')+'</button>').join('')+'</div>'+goalAdd(e)+
+   '<h4>目前進度</h4><div class="gst">'+GST.map(([k,n])=>'<button data-gs="'+k+'" aria-pressed="'+(g.s===k)+'">'+n+'</button>').join('')+'</div>'+(all&&goalPh(g).every(p=>p.at)?'<p class="small">任務都做完了，達成的話可以點「已達成」。</p>':'')+
+   (goalPh(g).length?goalStages(e):'<h4>具體任務</h4>'+goalTasks(t.map((x,i)=>[x,i]))+goalAdd(e)+'<button class="lnk" data-gph="on">分成幾個階段</button>'+(gPick===e.id?'<div class="gps"><button class="btn" data-gph="feed">用餵食的四個階段</button><button class="btn" data-gph="own">自己寫</button></div><p class="small">四個階段：'+GFEED.map(x=>x[0]).join('、')+'。都可以改。</p>':''))+
+   goalTrial(e)+
    ((M.length||g.mt)?'<h4>追蹤指標</h4><dl class="gm">'+M.map(m=>'<dt>'+esc(m[0])+'</dt><dd>'+esc(m[1])+(m[2]?'<small>'+esc(m[2])+'</small>':'')+'</dd>').join('')+(g.mt?'<dt>自己看</dt><dd>'+esc(g.mt)+'</dd>':'')+'</dl>':'')+
    (g.due?'<h4>預計完成日</h4><p class="gd">'+g.due.replace(/-/g,'/')+(goalDue(g)?'，'+goalDue(g):'')+'</p>':'')+
    '<h4>備註：測試結果、為什麼調整</h4><textarea class="inp" data-gx="l" rows="2" maxlength="500" placeholder="例如 換 RSE24 三天，有吃完，沒吐">'+esc(gTx[e.id+'l']||'')+'</textarea><button class="btn gfull" data-glog="1">記下來</button>'+(L.length?'<ul class="glg">'+L.map(([x])=>'<li><b>'+mdS(x.d)+'</b><span>'+esc(x.t).replace(/\n/g,'<br>')+'</span></li>').join('')+'</ul>':'')+
    '<div class="gac"><button class="btn" data-ged="1">修改</button><button class="btn d" data-gdel="1">刪除</button></div>'}
-function goalAdd(e){return '<div class="gad"><input class="inp" data-gx="t" maxlength="120" enterkeyhint="done" placeholder="加一件要做的事" value="'+esc(gTx[e.id+'t']||'')+'"><button class="btn" data-gadd="1">加入</button></div>'}
+function goalAdd(e,p){p=p||'';return '<div class="gad"><input class="inp" data-gx="t'+p+'" maxlength="120" enterkeyhint="done" placeholder="加一件要做的事" value="'+esc(gTx[e.id+'t'+p]||'')+'"><button class="btn" data-gadd="t'+p+'">加入</button></div>'}
 function goalEdit(e){const g=e.goal,t=g.t||[],L=g.log||[];
   return '<label class="fld"><span>目標名稱</span><input class="inp" data-gf="n" maxlength="60" placeholder="例如 找到適合的腎臟乾糧" value="'+esc(g.n)+'"></label>'+
    '<span class="fl">所屬分類</span><div class="pills">'+GCAT.map(c=>'<button data-gc="'+c+'" class="'+(g.c===c?'on':'')+'">'+c+'</button>').join('')+'</div>'+
    '<label class="fld"><span>目標說明：最後想達成什麼狀態</span><textarea class="inp" data-gf="d" rows="3" maxlength="600" placeholder="例如 願意吃、不吐，體重不掉">'+esc(g.d)+'</textarea></label>'+
-   '<span class="fl">具體任務</span>'+t.map((x,i)=>'<div class="gad"><input class="inp" data-gt="'+i+'" maxlength="120" value="'+esc(x.x)+'" aria-label="任務 '+(i+1)+'"><button class="x" data-gtx="'+i+'" aria-label="刪除這件任務">×</button></div>').join('')+goalAdd(e)+
+   (goalPh(g).length?'<span class="fl">階段和任務</span>'+goalPh(g).map((p,k)=>'<div class="gpe"><div class="gad"><input class="inp gpn" data-gpn="'+p.id+'" maxlength="40" value="'+esc(p.n)+'" aria-label="第 '+(k+1)+' 階段"><button class="x" data-gpx="'+p.id+'" aria-label="刪除第 '+(k+1)+' 階段">×</button></div>'+phTasks(g,p.id).map(goalTed).join('')+goalAdd(e,p.id)+'</div>').join('')+goalPadd(e):'<span class="fl">具體任務</span>'+t.map((x,i)=>goalTed([x,i])).join('')+goalAdd(e))+
    '<span class="fl">追蹤指標（可以選好幾個，會自動帶出平常的記錄）</span><div class="pills">'+GMET.map(([k,n])=>'<button data-gmk="'+k+'" class="'+((g.m||[]).includes(k)?'on':'')+'">'+n+'</button>').join('')+'</div>'+
    '<label class="fld"><span>其他指標（自己寫）</span><input class="inp" data-gf="mt" maxlength="80" placeholder="例如 毛的光澤、玩的時間" value="'+esc(g.mt)+'"></label>'+
    '<label class="fld"><span>預計完成日（沒有期限就空著）</span><input class="inp" type="date" data-gf="due" value="'+esc(g.due)+'"></label>'+(g.due?'<button class="lnk" data-gnd="1">不設期限</button>':'')+
    (L.length?'<span class="fl">備註</span>'+L.map((x,i)=>'<div class="gad"><textarea class="inp" data-gl="'+i+'" rows="2" maxlength="500" aria-label="'+mdS(x.d)+' 的備註">'+esc(x.t)+'</textarea><button class="x" data-glx="'+i+'" aria-label="刪除這則備註">×</button></div>').join(''):'')+
    '<div class="gac"><button class="btn p" data-gok="1">完成</button></div>'}
 function goalCard(e){const g=e.goal,t=g.t||[],n=t.filter(x=>x.ok).length,op=gOpen.has(e.id),du=goalDue(g),un=cloudOn()&&S.queue.some(o=>o.id===e.id);
-  const sub=[g.c,t.length?'任務 '+n+' / '+t.length:'',du].filter(Boolean).join('・')||'點開來寫任務和指標';
+  const sub=[g.c,phNow(g),t.length?'任務 '+n+' / '+t.length:'',(g.trs||[]).some(x=>!x.to)?'換糧中':'',du].filter(Boolean).join('・')||'點開來寫任務和指標';
   return '<div class="gcd s-'+g.s+(op?' open':'')+'" data-gid="'+e.id+'"><button class="gcb" data-gtog="1" aria-expanded="'+op+'"><span class="ctx"><b>'+(un?'<i class="un" title="還沒同步"></i>':'')+esc(gName(g))+'</b><em class="'+(g.s!=='done'&&g.due&&dGap(ymd(new Date()),g.due)<0?'late':'')+'">'+esc(sub)+'</em></span><span class="gtag">'+gStN(g.s)+'</span>'+CHEV+'</button>'+(t.length?'<div class="gbar"><i style="width:'+Math.round(n/t.length*100)+'%"></i></div>':'')+
    '<div class="crx"'+(op?'':' hidden')+'>'+(op?(gEdit===e.id?goalEdit(e):goalView(e)):'')+'</div></div>'}
 function renderGoal(){const L=goalList();if(gDraft&&gDraft.cat!==S.cat)gDraft=null;
   $('#pGoal').innerHTML='<div class="gwrap"><div class="tiles">'+careTile()+'</div><div class="gl"><div class="dh"><span>目標</span><small>'+(L.length?L.filter(e=>e.goal.s==='doing').length+' 個進行中，'+L.filter(e=>e.goal.s==='done').length+' 個已達成':'')+'</small></div>'+
    (gDraft?goalCard(gDraft):'')+(L.length?GORD.map(s=>L.filter(e=>e.goal.s===s).map(goalCard).join('')).join(''):gDraft?'':'<div class="empty">還沒有目標<br>例如「找到適合的腎臟乾糧」<br>寫下要做的事，做完一件勾一件</div>')+'<button class="add gnew" data-gnew="1">＋ 新增目標</button></div></div>'}
-function goalAddTask(id){const x=String(gTx[id+'t']||'').trim();if(!x)return false;delete gTx[id+'t'];goalPut(id,g=>{g.t=(g.t||[]).concat({x})});return true}
+function goalAddTask(id,k){k=k||'t';const x=String(gTx[id+k]||'').trim();if(!x)return false;delete gTx[id+k];if(k==='h')goalPut(id,g=>{g.ph=(g.ph||[]).concat({id:uid(),n:x})});else goalPut(id,g=>{g.t=(g.t||[]).concat(k.length>1?{x,p:k.slice(1)}:{x})});return true}
+/* ---- 階段：做完一段再走下一段 ---- */
+const GFEED=[['找到合適的乾乾',['挑一款，開始換糧試驗','問醫生過敏和磷要注意什麼','試完決定要留還是換']],['固定進食',['每天照目標的餐數吃','熱量吃到目標','一週量一次體重']],['適應餵食器',['放在平常吃飯的位置','先讓牠聽習慣出糧的聲音','人工餵和餵食器一起用','慢慢增加餵食器出糧的餐數']],['自動餵食',['設好時間和每次的份量','定期看有沒有卡糧、剩多少','確認吃的量沒有變少']]];
+let gPick='';const gPO={};
+const goalPh=g=>g.ph||[],phCur=g=>goalPh(g).find(p=>!p.at),phNow=g=>{const L=goalPh(g);if(!L.length)return '';const c=phCur(g);return c?'第 '+(L.indexOf(c)+1)+' / '+L.length+' 階段':L.length+' 個階段都做完了'};
+/* 沒分到階段的任務算在第一段，不會不見 */
+function phTasks(g,id){const L=goalPh(g),first=L[0]&&L[0].id;return (g.t||[]).map((x,i)=>[x,i]).filter(([x])=>(L.some(p=>p.id===x.p)?x.p:first)===id)}
+function goalTasks(L){return '<div class="gts">'+L.map(([x,i])=>'<button class="gtk'+(x.ok?' ok':'')+'" data-gk="'+i+'" aria-pressed="'+!!x.ok+'">'+CKI(x.ok)+'<span>'+esc(x.x)+'</span>'+(x.ok&&x.at?'<em>'+mdS(x.at)+'</em>':'')+'</button>').join('')+'</div>'}
+function goalTed([x,i]){return '<div class="gad"><input class="inp" data-gt="'+i+'" maxlength="120" value="'+esc(x.x)+'" aria-label="任務 '+(i+1)+'"><button class="x" data-gtx="'+i+'" aria-label="刪除這件任務">×</button></div>'}
+function goalPadd(e){return '<div class="gad gpa"><input class="inp" data-gx="h" maxlength="40" enterkeyhint="done" placeholder="加一個階段" value="'+esc(gTx[e.id+'h']||'')+'"><button class="btn" data-gadd="h">加入</button></div>'}
+function goalStages(e){const g=e.goal,L=goalPh(g),c=phCur(g);return '<h4>階段和任務</h4><div class="gph">'+L.map((p,k)=>{const T=phTasks(g,p.id),n=T.filter(([x])=>x.ok).length,key=e.id+p.id,op=gPO[key]!=null?gPO[key]:p===c,nx=L.slice(k+1).find(x=>!x.at);
+  return '<div class="gps1'+(p.at?' ok':p===c?' now':'')+'"><button class="gpb" data-gpo="'+p.id+'" aria-expanded="'+op+'">'+(p.at?CKI(true):'<i class="gpi">'+(k+1)+'</i>')+'<span class="ctx"><b>'+esc(p.n)+'</b><em>'+(p.at?mdS(p.at)+' 做完':p===c?'現在這一段'+(T.length?'・'+n+' / '+T.length:''):T.length?T.length+' 件事':'還沒寫要做什麼')+'</em></span>'+CHEV+'</button>'+
+    (op?'<div class="gpx">'+goalTasks(T)+goalAdd(e,p.id)+(p.at?'<button class="lnk" data-gpu="'+p.id+'">改回還沒做完</button>':p===c?'<button class="btn gfull" data-gpd="'+p.id+'">這一段做完了</button>'+(nx?'<p class="small">下一段是「'+esc(nx.n)+'」'+(n<T.length?'。還有 '+(T.length-n)+' 件沒勾，也可以先往下':'')+'</p>':''):'')+'</div>':'')+'</div>'}).join('')+'</div>'+goalPadd(e)}
+/* ---- 換糧試驗：一次只試一種，結果直接從平常的記錄算 ---- */
+const TRD=7;
+const fishVet=V=>V.find(e=>/魚[^、。]{0,3}過敏/.test([e.symptom,e.dx,e.text,e.advice].join(' '))),hasFish=s=>/魚|鮪|鮭|鱈|鯖|鰹/.test(String(s||'').replace(/鱷魚|魚油/g,''));
+const trOf=e=>e.food&&foodOf(e.food)||S.foods.find(f=>e.brand&&f.kind===e.kind&&(foodLabel(f)===e.brand||f.flavor===e.brand))||null;
+const trName=t=>{const f=foodOf(t.f);return f?foodLabel(f):t.n||'刪掉的食物'};
+function trCalc(t){const T=ymd(new Date()),end=t.to&&t.to<T?t.to:T,n=Math.min(180,dGap(t.from,end)+1),A=[],f=foodOf(t.f),kind=f?f.kind:t.k||'乾乾';for(let i=0;i<n;i++)A.push([addD(t.from,i),dayStats(addD(t.from,i))]);
+  const hit=(L,rx)=>L.flatMap(([d,s])=>s.abn.filter(e=>(e.items||[]).some(y=>rx.test(y))||rx.test(e.text||'')).map(()=>d)),r={n:Math.max(n,0),from:t.from,end,g:0,k:0,days:0,ox:{}};
+  A.forEach(([d,s])=>{if(s.kcal>0)r.days++;s.list.forEach(e=>{if(e.type!=='food')return;const x=trOf(e),g=Number(e.g)||0;if(x?x.id===t.f:e.brand===t.n){r.g+=g;r.k+=g*ekpg(e);(r.dd=r.dd||new Set()).add(d)}else if(e.kind===kind){const q=x?foodLabel(x):e.brand||kind;r.ox[q]=(r.ox[q]||0)+g}})});
+  r.fd=r.dd?r.dd.size:0;r.vo=hit(A,/嘔吐/);r.rj=[...new Set(hit(A,/拒食/))];r.cm=[...new Set(hit(A,/躁動|攻擊|口水/))];r.pb=A.filter(x=>x[1].pst&&x[1].pst.bad).map(x=>x[0]);
+  const B=[];for(let i=1;i<=Math.min(n,30);i++)B.push([addD(t.from,-i),dayStats(addD(t.from,-i))]);r.pd=B.filter(x=>x[1].list.length).length;r.pv=hit(B,/嘔吐/).length;
+  const W=S.entries.filter(e=>!e.del&&catOfE(e)===S.cat&&(e.type==='weight'||e.type==='lab')&&parseFloat(e.kg)&&e.date<=end).map(e=>[e.date+(e.time||''),Math.round(parseFloat(e.kg)*100)/100,e.date]).sort((a,b)=>a[0].localeCompare(b[0]));
+  r.w0=W.filter(x=>x[2]<=t.from&&dGap(x[2],t.from)<=200).pop();r.w1=W.filter(x=>x[2]>t.from).pop();r.wl=r.w0&&r.w1?(r.w0[1]-r.w1[1])/r.w0[1]*100:0;return r}
+function trLine(t){const r=trCalc(t);return trName(t)+' '+t.from+'～'+(t.to||'還在試')+' 吃 '+fmt(r.g)+' g，吐 '+r.vo.length+' 次'+(r.w1?'，體重 '+(r.w0?r.w0[1]+' → ':'')+r.w1[1]+' kg':'')+(t.to?'，'+(t.res==='keep'?'留下來':'不適合'):'')}
+function trWarn(f){if(!f)return '';const v=fishVet(medList().filter(e=>e.type==='vet'));return v&&hasFish(foodLabel(f)+(f.ingr||''))?'<p class="gwn">'+mdS(v.date)+' 看診記過「'+esc(oCut([v.symptom,v.dx,v.text,v.advice].find(s=>/過敏/.test(s||'')),24))+'」，這款的成分有魚，先問醫生能不能吃。</p>':''}
+function trSay(r){if(r.vo.length)return '試的期間有吐，先問醫生要不要繼續。';if(r.wl>=5)return '體重少了 '+Math.round(r.wl)+'%，先問醫生。';if(r.rj.length)return '有拒食，可能不愛吃，先不要硬換。';if(r.fd<TRD)return '吃滿 '+TRD+' 天再決定，還差 '+(TRD-r.fd)+' 天。';if(!r.w1)return '沒有吐也有在吃，再量一次體重就可以決定。';return '沒有吐、體重也穩，看起來可以留。'}
+function goalTrial(e){const g=e.goal,L=g.trs||[],a=L.find(t=>!t.to),old=L.map((t,i)=>[t,i]).filter(x=>x[0].to).reverse();if(!L.length&&!/飲食|腸胃|腎臟/.test(g.c||''))return '';
+  const D=x=>x.map(mdS).join('、'),row=(n,v,s)=>'<dt>'+n+'</dt><dd>'+v+(s?'<small>'+s+'</small>':'')+'</dd>';let h='<h4>換糧試驗</h4>';
+  if(a){const r=trCalc(a),f=foodOf(a.f),o=Object.entries(r.ox).sort((x,y)=>y[1]-x[1]);
+    h+='<div class="gtr"><b class="gtn">'+esc(trName(a))+'</b><span class="gtd">'+(r.n>0?mdS(a.from)+' 開始，第 '+r.n+' 天':mdS(a.from)+' 才開始')+'</span>'+trWarn(f)+(r.n>0?'<dl class="gm">'+row('吃了',fmt(r.g)+' g・'+Math.round(r.k)+' kcal',r.fd?r.fd+' 天有吃到':'還沒記到這款')+row('嘔吐',r.vo.length+' 次',(r.vo.length?D([...new Set(r.vo)])+'；':'')+(r.pd?'開始前 '+Math.min(r.n,30)+' 天 '+r.pv+' 次':''))+(r.rj.length?row('拒食',r.rj.length+' 天',D(r.rj)):'')+(r.pb.length?row('便便異常',r.pb.length+' 天',D(r.pb)):'')+(r.cm.length?row('躁動、口水',r.cm.length+' 天',D(r.cm)):'')+row('體重',r.w1?r.w1[1]+' kg（'+mdS(r.w1[2])+'）':'開始後還沒量',r.w0?'開始前 '+r.w0[1]+' kg（'+mdS(r.w0[2])+'）':'')+'</dl>'+(o.length?'<p class="gwn">這段時間也吃了 '+o.map(([n,q])=>esc(n)+' '+fmt(q)+' g').join('、')+'，再吐會分不出是哪一種。</p>':'')+'<p class="gsy">'+trSay(r)+'</p>':'')+
+      '<div class="gps"><button class="btn" data-gtr="keep">留下來</button><button class="btn" data-gtr="stop">不適合</button></div></div>'}
+  else{const F=KIND.map(k=>[k,foodsOf(k)]).filter(x=>x[1].length),v=gTx[e.id+'f']||'',f=foodOf(v);
+    h+='<div class="gtr"><p class="small">一次只試一種，App 會用平常的記錄算吃多少、有沒有吐、體重有沒有掉。</p><select class="inp" data-gx="f" aria-label="要試的食物"><option value="">選要試的食物</option>'+F.map(([k,l])=>'<optgroup label="'+k+'">'+l.map(x=>'<option value="'+x.id+'"'+(x.id===v?' selected':'')+'>'+esc(foodLabel(x))+'</option>').join('')+'</optgroup>').join('')+'</select><label class="fld"><span>哪天開始</span><input class="inp" type="date" data-gx="s" value="'+esc(gTx[e.id+'s']||ymd(new Date()))+'"></label>'+trWarn(f)+'<button class="btn gfull" data-gtr="go">開始試</button></div>'}
+  return h+(old.length?'<ul class="glg gto">'+old.map(([t,i])=>{const r=trCalc(t);return '<li><b>'+(t.res==='keep'?'留下':'不適合')+'</b><span>'+esc(trName(t))+'<small>'+mdS(t.from)+'～'+mdS(t.to)+'・吃 '+fmt(r.g)+' g・吐 '+r.vo.length+' 次'+(r.w1?'・'+r.w1[1]+' kg':'')+'</small>'+(a?'':'<button class="lnk" data-gtb="'+i+'">還要繼續試</button>')+'</span></li>'}).join('')+'</ul>':'')}
+
 document.addEventListener('click',ev=>{const T=ev.target;if(!T.closest)return;if(T.closest('[data-gnew]'))return goalNew();const c=T.closest('#pGoal [data-gid]');if(!c)return;const b=T.closest('button');if(!b||!c.contains(b))return;const id=c.dataset.gid,D=b.dataset,has=k=>D[k]!==undefined;
   if(has('gtog')){const x=c.querySelector('.crx'),op=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',op);c.classList.toggle('open',op);if(op){gOpen.add(id);const e=goalOf(id);x.innerHTML=gEdit===id?goalEdit(e):goalView(e);slideOpen(x)}else{gOpen.delete(id);if(gEdit===id)gEdit='';if(gDraft&&gDraft.id===id){gDraft=null;return renderGoal()}slideClose(x)}return}
-  if(has('gdel')){if(D.sure!=='1'){D.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==id);gOpen.delete(id);delete gTx[id+'t'];delete gTx[id+'l'];upsertQ(id,null);save();soonSync();toast('刪掉了');return renderGoal()}
-  if(has('gok')){goalAddTask(id);const e=goalOf(id);if(!e||!String(e.goal.n||'').trim()){toast('先幫目標取個名字');const i=c.querySelector('[data-gf=n]');if(i)i.focus();return}gEdit='';goalFlush();toast('存好了');return renderGoal()}
+  if(has('gdel')){if(D.sure!=='1'){D.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==id);gOpen.delete(id);Object.keys(gTx).filter(k=>k.startsWith(id)).forEach(k=>delete gTx[k]);upsertQ(id,null);save();soonSync();toast('刪掉了');return renderGoal()}
+  if(has('gok')){Object.keys(gTx).filter(k=>k.startsWith(id+'t')||k===id+'h').forEach(k=>goalAddTask(id,k.slice(id.length)));const e=goalOf(id);if(!e||!String(e.goal.n||'').trim()){toast('先幫目標取個名字');const i=c.querySelector('[data-gf=n]');if(i)i.focus();return}gEdit='';goalFlush();toast('存好了');return renderGoal()}
   if(has('ged')){gEdit=id;return renderGoal()}
-  if(has('gadd')){if(goalAddTask(id)){renderGoal();const i=document.querySelector('[data-gid="'+id+'"] [data-gx=t]');if(i)i.focus({preventScroll:true})}return}
+  if(has('gadd')){if(goalAddTask(id,D.gadd)){renderGoal();const i=document.querySelector('[data-gid="'+id+'"] [data-gx="'+D.gadd+'"]');if(i)i.focus({preventScroll:true})}return}
   if(has('glog')){const x=String(gTx[id+'l']||'').trim();if(!x)return;delete gTx[id+'l'];goalPut(id,g=>{g.log=(g.log||[]).concat({d:ymd(new Date()),t:x})});toast('記下來了')}
+  else if(has('gph')){if(D.gph==='on')gPick=gPick===id?'':id;else{gPick='';goalPut(id,g=>{const had=(g.t||[]).length;if(D.gph==='feed'){g.ph=GFEED.map(x=>({id:uid(),n:x[0]}));const f=g.ph[0].id;g.t=(g.t||[]).map(x=>({...x,p:f})).concat(GFEED.flatMap((x,k)=>k===0&&had?[]:x[1].map(y=>({x:y,p:g.ph[k].id}))))}else{g.ph=[{id:uid(),n:'第一階段'}];g.t=(g.t||[]).map(x=>({...x,p:g.ph[0].id}))}});if(D.gph==='own')gEdit=id}}
+  else if(has('gpo')){const k=id+D.gpo;gPO[k]=b.getAttribute('aria-expanded')!=='true'}
+  else if(has('gpd')||has('gpu')){const q=D.gpd||D.gpu;Object.keys(gPO).filter(k=>k.startsWith(id)).forEach(k=>delete gPO[k]);goalPut(id,g=>{const p=g.ph.find(x=>x.id===q);if(!p)return;if(D.gpd){p.at=ymd(new Date());if(g.s==='todo')g.s='doing'}else delete p.at})}
+  else if(has('gpx')){const q=D.gpx,p=(goalOf(id).goal.ph||[]).find(x=>x.id===q);if(D.sure!=='1'&&p){D.sure='1';b.textContent='刪？';return}goalAddTask(id,'t'+q);goalPut(id,g=>{g.ph=g.ph.filter(x=>x.id!==q);const f=g.ph[0]&&g.ph[0].id;g.t.forEach(x=>{if(x.p===q){if(f)x.p=f;else delete x.p}});if(!f)delete g.ph})}
+  else if(has('gtr')){const w=D.gtr;if(w==='go'){const f=foodOf(gTx[id+'f']);if(!f){toast('先選要試的食物');return}const s=gTx[id+'s']||ymd(new Date());delete gTx[id+'f'];delete gTx[id+'s'];goalPut(id,g=>{g.trs=(g.trs||[]).concat({f:f.id,n:foodLabel(f),k:f.kind,from:s});if(g.s==='todo')g.s='doing'})}
+    else goalPut(id,g=>{const t=g.trs.find(x=>!x.to);if(!t)return;const T=ymd(new Date());t.to=t.from>T?t.from:T;t.res=w})}
+  else if(has('gtb'))goalPut(id,g=>{const t=g.trs[+D.gtb];if(!t||g.trs.some(x=>!x.to))return;delete t.to;delete t.res})
   else if(has('gs'))goalPut(id,g=>{g.s=D.gs;if(g.s==='done')g.end=ymd(new Date());else delete g.end});
   else if(has('gk'))goalPut(id,g=>{const x=g.t[+D.gk];if(!x)return;x.ok=!x.ok;if(x.ok)x.at=ymd(new Date());else delete x.at});
   else if(has('gc'))goalPut(id,g=>{g.c=g.c===D.gc?'':D.gc});
@@ -3010,12 +3062,13 @@ document.addEventListener('click',ev=>{const T=ev.target;if(!T.closest)return;if
   else if(has('gtx'))goalPut(id,g=>{g.t.splice(+D.gtx,1)});else if(has('glx'))goalPut(id,g=>{g.log.splice(+D.glx,1)});else if(has('gnd'))goalPut(id,g=>{g.due=''});else return;
   renderGoal()});
 document.addEventListener('input',ev=>{const i=ev.target,c=i.closest&&i.closest('#pGoal [data-gid]');if(!c)return;const id=c.dataset.gid,D=i.dataset,v=i.value;
-  if(D.gx)gTx[id+D.gx]=v;else if(D.gf)goalPut(id,g=>{g[D.gf]=v});else if(D.gt!==undefined)goalPut(id,g=>{if(g.t[+D.gt])g.t[+D.gt].x=v});else if(D.gl!==undefined)goalPut(id,g=>{if(g.log[+D.gl])g.log[+D.gl].t=v})});
-document.addEventListener('keydown',ev=>{const i=ev.target;if(ev.key!=='Enter'||ev.isComposing||ev.keyCode===229||!i.dataset||i.dataset.gx!=='t')return;ev.preventDefault();const b=i.parentNode.querySelector('[data-gadd]');if(b)b.click()});
+  if(D.gx){gTx[id+D.gx]=v;if(D.gx==='f'){i.blur();renderGoal()}}else if(D.gpn)goalPut(id,g=>{const p=(g.ph||[]).find(x=>x.id===D.gpn);if(p)p.n=v});else if(D.gf)goalPut(id,g=>{g[D.gf]=v});else if(D.gt!==undefined)goalPut(id,g=>{if(g.t[+D.gt])g.t[+D.gt].x=v});else if(D.gl!==undefined)goalPut(id,g=>{if(g.log[+D.gl])g.log[+D.gl].t=v})});
+document.addEventListener('keydown',ev=>{const i=ev.target;if(ev.key!=='Enter'||ev.isComposing||ev.keyCode===229||!i.dataset||!/^[th]/.test(i.dataset.gx||''))return;ev.preventDefault();const b=i.parentNode.querySelector('[data-gadd]');if(b)b.click()});
 
 /* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['v7.14','2026/12/29 18:10','換糧試驗、分階段',[['新','「目標」可以做換糧試驗：選一種食物和開始日，會自動算吃了多少、有沒有吐、體重有沒有掉，還會提醒有沒有混到別種'],['新','目標可以分階段，做完一段再走下一段；餵食有四個階段可以直接套用'],['修','「健康觀察」比對魚過敏的時候沒有看到食物的成分，現在會看了']]],
 ['v7.13','2026/12/29 17:55','目標獨立一頁',[['新','下面多一個「目標」，不跟每天的紀錄混在一起。每個目標有名稱、分類、說明、任務、追蹤指標、進度、完成日和備註'],['新','任務可以一件一件勾，追蹤指標會自動帶出這七天和前七天的記錄'],['改','「目前最優先的照顧任務」從「今日」搬到「目標」']]],
 ['v7.12','2026/12/29 17:40','目前最優先的照顧任務',[['新','多一張「目前最優先的照顧任務」，五項排好順序，用平常的記錄看做到了沒'],['新','順序可以自己調，第五項可以寫誰負責什麼'],['新','「醫療」的正在追蹤和趨勢多一個「皮膚」']]],
 ['v7.11','2026/12/29 17:08','稱呼改成 18 歲美少女',[['改','「設定」裡的稱呼改成 18 歲美少女']]],
