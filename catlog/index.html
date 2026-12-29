@@ -758,7 +758,7 @@ main{background:var(--bg)}
 /* ---- 下方分頁（手機） ---- */
 #side{flex:none;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(4px + env(safe-area-inset-bottom));position:relative;z-index:6}
 #brand{display:none}
-:root #nav,:root[data-style] #nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0;padding:0;background:none;border:0;border-radius:0}
+:root #nav,:root[data-style] #nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0;padding:0;background:none;border:0;border-radius:0}
 :root #nav button,:root[data-style] #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:50px;padding:0;border-radius:14px;font-size:12px;letter-spacing:0;color:var(--mute);font-weight:400}
 #nav svg{width:23px;height:23px;stroke-width:1.6}
 :root #nav button[aria-pressed=true],:root[data-style] #nav button[aria-pressed=true]{background:none;box-shadow:none;color:var(--key);font-weight:700}
@@ -1239,6 +1239,26 @@ main{background:var(--bg)}
 .cmv{display:flex;gap:8px;padding:0 0 14px}:root:root .cmv button{flex:1;min-height:44px;margin:0;border:0;border-radius:12px;box-shadow:none;background:var(--soft);color:var(--ink);font-size:14px}.cmv button:disabled{opacity:.35}
 :root:root .call{display:block;width:100%;min-height:46px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none;color:var(--mute);font-size:14.5px;font-weight:600}
 
+/* ---- v7.13 目標 ---- */
+#app[data-v=goal] #mic,#app[data-v=goal] #fab{display:none}#app[data-v=goal] #ttl{flex:1}
+@media (max-width:360px){:root #nav button,:root[data-style] #nav button{font-size:11.5px}}
+.gwrap{display:grid;gap:4px}.gl{min-width:0}.gwrap .tiles{margin:0}
+.gcd{background:var(--card);border-radius:var(--r);box-shadow:var(--e1);margin-bottom:10px;overflow:hidden;scroll-margin-top:12px}.gcd.open{box-shadow:0 0 0 1.5px var(--key),var(--e1)}.gcd.s-done:not(.open),.gcd.s-hold:not(.open){opacity:.72}
+:root:root .gcb{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;margin:0;padding:14px 16px;border:0;border-radius:0;box-shadow:none;background:none;text-align:start;color:var(--ink);font:inherit}
+.gcb .ctx b{font-size:17px;overflow-wrap:anywhere}.gcb .ctx em.late{color:var(--sun);font-weight:600}.gcb>.chev{width:16px;height:16px;color:var(--mute);transition:transform .25s}.gcb[aria-expanded=true]>svg{transform:rotate(90deg)}.gcb .un{display:inline-block;width:7px;height:7px;margin-inline-end:6px;border-radius:50%;background:var(--acc);vertical-align:middle}
+.gtag{font-size:13px;font-weight:700;white-space:nowrap;padding:5px 9px;border-radius:9px;background:var(--soft);color:var(--ink)}.s-doing .gtag{background:var(--pri);color:#fff}.s-done .gtag{background:var(--inc);color:#fff}
+.gbar{height:5px;margin:0 16px 14px;border-radius:3px;background:var(--tint);overflow:hidden}.gbar i{display:block;height:100%;border-radius:3px;background:var(--inc)}
+.gcd h4{margin:16px 0 7px;font-size:13px;font-weight:500;color:var(--mute)}.gcd .crx>:first-child{margin-top:2px}.gd{margin:0;font-size:15.5px;line-height:1.65;overflow-wrap:anywhere}
+.gst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}:root:root .gst button{min-height:44px;margin:0;padding:0 2px;border:1.5px solid transparent;border-radius:12px;box-shadow:none;background:var(--soft);color:var(--ink);font-size:14px;letter-spacing:0;white-space:nowrap}:root:root .gst button[aria-pressed=true]{background:var(--card);border-color:var(--key);color:var(--key);font-weight:700}
+:root:root .gtk{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;margin:0;padding:9px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;background:none;text-align:start;color:var(--ink);font-size:15.5px;line-height:1.5}.gtk span{overflow-wrap:anywhere}.gtk em{font-style:normal;font-size:12.5px;color:var(--mute)}.gtk.ok span{color:var(--mute);text-decoration:line-through}
+.gad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:8px}.gad .inp{margin:0;width:100%;min-width:0}.gad .btn{margin:0;min-height:44px;white-space:nowrap}.gad .x{width:44px;height:44px;margin:0}
+.gm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;margin:0;font-size:15px;align-items:baseline}.gm dt{color:var(--mute);white-space:nowrap}.gm dd{margin:0;overflow-wrap:anywhere}.gm small{display:block;font-size:13px;color:var(--mute)}
+.gfull{width:100%;margin-top:8px}.gcd textarea.inp{width:100%;margin:0;line-height:1.6;resize:vertical}
+.glg{list-style:none;margin:10px 0 0;padding:0}.glg li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.6}.glg b{font-weight:600;font-variant-numeric:tabular-nums}.glg span{overflow-wrap:anywhere}
+.gac{display:flex;gap:8px;margin:18px 0 16px}.gac .btn{flex:1;margin:0;min-height:46px}.gcd .fl{display:block;margin:14px 0 8px}.gcd .fld{margin-top:12px}.gcd input[type=date]{min-width:0;width:100%}
+:root:root .gnew{width:100%;min-height:50px;margin:4px 0 0;border:0;border-radius:14px;background:var(--key);color:#fff;font-size:16px;font-weight:700}
+@media (min-width:1000px) and (min-height:560px){.gwrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}:root:root .gwrap .dh{margin-top:0}:root:root .gnew{display:none}#app[data-v=goal] #fab{display:flex}}
+
 </style>
 </head>
 <body>
@@ -1256,12 +1276,12 @@ main{background:var(--bg)}
 <main>
   <div class="pane on" id="pToday"></div>
   <div class="pane" id="pCal"><div class="wk"><span class="s0">日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span class="s6">六</span></div><div id="month"></div><div class="calg"><span><b class="k">%</b>熱量達成</span><span><b class="w">ml</b>喝水</span><span><b class="m">$</b>消費</span><span><i class="ab"></i>異常</span></div><div id="calDay"></div></div>
-  <div class="pane" id="pStat"></div>
+  <div class="pane" id="pGoal"></div><div class="pane" id="pStat"></div>
   <div class="pane" id="pFood"></div><div class="pane" id="pMed"></div><div class="pane" id="pLed"></div>
   <button id="mic" aria-label="用說的記"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button id="fab" aria-label="記一筆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabT">記一筆</span></button>
 </main>
-<aside id="side"><div id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.500 12.500V5l6 3.700h7l6-3.700v7.500c1.300 1.800 2 3.700 2 5.800 0 5.300-5 8.700-11.500 8.700S4.500 23.600 4.500 18.300c0-2.100.7-4 2-5.800z"/><path d="M11.500 16.800h.01M20.500 16.800h.01" stroke-width="2.800"/><path d="M14.500 20.500c.5.700 1 .7 1.500 0 .5.700 1 .7 1.500 0"/></svg><b>健康多多</b></div><nav id="nav"><button data-v="today" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.300V12l3.200 2"/></svg><span>今日</span></button><button data-v="cal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>月曆</span></button><button data-v="stat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>統計</span></button><button data-v="food" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500h18a9 9 0 0 1-4.600 7.500H7.600A9 9 0 0 1 3 11.500zM8 8h.01M12 6.300h.01M16 8h.01"/></svg><span>食物</span></button><button data-v="med" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.300 3.800h5.400v5.500h5.500v5.400h-5.500v5.500H9.300v-5.500H3.800V9.300h5.500z"/></svg><span>醫療</span></button><button data-v="led" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9.300 8.500h5.400M9.300 12.500h5.400"/></svg><span>記帳</span></button></nav><footer id="foot"></footer></aside>
+<aside id="side"><div id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.500 12.500V5l6 3.700h7l6-3.700v7.500c1.300 1.800 2 3.700 2 5.800 0 5.300-5 8.700-11.500 8.700S4.500 23.600 4.500 18.300c0-2.100.7-4 2-5.800z"/><path d="M11.500 16.800h.01M20.500 16.800h.01" stroke-width="2.800"/><path d="M14.500 20.500c.5.700 1 .7 1.500 0 .5.700 1 .7 1.500 0"/></svg><b>健康多多</b></div><nav id="nav"><button data-v="today" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.300V12l3.200 2"/></svg><span>今日</span></button><button data-v="cal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>月曆</span></button><button data-v="goal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4.500h11.500l-2.600 4 2.600 4H6"/></svg><span>目標</span></button><button data-v="stat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>統計</span></button><button data-v="food" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500h18a9 9 0 0 1-4.600 7.500H7.600A9 9 0 0 1 3 11.500zM8 8h.01M12 6.300h.01M16 8h.01"/></svg><span>食物</span></button><button data-v="med" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.300 3.800h5.400v5.500h5.500v5.400h-5.500v5.500H9.300v-5.500H3.800V9.300h5.500z"/></svg><span>醫療</span></button><button data-v="led" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.500h12v17l-3-2-3 2-3-2-3 2zM9.300 8.500h5.400M9.300 12.500h5.400"/></svg><span>記帳</span></button></nav><footer id="foot"></footer></aside>
 </div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
@@ -1269,7 +1289,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.12', BUILD='2026-12-29 17:37';
+const APPVER='v7.13', BUILD='2026-12-29 17:51';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1410,22 +1430,22 @@ const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 /* ---------- 畫面 ---------- */
 function render(){
-  const TT={cal:'月曆',stat:'統計',food:'食物',med:'醫療',led:'記帳'};const cn=curCat().name;let mn,sub;
+  const TT={cal:'月曆',goal:'目標',stat:'統計',food:'食物',med:'醫療',led:'記帳'};const cn=curCat().name;let mn,sub;
   if(S.view==='today'){const d=pd(S.day);mn=(d.getMonth()+1)+'月'+d.getDate()+'日';sub='週'+WD[d.getDay()]+(S.day===ymd(new Date())?'・今天':'・'+d.getFullYear()+' 年')+'・'+cn}
   else if(S.view==='cal'||S.view==='led'){mn=S.ym[0]+'年'+(S.ym[1]+1)+'月';sub=TT[S.view]+'・'+cn}
-  else{mn=TT[S.view];sub={stat:'吃喝、便便和異常的變化',food:'成分、熱量和乾物比',med:'看醫生和血檢紀錄'}[S.view]+'・'+cn}
+  else{mn=TT[S.view];sub={goal:'最優先的事、任務和進度',stat:'吃喝、便便和異常的變化',food:'成分、熱量和乾物比',med:'看醫生和血檢紀錄'}[S.view]+'・'+cn}
   $('#ttl').innerHTML='<span class="mh"><b class="mn">'+mn+'</b><i class="ms">'+esc(sub)+'</i></span>';
-  $('#prev').style.display=$('#next').style.display=(S.view==='stat'||S.view==='food'||S.view==='med')?'none':'';
-  $('#app').dataset.v=S.view;$('#fabT').textContent=S.view==='led'?'記一筆帳':'記一筆';
+  $('#prev').style.display=$('#next').style.display=(S.view==='goal'||S.view==='stat'||S.view==='food'||S.view==='med')?'none':'';
+  $('#app').dataset.v=S.view;$('#fabT').textContent=S.view==='led'?'記一筆帳':S.view==='goal'?'新增目標':'記一筆';
   const cb=$('#catbar');if(S.meta.cats.length>1){cb.hidden=false;cb.innerHTML=S.meta.cats.map(c=>'<button data-cat="'+c.id+'" class="'+(c.id===S.cat?'on':'')+'">'+esc(c.name)+'</button>').join('')}else cb.hidden=true;
   setSumBar();
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
-  ['today','cal','stat','food','med','led'].forEach(v=>{const pn=$('#p'+PN[v]);const was=pn.classList.contains('on');pn.classList.toggle('on',v===S.view);if(v===S.view&&!was){pn.classList.remove('swin');pn.offsetWidth;pn.classList.add('swin')}});
-  if(S.view==='today')renderToday();else if(S.view==='cal')renderCal();else if(S.view==='food')renderFood();else if(S.view==='med')renderMed();else if(S.view==='led')renderLed();else renderStat();foot();
+  ['today','cal','goal','stat','food','med','led'].forEach(v=>{const pn=$('#p'+PN[v]);const was=pn.classList.contains('on');pn.classList.toggle('on',v===S.view);if(v===S.view&&!was){pn.classList.remove('swin');pn.offsetWidth;pn.classList.add('swin')}});
+  if(S.view==='today')renderToday();else if(S.view==='cal')renderCal();else if(S.view==='food')renderFood();else if(S.view==='med')renderMed();else if(S.view==='led')renderLed();else if(S.view==='goal')renderGoal();else renderStat();foot();
   const pn=$('#p'+PN[S.view]);const key=S.view+S.day+S.ym.join('-');
   if(pn&&render.last!==key){stagger(pn);render.last=key}else if(pn)pn.querySelectorAll('.itw,.card,.tile,.hero').forEach(el=>el.style.animation='none');
   restoreExp()}
-function setSumBar(){$('#sum').hidden=S.view==='today'||S.view==='stat'||S.view==='food';
+function setSumBar(){$('#sum').hidden=S.view==='today'||S.view==='goal'||S.view==='stat'||S.view==='food';
   if(S.view==='today'){const s=dayStats(S.day);$('#sL1').textContent='熱量';$('#s1').textContent=fmt(s.kcal)+' kcal';$('#sL2').textContent='達成';$('#s2').textContent=s.target?Math.round(s.pct)+'%':'—';$('#sL3').textContent='喝水';$('#s3').textContent=fmt(s.water)+' ml'}
   else if(S.view==='food'){const fs=S.foods.filter(f=>!f.off);const n=k=>fs.filter(f=>f.kind===k).length+' 種';$('#sL1').textContent='乾乾';$('#s1').textContent=n('乾乾');$('#sL2').textContent='罐罐';$('#s2').textContent=n('罐罐');$('#sL3').textContent='點心';$('#s3').textContent=n('點心')}
   else if(S.view==='led'){const [y,m]=S.ym;const R=spendRows();const mo=R.filter(r=>+r.y===y&&+r.m===m+1);const sum=a=>a.reduce((t,r)=>t+(Number(r.amt)||0),0);
@@ -1516,7 +1536,7 @@ function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(
     '<div class="herot">'+(s.target?'<div class="hl">'+(lk?'還差':'超過目標')+'</div><div class="k">'+fmt(Math.abs(s.target-s.kcal))+' <small>kcal</small></div><div class="hs">已吃 <b>'+fmt(s.kcal)+'</b>　目標 '+s.target+'</div>':'<div class="hl">今天已吃</div><div class="k">'+fmt(s.kcal)+' <small>kcal</small></div>')+'</div>'+
     '<div class="hm">'+[['乾乾',s.dry],['罐罐',s.wet],['點心',s.snack]].map(([n,v])=>'<div class="'+(v?'':'z')+'"><i>'+KICON[n]+'</i><span>'+n+'</span><b>'+fmt(v)+'<small>g</small></b></div>').join('')+'</div>'+
     (s.hasNut?'<div class="nut"><span>蛋白質 <b>'+fmt(s.pro)+' g</b></span><span>脂肪 <b>'+fmt(s.fat)+' g</b></span><span>食物水分 <b>'+fmt(s.moist)+' g</b></span></div>':'')+'</div>';
-  h+='<div class="tiles">'+careTile(d)+mealTile(d);
+  h+='<div class="tiles">'+mealTile(d);
   h+='<div class="tile"><div class="t">'+GI.drop+'水量</div><div class="v">'+fmt(s.water)+' <small>ml</small></div>'+(s.wtarget?'<div class="wbar"><i style="width:'+Math.min(100,s.water/s.wtarget*100)+'%"></i></div><div class="s">目標 '+s.wtarget+' ml</div>':'')+'</div>';
   const pl=(n,x)=>'<div class="pl"><span>'+n+'</span>'+(x?'<b>'+esc(x.amt)+'</b><em class="'+(x.bad?'bad':'')+'">'+esc(stTail(x))+'</em>':'<i>還沒記</i>')+'</div>';
   h+='<div class="tile'+(s.pbad.length?' al':'')+'"><div class="t">'+GI.poop+'便便尿尿</div>'+pl('便便',s.pst)+pl('尿尿',s.ust)+(!s.pst&&!s.ust&&d<=ymd(new Date())?'<button class="okall" data-okall="'+d+'">都正常</button>':'')+'</div>';
@@ -1532,7 +1552,7 @@ function renderToday(){const d=S.day;const L=dayList(d);
 
 /* 一筆：點了原地展開／收合（同記帳） */
 let openId=null;
-const PN={today:'Today',cal:'Cal',stat:'Stat',food:'Food',med:'Med',led:'Led'};
+const PN={today:'Today',cal:'Cal',goal:'Goal',stat:'Stat',food:'Food',med:'Med',led:'Led'};
 function itemHtml(e){const t=entTitle(e);const un=cloudOn()&&S.queue.some(o=>o.id===e.id);
   const sub=[t[0],t[1],e.text&&e.type!=='note'?e.text:'',e.src&&e.src!=='手動'?e.src:''].filter(Boolean).join(' · ');
   return '<div class="itw" data-id="'+esc(e.id)+'"><button class="it">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+(e.type==='food'&&KICON[e.kind]||ICON[e.type])+'</span><span class="tx"><div class="t1 tm">'+esc(e.time||'—')+(e.photo||S.imgs[e.id]?' '+GI.clip:'')+'</div><div class="t2">'+esc(sub)+'</div></span><span class="am">'+esc(entAmt(e))+'</span>'+CHEV+'</button><div class="ix"></div></div>'}
@@ -1969,7 +1989,7 @@ function pasteClip(){const go=t=>{if(!t){ferr('剪貼簿是空的');return}S.for
 function setSum(k){return {style:{'':'原本',sky:'天空藍',gold:'黑金',ivory:'象牙白',green:'墨綠銅'}[styleNow()]||'原本',theme:{auto:'跟手機',light:'淺色',dark:'深色'}[S.cfg.theme||'auto'],
   cats:S.meta.cats.map(c=>c.name+' '+(c.target||'—')+'kcal').join('、'),unit:'乾乾 '+S.meta.unit.dry+'g・罐罐 '+S.meta.unit.wet+'g・水 '+S.meta.unit.water+'ml',
   kpg:'乾乾 '+S.meta.kpg.dry+'・罐罐 '+S.meta.kpg.wet+' kcal/g',foods:S.foods.filter(f=>!f.off).length+' 種',lists:(S.meta.sup.length+S.meta.med.length)+' 種藥物・'+S.meta.abn.length+' 種異常',
-  cloud:WEB?'已連上':cloudOn()?(S.lastSync?'已連上「'+(S.sheetName||'試算表')+'」':'還沒同步過'):'只存在這支手機',data:S.entries.filter(e=>!e.del).length+' 筆'}[k]||''}
+  cloud:WEB?'已連上':cloudOn()?(S.lastSync?'已連上「'+(S.sheetName||'試算表')+'」':'還沒同步過'):'只存在這支手機',data:S.entries.filter(e=>!e.del&&!e.goal).length+' 筆'}[k]||''}
 function grp(k,t,hint,body){return '<section class="sgrp" data-k="'+k+'"><div class="sgt">'+t+'</div>'+(hint?'<div class="sgh">'+hint+'</div>':'')+body+'</section>'}
 function unitGrid(){const m=S.meta;const inp=(p,v)=>'<input class="inp" inputmode="decimal" data-meta="'+p+'" value="'+esc(v)+'">';
   return '<div class="ugrid"><b></b><b>每按一下 ＋</b><b>1 g 的熱量</b>'+
@@ -2615,7 +2635,7 @@ async function exportAll(){const n='健康多多_'+ymd(new Date())+'.xlsx',b=wri
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('匯出好了')}
 /* 回饋：存成一筆備註，日常清單不顯示。處理進度由新版 APP 帶出來 */
 const FBR={};const FBST={new:'收到了',think:'評估中',plan:'排進去了',done:'做好了',no:'先不做'};const FBK=['想要新功能','哪裡怪怪的','看不懂'];
-function fbSet(){const k=S.fbk||FBK[0],L=S.entries.filter(e=>e.fb&&!e.del).sort((a,b)=>(b.ts||0)-(a.ts||0));return '<div class="pills three">'+FBK.map(x=>'<button data-fbk="'+x+'" class="'+(k===x?'on':'')+'">'+x+'</button>').join('')+'</div><textarea class="inp" id="fbIn" rows="2" maxlength="400" placeholder="例如：想要一次記整天吃的量">'+esc(S.fbt||'')+'</textarea><button class="btn" data-fbadd="1" style="width:100%;margin-top:8px">送出</button>'+(L.length?'<ul class="fbl">'+L.slice(0,20).map(e=>{const s=FBR[e.id]||['new',''],un=S.queue.some(o=>o.id===e.id);return '<li><i class="'+s[0]+'">'+(un?'等網路':FBST[s[0]])+'</i><span>'+esc(e.fb.t)+(s[1]?'<em>'+esc(s[1])+'</em>':'')+'</span></li>'}).join('')+'</ul>':'')}
+function fbSet(){const k=S.fbk||FBK[0],L=S.entries.filter(e=>e.fb&&!e.goal&&!e.del).sort((a,b)=>(b.ts||0)-(a.ts||0));return '<div class="pills three">'+FBK.map(x=>'<button data-fbk="'+x+'" class="'+(k===x?'on':'')+'">'+x+'</button>').join('')+'</div><textarea class="inp" id="fbIn" rows="2" maxlength="400" placeholder="例如：想要一次記整天吃的量">'+esc(S.fbt||'')+'</textarea><button class="btn" data-fbadd="1" style="width:100%;margin-top:8px">送出</button>'+(L.length?'<ul class="fbl">'+L.slice(0,20).map(e=>{const s=FBR[e.id]||['new',''],un=S.queue.some(o=>o.id===e.id);return '<li><i class="'+s[0]+'">'+(un?'等網路':FBST[s[0]])+'</i><span>'+esc(e.fb.t)+(s[1]?'<em>'+esc(s[1])+'</em>':'')+'</span></li>'}).join('')+'</ul>':'')}
 document.addEventListener('click',ev=>{const T=ev.target;if(!T.closest)return;const b=T.closest('button');if(!b)return;const d=b.dataset;
   if(b.closest('#impBox'))return moveClick(b,d);
   if(b.closest('#cfBox')){const re=()=>{$('#cfBox').innerHTML=cfSet()};
@@ -2798,6 +2818,7 @@ async function moveChange(i){const d=i.dataset;
 function exportSheets(){const o=[{name:'每日記錄',rows:dayRows(),w:[13,8,10,10,26,9,8,11,9,30,10]}];
   const labs=S.entries.filter(e=>!e.del&&e.type==='lab').sort((a,b)=>a.date.localeCompare(b.date));if(labs.length){const G=labRows(labs).flatMap(g=>g.rows).filter(r=>labs.some(e=>r.get(e)));o.push({name:'血檢',rows:[['日期','貓咪','醫院'].concat(G.map(r=>(r.zh?r.zh+' ':'')+r.n),['備註'])].concat(labs.map(e=>[e.date,catName(catOfE(e)),e.clinic||''].concat(G.map(r=>{const x=r.get(e);return x?x.v:''}),[e.text||'']))),w:[13,10,16]})}
   const v=S.entries.filter(e=>!e.del&&e.type==='vet').sort((a,b)=>a.date.localeCompare(b.date));if(v.length)o.push({name:'看診',rows:[['日期','貓咪','醫院','看診症狀','檢查項目','診斷','治療','醫囑','備註']].concat(v.map(e=>[e.date,catName(catOfE(e)),e.clinic||'',e.symptom||'',e.tests||'',e.dx||'',e.drugs||'',e.advice||'',e.text||''])),w:[13,10,16,28,20,24,28,30,24]});
+  const gs=S.entries.filter(e=>e.goal&&!e.del);if(gs.length)o.push({name:'目標',rows:[['貓咪','目標名稱','所屬分類','目標說明','具體任務','追蹤指標','目前進度','預計完成日','備註']].concat(gs.map(e=>{const g=e.goal;return [catName(catOfE(e)),gName(g),g.c||'',g.d||'',(g.t||[]).map(x=>(x.ok?'✓ ':'○ ')+x.x).join('\n'),(g.m||[]).map(k=>(GMET.find(x=>x[0]===k)||['',''])[1]).concat(g.mt||[]).filter(Boolean).join('、'),gStN(g.s),g.due||'',(g.log||[]).map(x=>x.d+' '+x.t).join('\n')]})),w:[10,24,10,30,34,20,10,12,40]});
   o.push({name:'食物',rows:[['品牌','口味','種類','成分','熱量 kcal/100g','蛋白質 %','脂肪 %','磷 %','鈣 %','鈉 %','水份 %','容量 g','備註']].concat(S.foods.slice().sort(fCmp).map(f=>[f.brand,f.flavor||'',f.kind,f.ingr||''].concat(['kcal100','protein','fat','phos','ca','na','moist','size'].map(k=>{const x=n_(f[k]);return x==null?'':x}),[f.note||'']))),w:[22,18,8,30]});return o}
 
 /* ================= v7.9：一天吃幾餐 =================
@@ -2901,7 +2922,7 @@ function careBody(k,o,i,n){const c=curCat();let h='<p class="cwhy">'+esc(CARE[k]
   if(k==='life')h+='<label class="fld"><span>誰負責什麼</span><textarea class="inp" id="cJob" rows="3" maxlength="200" placeholder="例如 半夜那餐：室友；回診、買罐罐：我">'+esc(c.job||'')+'</textarea></label>';
   return h+'<div class="cmv"><button data-cup="'+k+'"'+(i?'':' disabled')+'>▲ 往前</button><button data-cdn="'+k+'"'+(i<n-1?'':' disabled')+'>▼ 往後</button></div>'}
 function careRow(k,i,o,n){const op=cOpen.has(k);return '<div class="crw'+(i?'':' top')+'"><button class="crb" data-care="'+k+'" aria-expanded="'+op+'"><span class="cno">第'+CNUM[i]+'優先</span><span class="ctx"><b>'+CARE[k][0]+'</b><em>'+esc(careSum(o[k]))+'</em></span>'+CHEV+'</button><div class="crx"'+(op?'':' hidden')+'>'+careBody(k,o,i,n)+'</div></div>'}
-function careTile(d){if(d!==ymd(new Date()))return '';const K=careOrder(),o=careData(),all=cOpen.has('all');
+function careTile(){const K=careOrder(),o=careData(),all=cOpen.has('all');
   return '<div class="tile care"><div class="t">'+GI.note+'目前最優先的照顧任務</div>'+careRow(K[0],0,o,K.length)+'<div class="cmore"'+(all?'':' hidden')+'>'+K.slice(1).map((k,i)=>careRow(k,i+1,o,K.length)).join('')+'</div><button class="call" data-call="1" aria-expanded="'+all+'">'+(all?'收起來':'看後面 '+(K.length-1)+' 項')+'</button></div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-care],[data-call],[data-cup],[data-cdn],[data-cgo],[data-cskin]');if(!b)return;const D=b.dataset;
   if(D.care||D.call){const k=D.care||'all',x=D.care?b.nextElementSibling:b.previousElementSibling,op=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',op);op?cOpen.add(k):cOpen.delete(k);op?slideOpen(x):slideClose(x);if(D.call)b.textContent=op?'收起來':'看後面 '+(CAREK.length-1)+' 項';return}
@@ -2910,10 +2931,93 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   const k=D.cup||D.cdn,K=careOrder(),i=K.indexOf(k),j=i+(D.cup?-1:1);if(i<0||j<0||j>=K.length)return;K[i]=K[j];K[j]=k;if(metaTry(()=>{curCat().pr=K})){cOpen.add('all');toast(CARE[k][0]+' 改成第'+CNUM[j]+'優先');render()}});
 document.addEventListener('input',e=>{if(e.target.id!=='cJob')return;const c=curCat(),old=c.job;c.job=e.target.value;if(metaSize()>META_MAX){c.job=old;toast('設定放不下了，先寫短一點');return}metaChanged()});
 
+/* ================= v7.13：目標 =================
+   獨立一頁，不跟每日紀錄混在一起。八個欄位照她 12/29 給的：名稱、分類、說明、任務、指標、進度、完成日、備註。
+   每個目標存成一筆紀錄（type note、有 goal、沒有日期）：接收程式不用換，也不會跑進每日總結、月曆和當天的清單。
+   帶著 fb 是為了讓還沒更新的舊版網頁也不把它當成平常的備註。 */
+const GCAT=['飲食','腸胃','腎臟','生活品質','其他'],GST=[['todo','尚未開始'],['doing','進行中'],['done','已達成'],['hold','暫緩']],GORD=['doing','todo','hold','done'];
+const GMET=[['kg','體重'],['kcal','熱量'],['meal','餐數'],['vomit','嘔吐次數'],['rej','拒食'],['water','喝水'],['phos','吃到的磷'],['poo','便便異常'],['calm','躁動、口水'],['crea','肌酸酐'],['sdma','SDMA']];
+const gName=g=>String(g.n||'').trim()||'還沒取名的目標',gStN=s=>(GST.find(x=>x[0]===s)||GST[0])[1];
+const gOpen=new Set(),gTx={};let gEdit='',gDraft=null,gSaveT=null;
+function goalList(){return S.entries.filter(e=>e.goal&&!e.del&&catOfE(e)===S.cat).sort((a,b)=>(a.ts||0)-(b.ts||0))}
+function goalOf(id){return gDraft&&gDraft.id===id?gDraft:S.entries.find(e=>e.id===id&&e.goal)}
+/* 試算表上看得懂的一行字 */
+function goalText(g){const t=g.t||[];return ['目標：'+gName(g),g.c||'',gStN(g.s),t.length?'任務 '+t.filter(x=>x.ok).length+'/'+t.length+'（'+t.map(x=>(x.ok?'✓':'○')+x.x).join('、')+'）':'',g.due?'預計 '+g.due:'',g.d?'說明：'+g.d:'',(g.log||[]).map(x=>x.d+' '+x.t).join('；')].filter(Boolean).join('；')}
+/* 每改一下就換成新的一份並排進待傳，同步途中又打的字才不會被舊的蓋掉 */
+function goalPut(id,fn){const o=goalOf(id);if(!o)return null;const e=JSON.parse(JSON.stringify(o));fn(e.goal);e.upd=Date.now();e.fb={k:'目標',t:gName(e.goal)};e.text=goalText(e.goal);
+  if(gDraft&&gDraft.id===id){if(!String(e.goal.n||'').trim()){gDraft=e;return e}gDraft=null;S.entries.push(e)}else S.entries=S.entries.map(x=>x.id===id?e:x);
+  upsertQ(id,e);clearTimeout(gSaveT);gSaveT=setTimeout(()=>{gSaveT=null;save()},300);soonSync();return e}
+function goalFlush(){if(gSaveT){clearTimeout(gSaveT);gSaveT=null;save()}}
+addEventListener('pagehide',goalFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)goalFlush()});
+function goalNew(){if(!gDraft)gDraft={id:uid(),type:'note',date:'',time:'',cat:S.cat,ts:Date.now(),upd:Date.now(),src:'目標',goal:{n:'',c:'',d:'',t:[],m:[],mt:'',s:'todo',due:'',log:[],at:ymd(new Date())}};
+  gEdit=gDraft.id;gOpen.add(gDraft.id);S.view='goal';render();const b=document.querySelector('[data-gid="'+gDraft.id+'"]');if(b){b.scrollIntoView({block:'start'});const i=b.querySelector('[data-gf=n]');if(i)i.focus({preventScroll:true})}}
+/* 追蹤指標：直接看平常的記錄，這七天和前七天（都不含今天） */
+function goalMet(keys){if(!keys.length)return [];const T=ymd(new Date()),D=[];for(let i=1;i<=14;i++)D.push([addD(T,-i),dayStats(addD(T,-i)),i]);const A=D.filter(x=>x[2]<=7),B=D.filter(x=>x[2]>7),R=[];
+  const E=a=>a.filter(x=>x[1].kcal>0),avg=(a,f)=>a.length?Math.round(a.reduce((s,x)=>s+f(x),0)/a.length):null,rec=a=>a.filter(x=>x[1].list.length).length;
+  const ab=(a,rx)=>rec(a)?a.filter(x=>x[1].abn.some(e=>(e.items||[]).some(y=>rx.test(y)))).length:null;
+  const two=(f,u)=>{const a=f(A),b=f(B);return [a==null?'這七天還沒有記錄':a+u,b==null?'':'前七天 '+b+u]};
+  const last=(L,u)=>L.length?[L[0][1]+u+'（'+mdS(L[0][0])+'）',L[1]?'上次 '+L[1][1]+u+'（'+mdS(L[1][0])+'）':'']:['還沒有記錄',''];
+  const lab=k=>medList().filter(e=>e.type==='lab'&&parseFloat(e[k])).map(e=>[e.date,parseFloat(e[k])]);
+  keys.forEach(k=>{const n=(GMET.find(x=>x[0]===k)||[])[1];if(!n)return;let v;
+    if(k==='kg')v=last(S.entries.filter(e=>!e.del&&catOfE(e)===S.cat&&(e.type==='weight'||e.type==='lab')&&parseFloat(e.kg)).map(e=>[e.date,Math.round(parseFloat(e.kg)*100)/100]).sort((a,b)=>b[0].localeCompare(a[0])),' kg');
+    else if(k==='kcal'){v=two(a=>avg(E(a),x=>x[1].kcal),' kcal');const t=dayStats(T).target,a=avg(E(A),x=>x[1].kcal);if(a!=null){v[0]='一天 '+v[0];if(t)v[0]+='，目標的 '+Math.round(a/t*100)+'%'}}
+    else if(k==='meal')v=two(a=>E(a).length?E(a).filter(x=>mealGoal(x[0]).length&&mealDay(x[0]).length>=mealGoal(x[0]).length).length:null,' 天吃滿');
+    else if(k==='water')v=two(a=>avg(a.filter(x=>x[1].water>0),x=>x[1].water),' ml');
+    else if(k==='phos')v=two(a=>{const p=phosOf(E(a));return p.k?Math.round(p.mg/p.k*100):null},' mg / 100 kcal');
+    else if(k==='poo')v=two(a=>a.some(x=>x[1].pst)?a.filter(x=>x[1].pst&&x[1].pst.bad).length:null,' 天');
+    else if(k==='vomit')v=two(a=>{if(!rec(a))return null;return a.reduce((s,x)=>s+x[1].abn.filter(e=>(e.items||[]).some(y=>/嘔吐/.test(y))).length,0)},' 次');
+    else if(k==='rej')v=two(a=>ab(a,/拒食/),' 天');else if(k==='calm')v=two(a=>ab(a,/躁動|攻擊|口水/),' 天');
+    else v=last(lab(k),'');R.push([n,v[0],v[1]])});return R}
+function goalDue(g){if(!g.due)return '';const n=dGap(ymd(new Date()),g.due);if(g.s==='done')return '';return n<0?'過了 '+(-n)+' 天':n===0?'今天到期':'還有 '+n+' 天'}
+function goalView(e){const g=e.goal,t=g.t||[],M=goalMet(g.m||[]),L=(g.log||[]).map((x,i)=>[x,i]).reverse(),all=t.length&&t.every(x=>x.ok)&&g.s!=='done';
+  return (g.d?'<h4>想達成的狀態</h4><p class="gd">'+esc(g.d).replace(/\n/g,'<br>')+'</p>':'')+
+   '<h4>目前進度</h4><div class="gst">'+GST.map(([k,n])=>'<button data-gs="'+k+'" aria-pressed="'+(g.s===k)+'">'+n+'</button>').join('')+'</div>'+(all?'<p class="small">任務都做完了，達成的話可以點「已達成」。</p>':'')+
+   '<h4>具體任務</h4><div class="gts">'+t.map((x,i)=>'<button class="gtk'+(x.ok?' ok':'')+'" data-gk="'+i+'" aria-pressed="'+!!x.ok+'">'+CKI(x.ok)+'<span>'+esc(x.x)+'</span>'+(x.ok&&x.at?'<em>'+mdS(x.at)+'</em>':'')+'</button>').join('')+'</div>'+goalAdd(e)+
+   ((M.length||g.mt)?'<h4>追蹤指標</h4><dl class="gm">'+M.map(m=>'<dt>'+esc(m[0])+'</dt><dd>'+esc(m[1])+(m[2]?'<small>'+esc(m[2])+'</small>':'')+'</dd>').join('')+(g.mt?'<dt>自己看</dt><dd>'+esc(g.mt)+'</dd>':'')+'</dl>':'')+
+   (g.due?'<h4>預計完成日</h4><p class="gd">'+g.due.replace(/-/g,'/')+(goalDue(g)?'，'+goalDue(g):'')+'</p>':'')+
+   '<h4>備註：測試結果、為什麼調整</h4><textarea class="inp" data-gx="l" rows="2" maxlength="500" placeholder="例如 換 RSE24 三天，有吃完，沒吐">'+esc(gTx[e.id+'l']||'')+'</textarea><button class="btn gfull" data-glog="1">記下來</button>'+(L.length?'<ul class="glg">'+L.map(([x])=>'<li><b>'+mdS(x.d)+'</b><span>'+esc(x.t).replace(/\n/g,'<br>')+'</span></li>').join('')+'</ul>':'')+
+   '<div class="gac"><button class="btn" data-ged="1">修改</button><button class="btn d" data-gdel="1">刪除</button></div>'}
+function goalAdd(e){return '<div class="gad"><input class="inp" data-gx="t" maxlength="120" enterkeyhint="done" placeholder="加一件要做的事" value="'+esc(gTx[e.id+'t']||'')+'"><button class="btn" data-gadd="1">加入</button></div>'}
+function goalEdit(e){const g=e.goal,t=g.t||[],L=g.log||[];
+  return '<label class="fld"><span>目標名稱</span><input class="inp" data-gf="n" maxlength="60" placeholder="例如 找到適合的腎臟乾糧" value="'+esc(g.n)+'"></label>'+
+   '<span class="fl">所屬分類</span><div class="pills">'+GCAT.map(c=>'<button data-gc="'+c+'" class="'+(g.c===c?'on':'')+'">'+c+'</button>').join('')+'</div>'+
+   '<label class="fld"><span>目標說明：最後想達成什麼狀態</span><textarea class="inp" data-gf="d" rows="3" maxlength="600" placeholder="例如 願意吃、不吐，體重不掉">'+esc(g.d)+'</textarea></label>'+
+   '<span class="fl">具體任務</span>'+t.map((x,i)=>'<div class="gad"><input class="inp" data-gt="'+i+'" maxlength="120" value="'+esc(x.x)+'" aria-label="任務 '+(i+1)+'"><button class="x" data-gtx="'+i+'" aria-label="刪除這件任務">×</button></div>').join('')+goalAdd(e)+
+   '<span class="fl">追蹤指標（可以選好幾個，會自動帶出平常的記錄）</span><div class="pills">'+GMET.map(([k,n])=>'<button data-gmk="'+k+'" class="'+((g.m||[]).includes(k)?'on':'')+'">'+n+'</button>').join('')+'</div>'+
+   '<label class="fld"><span>其他指標（自己寫）</span><input class="inp" data-gf="mt" maxlength="80" placeholder="例如 毛的光澤、玩的時間" value="'+esc(g.mt)+'"></label>'+
+   '<label class="fld"><span>預計完成日（沒有期限就空著）</span><input class="inp" type="date" data-gf="due" value="'+esc(g.due)+'"></label>'+(g.due?'<button class="lnk" data-gnd="1">不設期限</button>':'')+
+   (L.length?'<span class="fl">備註</span>'+L.map((x,i)=>'<div class="gad"><textarea class="inp" data-gl="'+i+'" rows="2" maxlength="500" aria-label="'+mdS(x.d)+' 的備註">'+esc(x.t)+'</textarea><button class="x" data-glx="'+i+'" aria-label="刪除這則備註">×</button></div>').join(''):'')+
+   '<div class="gac"><button class="btn p" data-gok="1">完成</button></div>'}
+function goalCard(e){const g=e.goal,t=g.t||[],n=t.filter(x=>x.ok).length,op=gOpen.has(e.id),du=goalDue(g),un=cloudOn()&&S.queue.some(o=>o.id===e.id);
+  const sub=[g.c,t.length?'任務 '+n+' / '+t.length:'',du].filter(Boolean).join('・')||'點開來寫任務和指標';
+  return '<div class="gcd s-'+g.s+(op?' open':'')+'" data-gid="'+e.id+'"><button class="gcb" data-gtog="1" aria-expanded="'+op+'"><span class="ctx"><b>'+(un?'<i class="un" title="還沒同步"></i>':'')+esc(gName(g))+'</b><em class="'+(g.s!=='done'&&g.due&&dGap(ymd(new Date()),g.due)<0?'late':'')+'">'+esc(sub)+'</em></span><span class="gtag">'+gStN(g.s)+'</span>'+CHEV+'</button>'+(t.length?'<div class="gbar"><i style="width:'+Math.round(n/t.length*100)+'%"></i></div>':'')+
+   '<div class="crx"'+(op?'':' hidden')+'>'+(op?(gEdit===e.id?goalEdit(e):goalView(e)):'')+'</div></div>'}
+function renderGoal(){const L=goalList();if(gDraft&&gDraft.cat!==S.cat)gDraft=null;
+  $('#pGoal').innerHTML='<div class="gwrap"><div class="tiles">'+careTile()+'</div><div class="gl"><div class="dh"><span>目標</span><small>'+(L.length?L.filter(e=>e.goal.s==='doing').length+' 個進行中，'+L.filter(e=>e.goal.s==='done').length+' 個已達成':'')+'</small></div>'+
+   (gDraft?goalCard(gDraft):'')+(L.length?GORD.map(s=>L.filter(e=>e.goal.s===s).map(goalCard).join('')).join(''):gDraft?'':'<div class="empty">還沒有目標<br>例如「找到適合的腎臟乾糧」<br>寫下要做的事，做完一件勾一件</div>')+'<button class="add gnew" data-gnew="1">＋ 新增目標</button></div></div>'}
+function goalAddTask(id){const x=String(gTx[id+'t']||'').trim();if(!x)return false;delete gTx[id+'t'];goalPut(id,g=>{g.t=(g.t||[]).concat({x})});return true}
+document.addEventListener('click',ev=>{const T=ev.target;if(!T.closest)return;if(T.closest('[data-gnew]'))return goalNew();const c=T.closest('#pGoal [data-gid]');if(!c)return;const b=T.closest('button');if(!b||!c.contains(b))return;const id=c.dataset.gid,D=b.dataset,has=k=>D[k]!==undefined;
+  if(has('gtog')){const x=c.querySelector('.crx'),op=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',op);c.classList.toggle('open',op);if(op){gOpen.add(id);const e=goalOf(id);x.innerHTML=gEdit===id?goalEdit(e):goalView(e);slideOpen(x)}else{gOpen.delete(id);if(gEdit===id)gEdit='';if(gDraft&&gDraft.id===id){gDraft=null;return renderGoal()}slideClose(x)}return}
+  if(has('gdel')){if(D.sure!=='1'){D.sure='1';b.textContent='確定刪除？';return}S.entries=S.entries.filter(x=>x.id!==id);gOpen.delete(id);delete gTx[id+'t'];delete gTx[id+'l'];upsertQ(id,null);save();soonSync();toast('刪掉了');return renderGoal()}
+  if(has('gok')){goalAddTask(id);const e=goalOf(id);if(!e||!String(e.goal.n||'').trim()){toast('先幫目標取個名字');const i=c.querySelector('[data-gf=n]');if(i)i.focus();return}gEdit='';goalFlush();toast('存好了');return renderGoal()}
+  if(has('ged')){gEdit=id;return renderGoal()}
+  if(has('gadd')){if(goalAddTask(id)){renderGoal();const i=document.querySelector('[data-gid="'+id+'"] [data-gx=t]');if(i)i.focus({preventScroll:true})}return}
+  if(has('glog')){const x=String(gTx[id+'l']||'').trim();if(!x)return;delete gTx[id+'l'];goalPut(id,g=>{g.log=(g.log||[]).concat({d:ymd(new Date()),t:x})});toast('記下來了')}
+  else if(has('gs'))goalPut(id,g=>{g.s=D.gs;if(g.s==='done')g.end=ymd(new Date());else delete g.end});
+  else if(has('gk'))goalPut(id,g=>{const x=g.t[+D.gk];if(!x)return;x.ok=!x.ok;if(x.ok)x.at=ymd(new Date());else delete x.at});
+  else if(has('gc'))goalPut(id,g=>{g.c=g.c===D.gc?'':D.gc});
+  else if(has('gmk'))goalPut(id,g=>{const m=g.m||[];g.m=m.includes(D.gmk)?m.filter(x=>x!==D.gmk):m.concat(D.gmk)});
+  else if(has('gtx'))goalPut(id,g=>{g.t.splice(+D.gtx,1)});else if(has('glx'))goalPut(id,g=>{g.log.splice(+D.glx,1)});else if(has('gnd'))goalPut(id,g=>{g.due=''});else return;
+  renderGoal()});
+document.addEventListener('input',ev=>{const i=ev.target,c=i.closest&&i.closest('#pGoal [data-gid]');if(!c)return;const id=c.dataset.gid,D=i.dataset,v=i.value;
+  if(D.gx)gTx[id+D.gx]=v;else if(D.gf)goalPut(id,g=>{g[D.gf]=v});else if(D.gt!==undefined)goalPut(id,g=>{if(g.t[+D.gt])g.t[+D.gt].x=v});else if(D.gl!==undefined)goalPut(id,g=>{if(g.log[+D.gl])g.log[+D.gl].t=v})});
+document.addEventListener('keydown',ev=>{const i=ev.target;if(ev.key!=='Enter'||ev.isComposing||ev.keyCode===229||!i.dataset||i.dataset.gx!=='t')return;ev.preventDefault();const b=i.parentNode.querySelector('[data-gadd]');if(b)b.click()});
+
 /* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
-['v7.12','2026/12/29 17:40','目前最優先的照顧任務',[['新','「今日」多一張「目前最優先的照顧任務」，五項排好順序，用平常的記錄看做到了沒'],['新','順序可以自己調，第五項可以寫誰負責什麼'],['新','「醫療」的正在追蹤和趨勢多一個「皮膚」']]],
+['v7.13','2026/12/29 17:55','目標獨立一頁',[['新','下面多一個「目標」，不跟每天的紀錄混在一起。每個目標有名稱、分類、說明、任務、追蹤指標、進度、完成日和備註'],['新','任務可以一件一件勾，追蹤指標會自動帶出這七天和前七天的記錄'],['改','「目前最優先的照顧任務」從「今日」搬到「目標」']]],
+['v7.12','2026/12/29 17:40','目前最優先的照顧任務',[['新','多一張「目前最優先的照顧任務」，五項排好順序，用平常的記錄看做到了沒'],['新','順序可以自己調，第五項可以寫誰負責什麼'],['新','「醫療」的正在追蹤和趨勢多一個「皮膚」']]],
 ['v7.11','2026/12/29 17:08','稱呼改成 18 歲美少女',[['改','「設定」裡的稱呼改成 18 歲美少女']]],
 ['v7.10','2026/12/29 16:35','喝水和食物水分分開',[['改','「健康觀察」和「回診」的喝水只算喝的，食物水分自己一行，不再加在一起'],['改','喝水提醒改成看自己的目標，和前幾天比']]],
 ['v7.9','2026/12/29 16:10','一天吃幾餐',[['新','「設定」可以設一天目標幾餐，時間只當參考'],['新','「今日」會顯示吃了幾餐、還差幾餐'],['改','「今天的記錄」每一餐收成一行，寫第幾餐、吃了什麼、幾 kcal，點一下才展開'],['新','「月曆」每天有小點點，「統計」看得到每天吃幾餐']]],
@@ -3218,7 +3322,7 @@ function shift(n){if(S.view==='today'){S.day=addD(S.day,n);openId=null}else{let 
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
 $('#ttl').onclick=()=>{const t=new Date();S.day=ymd(t);S.ym=[t.getFullYear(),t.getMonth()];S.selDay=ymd(t);openId=null;render()};
 $('#bSet').onclick=()=>openSettings();$('#bSync').onclick=()=>sync(true);
-$('#fab').onclick=()=>{if(S.view==='led')return ledNew();openAdd({})};$('#mic').onclick=()=>openAdd({start:'voice'});
+$('#fab').onclick=()=>{if(S.view==='led')return ledNew();if(S.view==='goal')return goalNew();openAdd({})};$('#mic').onclick=()=>openAdd({start:'voice'});
 document.querySelector('main').addEventListener('click',e=>{
   if((e.target.closest('#calDay')||e.target.closest('.dinl'))&&dayGo(e))return;
   const xb=e.target.closest('.xa button,.xr button');if(xb)return expAction(xb);
@@ -3228,7 +3332,7 @@ document.querySelector('main').addEventListener('click',e=>{
   const c=e.target.closest('.c');if(c){S.selDay=c.dataset.d;const d=pd(c.dataset.d);if(d.getMonth()!==S.ym[1])S.ym=[d.getFullYear(),d.getMonth()];render();const cell=document.querySelector('.c[data-d="'+c.dataset.d+'"]')||c;openId=null;if(wide()){render();$('#calDay').scrollTop=0;return}openDay(c.dataset.d,cell);return}});
 // 今日頁、月曆左右滑換天／換月
 (function(){let x0=0,y0=0;const m=document.querySelector('main');m.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
-  m.addEventListener('touchend',e=>{if(inlEl()||S.view==='stat'||S.view==='food'||S.view==='med')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
+  m.addEventListener('touchend',e=>{if(inlEl()||S.view==='goal'||S.view==='stat'||S.view==='food'||S.view==='med')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ymd(new Date());if(S.dayWas&&S.dayWas!==t&&S.day===S.dayWas){S.day=t;render()}S.dayWas=t;sync(false)}});
 setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn())sync(false)},180000);
 /* 跨年：12/31、1/1 每天第一次打開灑一次彩帶 */
