@@ -1223,6 +1223,22 @@ main{background:var(--bg)}
 .c .md{display:flex;justify-content:center;gap:2px;text-decoration:none;margin-top:2px}.c .md s{width:4px;height:4px;border-radius:50%;background:var(--line)}.c .md s.ok{background:var(--inc)}
 .mealb em span{white-space:nowrap}
 
+/* ---- v7.12 目前最優先的照顧任務 ---- */
+.tiles .tile.care{grid-column:1/-1;padding:14px 0 0;overflow:hidden}.care>.t{padding:0 16px}
+:root:root .crb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin:0;padding:13px 16px;border:0;border-radius:0;box-shadow:none;background:none;text-align:start;color:var(--ink);font:inherit}
+.crw{border-top:1px solid var(--line)}.crw.top{border-top:0}
+.cno{font-size:13px;font-weight:700;white-space:nowrap;padding:5px 9px;border-radius:9px;background:var(--soft);color:var(--ink)}.crw.top .cno{background:var(--pri);color:#fff}
+.ctx{min-width:0}.ctx b{display:block;font-size:16px;font-weight:700;line-height:1.4}.crw.top .ctx b{font-size:19px}.ctx em{display:block;font-style:normal;font-size:13.5px;line-height:1.5;color:var(--mute);margin-top:2px}
+.crb>svg{flex:none;transition:transform .25s}.crb[aria-expanded=true]>svg{transform:rotate(90deg)}
+.crx{padding:0 16px}.cwhy{margin:0 0 12px;font-size:15px;line-height:1.65}
+.crck{list-style:none;margin:0 0 12px;padding:0}.crck li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.crki{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}.crki svg{width:14px;height:14px}.crki.ok{background:var(--inc);border-color:var(--inc)}
+.crck b{display:block;font-size:15px;line-height:1.5}.crck span{display:block;font-size:14px;line-height:1.55;overflow-wrap:anywhere}.crck em{display:block;font-style:normal;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.crx h4{margin:4px 0 6px;font-size:13px;font-weight:500;color:var(--mute)}.cfd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;margin:0 0 10px;font-size:14.5px;align-items:baseline}.cfd dt{overflow-wrap:anywhere}.cfd dd{margin:0;text-align:end;font-weight:600;white-space:nowrap}.cfd small{font-size:12px;font-weight:400;color:var(--mute)}.cfd dt small{display:block}
+.crx .small{margin:0 0 12px}.cbs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.cmv{display:flex;gap:8px;padding:0 0 14px}:root:root .cmv button{flex:1;min-height:44px;margin:0;border:0;border-radius:12px;box-shadow:none;background:var(--soft);color:var(--ink);font-size:14px}.cmv button:disabled{opacity:.35}
+:root:root .call{display:block;width:100%;min-height:46px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none;color:var(--mute);font-size:14.5px;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -1253,7 +1269,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.11', BUILD='2026-12-29 17:04';
+const APPVER='v7.12', BUILD='2026-12-29 17:37';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1500,7 +1516,7 @@ function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(
     '<div class="herot">'+(s.target?'<div class="hl">'+(lk?'還差':'超過目標')+'</div><div class="k">'+fmt(Math.abs(s.target-s.kcal))+' <small>kcal</small></div><div class="hs">已吃 <b>'+fmt(s.kcal)+'</b>　目標 '+s.target+'</div>':'<div class="hl">今天已吃</div><div class="k">'+fmt(s.kcal)+' <small>kcal</small></div>')+'</div>'+
     '<div class="hm">'+[['乾乾',s.dry],['罐罐',s.wet],['點心',s.snack]].map(([n,v])=>'<div class="'+(v?'':'z')+'"><i>'+KICON[n]+'</i><span>'+n+'</span><b>'+fmt(v)+'<small>g</small></b></div>').join('')+'</div>'+
     (s.hasNut?'<div class="nut"><span>蛋白質 <b>'+fmt(s.pro)+' g</b></span><span>脂肪 <b>'+fmt(s.fat)+' g</b></span><span>食物水分 <b>'+fmt(s.moist)+' g</b></span></div>':'')+'</div>';
-  h+='<div class="tiles">'+mealTile(d);
+  h+='<div class="tiles">'+careTile(d)+mealTile(d);
   h+='<div class="tile"><div class="t">'+GI.drop+'水量</div><div class="v">'+fmt(s.water)+' <small>ml</small></div>'+(s.wtarget?'<div class="wbar"><i style="width:'+Math.min(100,s.water/s.wtarget*100)+'%"></i></div><div class="s">目標 '+s.wtarget+' ml</div>':'')+'</div>';
   const pl=(n,x)=>'<div class="pl"><span>'+n+'</span>'+(x?'<b>'+esc(x.amt)+'</b><em class="'+(x.bad?'bad':'')+'">'+esc(stTail(x))+'</em>':'<i>還沒記</i>')+'</div>';
   h+='<div class="tile'+(s.pbad.length?' al':'')+'"><div class="t">'+GI.poop+'便便尿尿</div>'+pl('便便',s.pst)+pl('尿尿',s.ust)+(!s.pst&&!s.ust&&d<=ymd(new Date())?'<button class="okall" data-okall="'+d+'">都正常</button>':'')+'</div>';
@@ -2405,7 +2421,8 @@ function metaTry(fn){const old=JSON.stringify(S.meta);fn();if(metaSize()>META_MA
 /* ---------- 狀況 ---------- */
 const CDS={ckd:{n:'腎臟',rx:/腎|肌酸酐|SDMA/i,sx:/尿(?!檢)/,l:['KG','CREA','SDMA','BUN','PHOS','K','NA','CA','UPC','HCT']},
  gi:{n:'腸胃',rx:/胃|腸|IBD|胰|止吐|嘔吐|過敏/i,sx:/吐(?!寧|針|藥)|噁心|軟便|拉肚子|食[慾欲]|不吃/,l:['KG','LIPASE','ALB','TP','GLOB','EOS','WBC']},
- dent:{n:'牙齒',rx:/牙|齒|口炎|口腔/,sx:/口水|舔嘴|口腔|吃乾乾會掉|味濃/,l:['WBC','NEU','GLOB']}};
+ dent:{n:'牙齒',rx:/牙|齒|口炎|口腔/,sx:/口水|舔嘴|口腔|吃乾乾會掉|味濃/,l:['WBC','NEU','GLOB']},
+ skin:{n:'皮膚',rx:/皮膚|腫塊|掉毛|脫毛|癢|紅疹|結痂/,sx:/皮膚|腫塊|掉毛|脫毛|癢|紅疹|結痂/,l:['EOS','WBC']}};
 const CDK=Object.keys(CDS);
 const cSay=s=>String(s||'').split(/[\n。；]/).map(x=>x.replace(/^[-・\s]+/,'').trim()).filter(x=>x&&!/無明顯異常|[^不]正常$/.test(x));
 /* 看診紀錄裡，跟這個狀況有關的句子 */
@@ -2426,12 +2443,13 @@ function cdNow(k){const D=cdDays(14),R=[],dl=a=>a.slice(-6).map(mdS).join('、')
   if(k==='gi'){const v=ab(/嘔吐/),n=ab(/拒食/),b=D.filter(x=>x[1].pst&&x[1].pst.bad).map(x=>x[0]);R.push(['嘔吐',v.length?v.length+' 天（'+dl(v)+'）':'沒有記到']);if(n.length)R.push(['拒食',n.length+' 天（'+dl(n)+'）']);if(D.some(x=>x[1].pst))R.push(['便便',b.length?'有異常 '+b.length+' 天（'+dl(b)+'）':'沒有記到異常']);
     if(E.length){const f=new Set();E.forEach(x=>x[1].list.forEach(e=>e.type==='food'&&f.add(e.food||e.brand)));R.push(['吃的','平均一天 '+Math.round(E.reduce((s,x)=>s+x[1].kcal,0)/E.length)+' kcal，'+f.size+' 種食物'])}}
   if(k==='dent'){const v=ab(/口水/);R.push(['口水',v.length?v.length+' 天（'+dl(v)+'）':'沒有記到']);const n=ab(/口臭|牙|吃飯會掉/);if(n.length)R.push(['其他',n.length+' 天（'+dl(n)+'）']);const dr=E.reduce((s,x)=>s+x[1].list.filter(e=>e.type==='food'&&e.kind==='乾乾').reduce((a,e)=>a+e.g*ekpg(e),0),0),t=E.reduce((s,x)=>s+x[1].kcal,0);if(t)R.push(['乾乾','佔熱量 '+Math.round(dr/t*100)+'%'])}
+  if(k==='skin'){const v=ab(SKINX);R.push(['皮膚',v.length?v.length+' 天（'+dl(v)+'）':'沒有記到'])}
   return R}
 const EXPB='<i class="obx">›</i>';
 function obRow(cls,head,body){return '<div class="ob '+cls+'"><button class="obh" data-ob="c" aria-expanded="false">'+head+EXPB+'</button><div class="obd" hidden><div class="obdi">'+body+'</div></div></div>'}
 function cdHtml(){const on=cdList(),off=CDK.filter(k=>!on.includes(k)),labs=medList().filter(e=>e.type==='lab').slice().reverse(),rows=labRows(labs);
   const one=k=>{const N=cdNotes(k),now=cdNow(k),L=CDS[k].l.map(id=>labRowOf(rows,id)).filter(Boolean).map(r=>[r,labSeries(labs,r)]).filter(x=>x[1].length);
-    const last=N.find(x=>x.a.some(y=>y[0]!=='症狀'));const key={ckd:['CREA','SDMA'],gi:[],dent:[]}[k].map(id=>L.find(x=>x[0].d[0]===id)).filter(Boolean).map(x=>x[0].n.replace(/^.* /,'')+' '+x[1][x[1].length-1].o.v+x[1][x[1].length-1].o.f).join('、');
+    const last=N.find(x=>x.a.some(y=>y[0]!=='症狀'));const key=({ckd:['CREA','SDMA']}[k]||[]).map(id=>L.find(x=>x[0].d[0]===id)).filter(Boolean).map(x=>x[0].n.replace(/^.* /,'')+' '+x[1][x[1].length-1].o.v+x[1][x[1].length-1].o.f).join('、');
     const sum=key?'最近驗血 '+key:now[0]?'這兩週'+now[0][0]+'：'+now[0][1]:'';
     return obRow('v cd','<span><b>'+CDS[k].n+'</b><em>'+esc([sum,last?mdS(last.e.date)+' 看診提過':'紀錄裡還沒寫到'].filter(Boolean).join('・'))+'</em></span>',
       '<h4>這兩週</h4><dl class="vl">'+(now.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')||'<dd>還沒有記錄</dd>')+'</dl>'+
@@ -2820,9 +2838,82 @@ document.addEventListener('change',e=>{const i=e.target,D=i.dataset;if(!D||!(D.m
   else{if(T.some((t,k)=>k!==+D.i&&t===i.value)){toast(i.value+' 已經有一餐了');i.value=T[+D.i];return}T[+D.i]=i.value}
   if(mealsSet(c,T)){const r=i.closest('.mrow');if(r)r.outerHTML=mealRow(c);toast('存好了');render()}});
 
+/* ================= v7.12：目前最優先的照顧任務 =================
+   五項的順序和說明照她 12/29 給的。每一項用平常的記錄對照做到了沒，不下診斷，也不會自己換順序。
+   順序存在 cat.pr（沒改過就沒有這一欄），分工寫在 cat.job。 */
+const CARE={eat:['飲食與腸胃穩定',n=>'先確保吃得下、吃得夠，降低嘔吐，維持體重。'],
+ ckd:['腎臟飲食管理',n=>'在不犧牲食慾及熱量的前提下，逐步找到合適的磷攝取與飲食組合。'],
+ auto:['餵食自動化',n=>'等乾糧及進食習慣穩定後，再逐步導入餵食器。'],
+ track:['長期健康追蹤',n=>'建立腎臟、腸胃、體重及皮膚狀況的長期趨勢紀錄。'],
+ life:['生活品質與照顧分工',n=>'讓'+n+'舒服，也讓照顧者能長期維持照顧品質。']};
+const CAREK=Object.keys(CARE),CNUM=['一','二','三','四','五'],SKINX=/皮膚|癢|掉毛|脫毛|腫塊|紅疹|結痂|過度舔毛/;
+function careOrder(c){const a=((c||curCat()).pr||[]).filter(k=>CARE[k]);return a.concat(CAREK.filter(k=>!a.includes(k)))}
+/* 一次算好五項要用的數字：最近七天、十四天都不含今天，今天還沒過完 */
+function careData(){const T=ymd(new Date()),D=[];for(let i=1;i<=14;i++){const d=addD(T,-i);D.push([d,dayStats(d),i])}
+  const now=dayStats(T),W=D.filter(x=>x[2]<=7&&x[1].kcal>0),avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0,o={};
+  const ab=(rx,n)=>[[T,now,0]].concat(D).filter(x=>x[2]<n&&x[1].abn.some(e=>(e.items||[]).some(y=>rx.test(y))||rx.test(e.text||''))).map(x=>x[0]);
+  const L=medList(),vets=L.filter(e=>e.type==='vet'),labs=L.filter(e=>e.type==='lab'&&(parseFloat(e.crea)||parseFloat(e.sdma)));
+  const tg=now.target,k7=avg(W,x=>x[1].kcal),ty=W.filter(x=>mealGoal(x[0]).length&&mealDay(x[0]).length>=mealGoal(x[0]).length).length,mg=mealGoal(T).length;
+  const wt=S.entries.filter(e=>!e.del&&catOfE(e)===S.cat&&(e.type==='weight'||e.type==='lab')&&parseFloat(e.kg)).map(e=>[e.date,Math.round(parseFloat(e.kg)*100)/100]).sort((a,b)=>b[0].localeCompare(a[0]));
+  const w0=wt[0],wp=w0?wt.slice(1).filter(x=>dGap(x[0],w0[0])<=200):[],wm=wp.length?Math.max(...wp.map(x=>x[1])):0,wd=w0?dGap(w0[0],T):999,wl=w0&&wm?(wm-w0[1])/wm*100:0;
+  const vo=ab(/嘔吐/,15),vv=vets.find(e=>dGap(e.date,T)<=14&&/吐(?!寧|針|藥)/.test(e.symptom||'')),rj=ab(/拒食/,8);
+  const vd=[...new Set(vo.concat(vv?[vv.date]:[]))].sort();
+  const few=W.length<3?'記滿三天才看得出來':'';
+  /* 一：吃和腸胃 */
+  o.eat=[[!few&&tg&&k7>=tg*.9&&1,'吃得夠',few||(tg?'平均一天 '+Math.round(k7)+' kcal，是目標的 '+Math.round(k7/tg*100)+'%':'還沒設熱量目標'),'每天吃到目標的九成以上'],
+    [!few&&!rj.length&&1,'吃得下',rj.length?rj.map(mdS).join('、')+' 記到拒食':few||('沒有記到拒食'+(mg?'，七天裡 '+ty+' 天有吃滿餐數':'')),'連續七天沒有拒食'],
+    [!vd.length&&!few&&1,'沒有吐',vd.length?vd.map(mdS).join('、')+(vo.length?' 有嘔吐':' 看醫生時提到嘔吐'):few||'兩週內沒有記到嘔吐','連續兩週沒有吐'],
+    [w0&&wd<=30&&wl<5&&1,'體重穩定',w0?mdS(w0[0])+' '+w0[1]+' kg'+(wl>=5?'，比之前少 '+Math.round(wl)+'%':wd>30?'，已經 '+wd+' 天沒量':''):'還沒量過','一個月內量過，沒有少超過 5%']];
+  const eatOk=o.eat.every(x=>x[0]);
+  /* 二：腎臟飲食 */
+  const P=phosOf(W),p2=phosOf(D.filter(x=>x[2]>7&&x[1].kcal>0)),cov=P.all?P.g/P.all:0,fk={};W.forEach(x=>x[1].list.forEach(e=>{if(e.type!=='food')return;const f=foodOf(e.food),n=f?foodLabel(f):(e.brand||e.kind),q=fk[n]=fk[n]||{k:0,f,kind:e.kind};q.k+=(Number(e.g)||0)*ekpg(e)}));
+  const FL=Object.entries(fk).sort((a,b)=>b[1].k-a[1].k),ft=FL.reduce((s,x)=>s+x[1].k,0);const lb=labs[0],lg=lb?dGap(lb.date,T):999;
+  const pm=P.k?Math.round(P.mg/P.k*100):0,pq=p2.k?Math.round(p2.mg/p2.k*100):0;
+  o.ckd=[[!few&&tg&&k7>=tg*.9&&1,'熱量沒有被犧牲',few||(tg?'吃到目標的 '+Math.round(k7/tg*100)+'%':'還沒設熱量目標'),'每天吃到目標的九成以上'],
+    [!few&&cov>=.95&&1,'看得到磷',few||(P.g?'每 100 kcal 大約 '+pm+' mg'+(pq?'，前一週 '+pq+' mg':'')+(cov<.95?'；有 '+Math.round((1-cov)*100)+'% 的食物還沒填磷':''):'吃的食物還沒填磷'),'吃的食物都有填磷'],
+    [lb&&lg<=90&&1,'定期驗血',lb?mdS(lb.date)+(lb.crea?' 肌酸酐 '+lb.crea:'')+(lb.sdma?'、SDMA '+lb.sdma:'')+'，'+lg+' 天前':'還沒有腎指數','三個月內驗過腎指數']];
+  o.foods=FL.slice(0,5).map(([n,q])=>{const N=q.f?nutr(q.f):null;return [n,Math.round(q.k/(ft||1)*100),N&&N.ph!=null&&N.k>0?Math.round(N.ph*100000/N.k):null]});
+  /* 三：餵食器 */
+  const dry=FL.filter(x=>x[1].kind==='乾乾'),dk=dry.reduce((s,x)=>s+x[1].k,0),ng=W.map(x=>mealDay(x[0]).filter(m=>m.m<360).length),nn=ng.reduce((a,b)=>a+b,0),nd=ng.filter(Boolean).length;
+  o.auto=[[eatOk&&1,'吃和腸胃先穩定',o.eat.filter(x=>x[0]).length+' / 4 項做到','「飲食與腸胃穩定」四項都做到'],
+    [!few&&dry.length>0&&dry.length<=2&&1,'乾糧固定',few||(dry.length?'這週吃了 '+dry.length+' 種，佔熱量 '+Math.round(dk/(ft||1)*100)+'%':'這週沒有吃乾乾'),'一週只吃一到兩種乾糧'],
+    [!few&&mg&&ty>=5&&1,'餐數固定',few||(mg?'七天裡 '+ty+' 天有吃滿餐數':'還沒設一天幾餐'),'七天裡有五天吃滿']];
+  o.night=nn?'最近七天，半夜 12 點到早上 6 點餵了 '+nn+' 餐，有 '+nd+' 天要起來。導入時可以先從這幾餐開始。':'';
+  /* 四：長期追蹤 */
+  const pd7=W.filter(x=>x[1].pst&&x[1].pst.amt).length,sk=ab(SKINX,15),sv=vets.find(e=>SKINX.test([e.symptom,e.dx,e.drugs,e.text].join(' ')));
+  o.track=[[lb&&lg<=90&&1,'腎臟',lb?'驗過 '+labs.length+' 次，最近 '+mdS(lb.date):'還沒有腎指數','三個月內驗過腎指數'],
+    [pd7>=5&&1,'腸胃','最近七天有 '+pd7+' 天記便便','七天裡有五天記便便'],
+    [w0&&wd<=30&&1,'體重',w0?'量過 '+wt.length+' 次，最近 '+mdS(w0[0]):'還沒量過','一個月內量過'],
+    [(sk.length||sv&&dGap(sv.date,T)<=90)&&1,'皮膚',sk.length?'最近 '+sk.map(mdS).join('、')+' 有記':sv?'最近一次看診提到是 '+mdS(sv.date):'還沒有記錄','三個月內看診提過，或兩週內有記']];
+  /* 五：生活品質與分工 */
+  const un=ab(/躁動|攻擊|口水/,8);
+  o.life=[[!few&&!un.length&&1,'過得舒服',un.length?un.slice().sort().map(mdS).join('、')+' 記到躁動或口水':few||'最近七天沒有記到躁動、口水','七天沒有躁動、口水'],
+    [!few&&nd<=2&&1,'照顧者睡得好',few||(nd?'最近七天有 '+nd+' 天半夜要起來餵':'最近七天半夜不用起來餵'),'一週半夜起來不超過兩天'],
+    [(curCat().job||'').trim()&&1,'分工說好了',(curCat().job||'').trim()?'寫在下面':'還沒寫','誰負責什麼寫下來']];
+  return o}
+const cOpen=new Set();
+const CKI=ok=>'<i class="crki'+(ok?' ok':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+(ok?'<path d="M5 12.500l4.500 4.500L19 7.500"/>':'')+'</svg></i>';
+function careSum(R){const no=R.filter(x=>!x[0]);return no.length?'做到 '+(R.length-no.length)+' / '+R.length+'，還差：'+no.map(x=>x[1]).join('、'):'都做到了'}
+function careBody(k,o,i,n){const c=curCat();let h='<p class="cwhy">'+esc(CARE[k][1](c.name))+'</p><ul class="crck">'+o[k].map(x=>'<li>'+CKI(x[0])+'<div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span><em>做到的標準：'+esc(x[3])+'</em></div></li>').join('')+'</ul>';
+  if(k==='ckd'&&o.foods.length)h+='<h4>這週吃的，磷各是多少</h4><dl class="cfd">'+o.foods.map(f=>'<dt>'+esc(f[0])+'<small>佔熱量 '+f[1]+'%</small></dt><dd>'+(f[2]==null?'還沒填磷':f[2]+' <small>mg / 100 kcal</small>')+'</dd>').join('')+'</dl><p class="small">換食物或加磷結合劑，先問醫生。</p>';
+  if(k==='auto'&&o.night)h+='<p class="small">'+o.night+'</p>';
+  if(k==='track')h+='<div class="cbs"><button class="btn" data-cgo="trend">看趨勢線</button>'+(S.meta.abn.some(x=>SKINX.test(x))?'':'<button class="btn" data-cskin="1">「異常」加上皮膚</button>')+'</div>';
+  if(k==='life')h+='<label class="fld"><span>誰負責什麼</span><textarea class="inp" id="cJob" rows="3" maxlength="200" placeholder="例如 半夜那餐：室友；回診、買罐罐：我">'+esc(c.job||'')+'</textarea></label>';
+  return h+'<div class="cmv"><button data-cup="'+k+'"'+(i?'':' disabled')+'>▲ 往前</button><button data-cdn="'+k+'"'+(i<n-1?'':' disabled')+'>▼ 往後</button></div>'}
+function careRow(k,i,o,n){const op=cOpen.has(k);return '<div class="crw'+(i?'':' top')+'"><button class="crb" data-care="'+k+'" aria-expanded="'+op+'"><span class="cno">第'+CNUM[i]+'優先</span><span class="ctx"><b>'+CARE[k][0]+'</b><em>'+esc(careSum(o[k]))+'</em></span>'+CHEV+'</button><div class="crx"'+(op?'':' hidden')+'>'+careBody(k,o,i,n)+'</div></div>'}
+function careTile(d){if(d!==ymd(new Date()))return '';const K=careOrder(),o=careData(),all=cOpen.has('all');
+  return '<div class="tile care"><div class="t">'+GI.note+'目前最優先的照顧任務</div>'+careRow(K[0],0,o,K.length)+'<div class="cmore"'+(all?'':' hidden')+'>'+K.slice(1).map((k,i)=>careRow(k,i+1,o,K.length)).join('')+'</div><button class="call" data-call="1" aria-expanded="'+all+'">'+(all?'收起來':'看後面 '+(K.length-1)+' 項')+'</button></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-care],[data-call],[data-cup],[data-cdn],[data-cgo],[data-cskin]');if(!b)return;const D=b.dataset;
+  if(D.care||D.call){const k=D.care||'all',x=D.care?b.nextElementSibling:b.previousElementSibling,op=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',op);op?cOpen.add(k):cOpen.delete(k);op?slideOpen(x):slideClose(x);if(D.call)b.textContent=op?'收起來':'看後面 '+(CAREK.length-1)+' 項';return}
+  if(D.cgo){S.mtab='trend';S.view='med';render();return}
+  if(D.cskin){if(metaTry(()=>S.meta.abn.push('皮膚'))){toast('加好了，記「異常」時可以選皮膚');render()}return}
+  const k=D.cup||D.cdn,K=careOrder(),i=K.indexOf(k),j=i+(D.cup?-1:1);if(i<0||j<0||j>=K.length)return;K[i]=K[j];K[j]=k;if(metaTry(()=>{curCat().pr=K})){cOpen.add('all');toast(CARE[k][0]+' 改成第'+CNUM[j]+'優先');render()}});
+document.addEventListener('input',e=>{if(e.target.id!=='cJob')return;const c=curCat(),old=c.job;c.job=e.target.value;if(metaSize()>META_MAX){c.job=old;toast('設定放不下了，先寫短一點');return}metaChanged()});
+
 /* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['v7.12','2026/12/29 17:40','目前最優先的照顧任務',[['新','「今日」多一張「目前最優先的照顧任務」，五項排好順序，用平常的記錄看做到了沒'],['新','順序可以自己調，第五項可以寫誰負責什麼'],['新','「醫療」的正在追蹤和趨勢多一個「皮膚」']]],
 ['v7.11','2026/12/29 17:08','稱呼改成 18 歲美少女',[['改','「設定」裡的稱呼改成 18 歲美少女']]],
 ['v7.10','2026/12/29 16:35','喝水和食物水分分開',[['改','「健康觀察」和「回診」的喝水只算喝的，食物水分自己一行，不再加在一起'],['改','喝水提醒改成看自己的目標，和前幾天比']]],
 ['v7.9','2026/12/29 16:10','一天吃幾餐',[['新','「設定」可以設一天目標幾餐，時間只當參考'],['新','「今日」會顯示吃了幾餐、還差幾餐'],['改','「今天的記錄」每一餐收成一行，寫第幾餐、吃了什麼、幾 kcal，點一下才展開'],['新','「月曆」每天有小點點，「統計」看得到每天吃幾餐']]],
