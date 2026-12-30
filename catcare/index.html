@@ -1352,7 +1352,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301137"></script>
+<script src="config.js?v=202612301212"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1433,7 +1433,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.8', BUILD='2026-12-30 11:37';
+const APPVER='測試版 0.9', BUILD='2026-12-30 12:12';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1612,7 +1612,7 @@ function setSumBar(){$('#sum').hidden=S.view==='today'||S.view==='goal'||S.view=
 function foot(){const q=S.queue.length;$('#foot').textContent=APPVER+' · '+BUILD.slice(5)+(DEMO()?' · 範例資料':cloudOn()?(q?' · '+q+' 筆待傳':S.lastSync?' · 同步 '+new Date(S.lastSync).toTimeString().slice(0,5):''):' · 只存這台')}
 function stagger(root){let i=0;root.querySelectorAll('.hero,.tile,.itw,.card').forEach(el=>{if(i<16)el.style.setProperty('--d',(i*45)+'ms');i++})}
 function showBar(t,btn,fn){$('#barTx').textContent=t;const b=$('#barBtn');b.textContent=btn||'';b.onclick=fn||null;b.hidden=!btn;$('#bar').classList.add('on')}
-function hideBar(){$('#bar').classList.remove('on')}
+function hideBar(){$('#bar').classList.remove('on');invBar()}
 
 /* 今日 */
 /* 主視覺：圓形大頭照，旁邊一句話講今天的狀況（照片是第一隻貓的，其他貓只放字） */
@@ -3164,7 +3164,7 @@ function drawFirst(){const f=F1,d=$('#first');d.hidden=false;document.documentEl
   '<span class="fl">醫生說過的狀況（可以選好幾個，沒有就跳過）</span><div class="pills">'+Object.keys(CONDS).map(k=>'<button data-fc="'+k+'" class="'+(f.conds.includes(k)?'on':'')+'">'+CONDS[k].n+'</button>').join('')+'</div></section>'+
   '<section><h2>現在吃什麼</h2>'+f.foods.map((x,i)=>'<div class="ffd"><select class="sel" data-ff="kind" data-i="'+i+'" aria-label="種類">'+KIND.map(k=>'<option'+(x.kind===k?' selected':'')+'>'+k+'</option>').join('')+'</select><input class="inp" data-ff="n" data-i="'+i+'" placeholder="牌子和口味" value="'+esc(x.n)+'"><label class="ffg"><input class="inp" inputmode="decimal" data-ff="g" data-i="'+i+'" placeholder="一天" value="'+esc(x.g)+'"><i>g</i></label></div>').join('')+(f.foods.length<5?'<button class="lnk" data-ffa="1">＋ 再加一種</button>':'')+'<div class="small">填了一天大概吃幾克，之後就能按一下「跟平常一樣」記完。</div></section>'+
   '<section><h2>最近一次血檢</h2><label class="fld"><span>哪一天驗的</span><input class="inp" type="date" id="f1d" value="'+esc(f.lab.date)+'" max="'+ymd(new Date())+'"></label><div class="fgr">'+[['crea','肌酸酐 CREA'],['sdma','SDMA'],['bun','尿素氮 BUN'],['phos','血磷 PHOS'],['kg','體重 kg']].map(([k,n])=>'<label class="fld"><span>'+n+'</span><input class="inp" inputmode="decimal" data-fl1="'+k+'" value="'+esc(f.lab[k]||'')+'"></label>').join('')+'</div><div class="phb"><label class="btn">'+ICO.cam+' 拍報告，一頁一張<input type="file" accept="image/*" multiple id="f1p" hidden></label></div>'+picHtml(f.pics,1)+'<div class="small">照片先存原圖，不會自動讀數字。其他項目之後在「健康」補。</div></section>'+
-  '<button class="btn p fgo" data-fgo="1">開始用</button><div class="falt"><button class="lnk" data-fimp="1">我有以前的 Excel 要搬</button><button class="lnk" data-fdemo="1">先看範例</button>'+(CONF.clientId&&!PREVIEW?'<button class="lnk" data-cl="in">我用過了，登入 Google</button>':'')+'</div><p class="small fpv">記貓咪的吃喝、便便尿尿、體重、血檢和看診，看變化，整理給醫生看。資料存在這台手機或電腦，登入後存在你自己的 Google 雲端，我們看不到。</p>'+LEGAL()+'<p class="small fpv">'+APPNAME+' '+APPVER+'（'+BUILD+'）</p></div>';d.scrollTop=y}
+  '<button class="btn p fgo" data-fgo="1">開始用</button><div class="falt"><button class="lnk" data-fimp="1">我有以前的 Excel 要搬</button><button class="lnk" data-fdemo="1">先看範例</button>'+(CONF.clientId&&!PREVIEW?'<button class="lnk" data-cl="in">我用過了，登入 Google</button><button class="lnk" data-jn="paste">我收到家人的邀請</button>':'')+'</div><p class="small fpv">記貓咪的吃喝、便便尿尿、體重、血檢和看診，看變化，整理給醫生看。資料存在這台手機或電腦，登入後存在你自己的 Google 雲端，我們看不到。</p>'+LEGAL()+'<p class="small fpv">'+APPNAME+' '+APPVER+'（'+BUILD+'）</p></div>';d.scrollTop=y}
 function readFirst(){const f=F1;if(!$('#f1n'))return;f.name=$('#f1n').value.trim();f.lab.date=$('#f1d').value||f.lab.date;document.querySelectorAll('[data-fl1]').forEach(i=>f.lab[i.dataset.fl1]=i.value.trim());document.querySelectorAll('[data-ff]').forEach(i=>f.foods[+i.dataset.i][i.dataset.ff]=i.value.trim())}
 function closeFirst(){$('#first').hidden=true;$('#first').innerHTML='';document.documentElement.classList.remove('fst');F1=null}
 function firstCat(){const f=F1,c=S.meta.cats[0];if(c.id==='c1'){const id=uid('c');S.entries.forEach(e=>{if(e.cat==='c1')e.cat=id});c.id=id;S.cat=id}c.name=f.name||'我的貓';c.fur=f.fur;c.conds=f.conds.slice();if(f.conds.includes('ckd')&&c.stage===undefined)c.stage='';return c}
@@ -3211,6 +3211,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.9','2026/12/30','已經有自己日誌的人，也能加入家人的',[['修','打開邀請網址會直接跳出來問要不要加入。以前只在上面顯示一條，同步完就不見了'],['新','「設定」可以把邀請整段貼進來加入，從主畫面圖示打開的人用這個'],['改','加入時會說要用哪一個信箱登入，也會說你自己的日誌還留著']]],
 ['測試版 0.8','2026/12/30','第幾餐、目標',[['新','「設定」可以設一天幾餐，「今日」會說吃了幾餐、還差幾餐，每隻貓分開設'],['改','「今天的記錄」一餐收成一行，寫第幾餐，點一下展開'],['新','多一頁「目標」：可以寫任務、分階段、看追蹤指標，也可以做換糧試驗'],['新','外觀多了玫瑰粉和薰衣草紫，墨綠銅換成天空藍'],['改','喝的水和食物水分分開列，不加在一起'],['新','狀況多了「皮膚」']]],
 ['測試版 0.7','2026/12/30','克數每按一下是 1 g',[['改','乾乾、罐罐、點心都改成每按一下 1 g，下面的快捷鈕是 +1、+3、+5、+10。自己在設定改過的照舊']]],
 ['測試版 0.6','2026/12/30','克數可以直接打、健康頁一打開就能新增',[['改','記一筆的克數和水量，點中間的大數字就能直接打，例如 40'],['修','兩台剛好在同一瞬間改同一筆的不同格，其中一格會不見，現在兩邊都會留著'],['改','「健康」一打開，最上面就有「＋ 血檢指數」和「＋ 看醫生」']]],
@@ -3341,7 +3342,7 @@ const EMAIL=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/,FID=/^[\w-]{20,80}$/;
 function b64e(o){let b='';new TextEncoder().encode(JSON.stringify(o)).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}
 function readHash(){const h=location.hash.replace(/^#/,'');if(!h||DEMO())return null;const p=new URLSearchParams(h),clean=()=>{try{history.replaceState(null,'',HOME)}catch(e){location.hash=''}};
-  if(p.has('join')){let j=null;try{j=b64d(p.get('join'))}catch(e){}clean();if(j&&FID.test(j.id||'')&&EMAIL.test(j.to||'')&&EMAIL.test(j.e||'')&&String(j.n||'').length<=40)LS.set('inv',j);else toast('這個邀請連結不完整，請對方再傳一次');return null}
+  if(p.has('join')){const j=invRead(p.get('join'));clean();if(j)LS.set('inv',j);else toast('這個邀請連結不完整，請對方再傳一次');return null}
   if(!p.has('state')&&!p.has('error'))return null;const oa=LS.get('oa',null);LS.set('oa',null);clean();
   if(!oa||oa.st!==p.get('state')||Date.now()-oa.t>36e5){logErr('login','state');return {err:'state'}}if(p.get('error')){logErr('login',p.get('error'));return {err:p.get('error'),silent:oa.silent}}
   const at=p.get('access_token');if(!at)return {err:'empty',silent:oa.silent};if(!(' '+(p.get('scope')||'')+' ').includes(' '+SCOPE+' ')){logErr('login','scope');return {err:'scope'}}
@@ -3457,13 +3458,32 @@ function joinStart(){const j=LS.get('inv',null);if(!j)return;const n=S.entries.l
   if(S.book&&S.book.id===j.id)return joinGo(true);
   if(cloudOn()){if(S.queue.length)return toast('這台還有 '+S.queue.length+' 筆沒傳到你自己的雲端，先按同步，再加入');return joinGo(false)}
   openSheet('<div class="etb"><button class="etx" data-jn="x">先不要</button><h2>一起記</h2><span></span></div><p class="jnp">這台已經有你自己記的 '+n+' 筆。要一起帶進「'+esc(j.n||'家人的日誌')+'」嗎？</p><div class="small">帶進去以後，全家都看得到。不帶的話，這台的會清掉，請先匯出備份。</div><button class="btn p" data-jn="1" style="width:100%">帶進去，一起記</button><div class="acts" style="margin-top:10px"><button class="btn" data-jn="b">匯出備份</button><button class="btn" data-jn="0">不帶，直接加入</button></div>')}
-document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-jn]');if(!b)return;const v=b.dataset.jn;if(v==='x')return closeSheet();if(v==='b')return exportJson();if(v==='0'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定不帶？這台的會清掉';return}closeSheet();joinGo(v==='1')});
+/* 收到邀請：一打開就問，不能只靠上面那一條（同步完會收掉，已經有自己日誌的人就看不到） */
+const invGet=()=>{const j=LS.get('inv',null);return j&&!DEMO()?j:null},invT=j=>j.e+' 邀請你一起記'+(j.n?'「'+j.n+'」':'');
+function invBar(){const j=invGet();if(j)showBar(invT(j),'加入',invOpen)}
+function invOpen(){const j=invGet();if(!j)return;
+  if(S.book&&S.book.id===j.id&&S.book.mine!==false){LS.set('inv',null);hideBar();return toast('這是你自己的邀請，要傳給家人，由對方打開')}
+  invBar();const me=S.acct&&S.acct.email,own=cloudOn()&&S.book&&S.book.mine!==false;
+  openSheet('<div class="etb"><button class="etx" data-jn="n">先不要</button><h2>一起記</h2><span></span></div><p class="jnp">'+esc(invT(j))+'</p>'+(own?'<div class="small">加入以後，這台會改看對方這一份。你自己的日誌還留在你的雲端，之後可以在「設定」切回來。</div>':'')+(me&&low(me)!==low(j.to)?'<div class="pwarn">'+GI.warn+'這個邀請是給 '+esc(j.to)+' 的，你現在用的是 '+esc(me)+'。等一下請選 '+esc(j.to)+'。</div>':'<div class="small">等一下請用 '+esc(j.to)+' 登入，Google 讓你選檔案時，選「'+FOLD+'」。</div>')+'<button class="btn p" data-jn="go" style="width:100%;margin-top:14px">用 Google 加入</button>')}
+/* 連結在別的瀏覽器打開、或 APP 是從主畫面圖示打開的：把邀請貼進來 */
+function invPaste(){openSheet('<div class="etb"><button class="etx" data-jn="q">取消</button><h2>加入家人的日誌</h2><span></span></div><label class="fld"><span>把家人傳給你的邀請整段貼進來</span><textarea class="inp" id="jnT" rows="4" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></textarea></label><button class="btn p" data-jn="p" style="width:100%;margin-top:10px">下一步</button>')}
+function invRead(t){let j=null;try{j=b64d(t)}catch(e){}return j&&FID.test(j.id||'')&&EMAIL.test(j.to||'')&&EMAIL.test(j.e||'')&&String(j.n||'').length<=40?j:null}
+window.addEventListener('hashchange',()=>{if(/^#join=/.test(location.hash)&&!DEMO()){flushEdit();readHash();invOpen()}});
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-jn]');if(!b)return;const v=b.dataset.jn;if(v==='x')return closeSheet();
+  if(v==='q'){closeSheet();if(firstNeed()&&!cloudOn())openFirst();return}
+  if(v==='n'){LS.set('inv',null);hideBar();closeSheet();toast('沒有加入。之後要加入，再打開一次邀請網址');if(firstNeed()&&!cloudOn())openFirst();else if(cloudOn())sync(false);return}
+  if(v==='open')return invOpen();
+  if(v==='go'){closeSheet();return joinStart()}
+  if(v==='paste'){if(F1)closeFirst();return invPaste()}
+  if(v==='p'){const m=$('#jnT').value.match(/#join=([\w-]+)/),j=m&&invRead(m[1]);if(!j)return toast('這裡面找不到完整的邀請，請對方再按一次「複製邀請」');LS.set('inv',j);closeSheet();return invOpen()}
+  if(v==='b')return exportJson();if(v==='0'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定不帶？這台的會清掉';return}closeSheet();joinGo(v==='1')});
 function joinDone(res){const j=LS.get('inv',null);if(!j||!res||!res.ok||!res.pick)return;if(!res.picked.includes(j.id)){logErr('join','picked '+res.picked.length);toast('剛剛沒有選到那份日誌，請再按一次');return}
-  if(!j.keep)localZero();S.base=null;S.wid='';S.pendM=null;S.fam=[];['base','wid','pendM','fam'].forEach(k=>LS.set(k,S[k]));S.book={id:j.id,mine:false,by:j.e};LS.set('book',S.book);LS.set('inv',null);S.cfg.ready=1;S.metaDirty=false;save();toast('加入好了，正在讀取')}
+  if(!j.keep){localZero();S.acct={};S.acctOk=false;S.wrong='';S.cfg.pdir='';S.cfg.pshare={};LS.set('acct',S.acct)}S.base=null;S.wid='';S.pendM=null;S.fam=[];['base','wid','pendM','fam'].forEach(k=>LS.set(k,S[k]));S.book={id:j.id,mine:false,by:j.e};LS.set('book',S.book);LS.set('inv',null);S.cfg.ready=1;S.metaDirty=false;save();toast('加入好了，正在讀取')}
+function invBox(){return '<button class="lnk" data-jn="'+(invGet()?'open':'paste')+'">'+(invGet()?'有人邀請你一起記，打開看看':'我收到家人的邀請，要加入他的日誌')+'</button>'}
 function cloudHtml2(){const e='<div class="err">'+esc(S.lastErr||'')+'</div>';
   if(DEMO())return '<div class="small">現在是範例，不會存到任何地方。</div>';
   if(!CONF.clientId)return '<div class="small">資料只存在這台。放上網址並設定好 Google 登入後，這裡會多一個登入按鈕：資料存到你自己的 Google 雲端，換手機、多台一起用都不會不見。</div><div class="small">手機瀏覽器太久沒開可能會清掉資料，請偶爾到「更多 > 搬資料」匯出一份。</div>';
-  if(!S.acct)return '<div class="small">登入後，資料會存到你自己的 Google 雲端硬碟，換手機也不會不見。這個 APP 只碰得到它自己建立的檔案，看不到你硬碟裡的其他東西；我們也看不到你的資料。</div><button class="btn p" data-cl="in" style="width:100%">用 Google 登入</button>'+e;
+  if(!S.acct)return '<div class="small">登入後，資料會存到你自己的 Google 雲端硬碟，換手機也不會不見。這個 APP 只碰得到它自己建立的檔案，看不到你硬碟裡的其他東西；我們也看不到你的資料。</div><button class="btn p" data-cl="in" style="width:100%">用 Google 登入</button>'+invBox()+e;
   const m=S.book&&S.book.mine!==false;return '<div class="srow">'+esc(S.acct.email)+'<span>'+(S.lastSync?'上次同步 '+new Date(S.lastSync).toTimeString().slice(0,5):'還沒同步')+'</span></div>'+(S.wrong?'<div class="pwarn">'+GI.warn+'現在登入的是 '+esc(S.wrong)+'，不是原本的帳號。為了不讓兩個人的記錄混在一起，先停住了。</div>':'')+
    '<div class="acts"><button class="btn" data-cl="sync">立即同步</button>'+(S.book&&S.book.url?'<a class="btn" href="'+esc(S.book.url)+'" target="_blank" rel="noopener">打開雲端的表</a>':'')+'</div><button class="lnk" data-cl="change">換一個帳號登入</button>　<button class="lnk" data-cl="out" style="color:var(--sun)">登出這台</button>'+e+
    famHtml(m)}
@@ -3475,7 +3495,7 @@ function famHtml(m){const opt=k=>FOPT.map(([v,n])=>'<option value="'+v+'"'+(v===
   h+='<div class="rol">'+Object.keys(ROLE).map(k=>'<p><b>'+ROLE[k]+'</b>'+ROLED[k]+'</p>').join('')+'</div>';
   if(!m)return h+'<button class="lnk" data-cl="leave" style="color:var(--sun)">不再一起記，回到自己的日誌</button>';
   if(!feat('fam'))return h+'<div class="small">'+FEAT.fam+'。</div>';
-  return h+'<span class="fl">加一個人</span><div class="row2"><label class="fld"><span>名字</span><input class="inp" id="fmN" placeholder="例如 姐姐"></label><label class="fld"><span>身分</span><select class="sel" id="fmR" style="margin:0">'+opt('member')+'</select></label></div><label class="fld"><span>對方的 Google 信箱</span><input class="inp" id="fmE" inputmode="email" autocapitalize="off"></label><button class="btn" data-cl="fam" style="width:100%">加入這個人</button><div class="small">加好後按「複製邀請」，自己傳給對方。APP 不會寄信。</div>'}
+  return h+'<span class="fl">加一個人</span><div class="row2"><label class="fld"><span>名字</span><input class="inp" id="fmN" placeholder="例如 姐姐"></label><label class="fld"><span>身分</span><select class="sel" id="fmR" style="margin:0">'+opt('member')+'</select></label></div><label class="fld"><span>對方的 Google 信箱</span><input class="inp" id="fmE" inputmode="email" autocapitalize="off"></label><button class="btn" data-cl="fam" style="width:100%">加入這個人</button><div class="small">加好後按「複製邀請」，自己傳給對方。APP 不會寄信。</div>'+invBox()}
 document.addEventListener('change',async ev=>{const i=ev.target;if(!i.dataset||i.dataset.fr==null)return;try{await famRole(+i.dataset.fr,i.value);toast('身分改好了')}catch(e){toast(e.message)}const x=$('#clBox');if(x)x.innerHTML=cloudHtml2()});
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-cl],[data-fl],[data-fd]');if(!b)return;const d=b.dataset,re=()=>{const x=$('#clBox');if(x)x.innerHTML=cloudHtml2()};
   try{if(d.cl==='in')return login();if(d.cl==='sync'){await sync(true);return re()}if(d.cl==='change')return login({change:1});
@@ -3519,7 +3539,8 @@ if(HASH&&HASH.err&&!HASH.silent)toast(HASH.err==='access_denied'?'沒有完成�
 if(HASH&&HASH.ok&&!S.acct){S.acct={};S.cfg.ready=1}
 S.dayWas=S.day;render();updDot('');
 document.documentElement.classList.toggle('ro',locked());document.documentElement.classList.toggle('demo',DEMO());$('#bSync').hidden=!CONF.clientId||DEMO();
-if(LS.get('inv',null)&&!DEMO()){const j=LS.get('inv');showBar(j.e+' 邀請你一起記'+(j.n?'「'+j.n+'」':''),'用 Google 加入',joinStart)}
+if(invGet())invOpen();
+if(invGet()){}
 else if(DEMO())showBar('這是範例，都是編的資料','用我自己的',demoOff);
 else if(firstNeed()&&!cloudOn())openFirst();
 else if(cloudOn()){if(silentOk())silent();else sync(false)}
