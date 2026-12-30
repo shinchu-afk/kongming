@@ -1363,7 +1363,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301440"></script>
+<script src="config.js?v=202612301452"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1444,7 +1444,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.14', BUILD='2026-12-30 14:40';
+const APPVER='測試版 0.15', BUILD='2026-12-30 14:52';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1605,6 +1605,7 @@ function render(){
   if(S.view==='today'){const d=pd(S.day);mn=(d.getMonth()+1)+'月'+d.getDate()+'日';sub='週'+WD[d.getDay()]+(S.day===ymd(new Date())?'・今天':'・'+d.getFullYear()+' 年')+'・'+cn}
   else if(S.view==='cal'){mn=S.ym[0]+'年'+(S.ym[1]+1)+'月';sub=TT[S.view]+'・'+cn}
   else{mn=TT[S.view];sub={goal:'長期要做到的事',stat:'吃喝、便便和異常的變化',food:'成分都可以自己改',med:condText()||'看醫生和血檢紀錄',more:VET()?'就醫、搬資料、回饋':'醫院電話、搬資料、回饋'}[S.view]+'・'+cn}
+  if(joined())sub+='・家人的日誌';
   $('#ttl').innerHTML='<span class="mh"><b class="mn">'+mn+'</b><i class="ms">'+esc(sub)+'</i></span>';
   $('#prev').style.display=$('#next').style.display=(S.view==='goal'||S.view==='stat'||S.view==='food'||S.view==='med'||S.view==='more')?'none':'';
   $('#app').dataset.v=S.view;$('#fabT').textContent='記一筆';
@@ -3385,6 +3386,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.15','2026/12/30','有沒有傳出去，看得更清楚',[['改','登入時間到了的時候，會直接說有幾筆還沒傳出去、家人還看不到，按「登入」就會傳'],['新','打開的是家人的日誌時，日期下面會寫「家人的日誌」，「設定」也會寫現在記在誰的日誌'],['修','畫面一直開著、登入到期了，以前不會說，現在會提醒你']]],
 ['測試版 0.14','2026/12/30','看醫生只寫診斷也看得到',[['修','看醫生那一筆只寫了診斷、醫囑或備註時，清單會直接顯示內容，不再寫「點一下填寫」']]],
 ['測試版 0.13','2026/12/30','報告可以用貼的',[['新','「健康」最上面多了「貼報告文字」：用手機複製報告上的字，貼進來會幫你分成一格一格，核對過才存'],['新','同一天已經有血檢的話，會併在一起。兩邊數字不一樣時，留著原本的並告訴你是哪一項']]],
 ['測試版 0.12','2026/12/30','三位小數照打的顯示',[['修','尿比重這種三位小數的數字，存的是對的，但「今日」和統計會少一位，例如 1.035 顯示成 1.03。現在每一頁都跟打的一樣']]],
@@ -3611,13 +3613,16 @@ async function cloudSync(force){const bk=await openBook();await sharePics();if(!
   {const q=new Set(S.queue.map(o=>o.id));S.entries.forEach(e=>{if(!q.has(e.id))SY[e.id]=JSON.stringify(e)});S.foods.forEach(f=>{if(!lf.has(f.id))SF[f.id]=JSON.stringify(f)})}
   // 記的是「讀之前」的版本：自己寫完後家人可能同時也寫了，下次會再完整讀一次，不會漏
   S.book.v=bk.ver;if(!S.book.v)S.book.v='x';delete S.book.first;S.again=rq.length>0;S.fullAt=Date.now();['book','fam','base','wid','pendM'].forEach(k=>LS.set(k,S[k]));document.documentElement.classList.toggle('ro',locked());return true}
+/* 登入到期時，講清楚有幾筆還沒傳出去、按了會怎樣 */
+const joined=()=>!!(cloudOn()&&S.book&&S.book.mine===false);
+function errT(e){if(e.code!=='auth')return e.message;const n=S.queue.length,who=joined()||(S.fam||[]).length;return n?'有 '+n+' 筆還沒傳出去'+(who?'，家人還看不到':'')+'。按「登入」就會傳':'Google 要你再登入一次，按「登入」才'+(who?'看得到家人新記的':'會繼續存到雲端')}
 let verT=null;const lockRun=fn=>navigator.locks&&navigator.locks.request?navigator.locks.request(PRE+'sync',{ifAvailable:true},l=>l?fn():Promise.reject(new CErr('other','另一個分頁正在同步'))):fn();
 async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if(syncing){again=true;return}syncing=true;updDot('busy');
   try{const ch=await lockRun(()=>cloudSync(loud||Date.now()-(S.fullAt||0)>600000));S.lastSync=Date.now();S.lastErr='';save();updDot('ok');if(!S.full)hideBar();if(loud)toast('同步好了');
     /* 剛寫過：再讀一次確認 */
     if(S.again){S.again=false;clearTimeout(verT);verT=setTimeout(()=>sync(false),window.__fast?40:2500)}
     if(ch)afterTap(()=>{const ed=typingNow()||!!inlEl()||(S.view==='food'&&fOpen)||(S.view==='med'&&mOpen)||S.view==='more';if(!$('#scrim').classList.contains('on')&&!ed)render();else foot()});else foot()}
-  catch(e){if(e.code==='other'){updDot('');setTimeout(()=>sync(false),4000);return}S.lastErr=e.message;save();updDot('err');if(!e.code)logErr('sync',e.name+' '+e.message);const act=e.code==='auth'?['登入',()=>login()]:e.code==='acct'?['處理',()=>openSettings('cloud')]:e.code==='lost'?['處理',()=>openSettings('cloud')]:['再試',()=>sync(true)];if(loud)toast(e.message);showBar(e.message,act[0],act[1])}
+  catch(e){if(e.code==='other'){updDot('');setTimeout(()=>sync(false),4000);return}S.lastErr=e.message;save();updDot('err');if(!e.code)logErr('sync',e.name+' '+e.message);const act=e.code==='auth'?['登入',()=>login()]:e.code==='acct'?['處理',()=>openSettings('cloud')]:e.code==='lost'?['處理',()=>openSettings('cloud')]:['再試',()=>sync(true)];const t=errT(e);if(loud)toast(t);showBar(t,act[0],act[1])}
   finally{syncing=false;if(again){again=false;setTimeout(()=>sync(false),300)}}}
 /* ---- 家人一起記 ---- */
 const low=e=>{const m=String(e||'').trim().toLowerCase().match(/^([^@]+)@(.+)$/);if(!m)return '';return /^(gmail|googlemail)\.com$/.test(m[2])?m[1].replace(/\+.*$/,'').replace(/\./g,'')+'@gmail.com':m[0]};
@@ -3663,7 +3668,7 @@ function cloudHtml2(){const e='<div class="err">'+esc(S.lastErr||'')+'</div>';
   if(DEMO())return '<div class="small">現在是範例，不會存到任何地方。</div>';
   if(!CONF.clientId)return '<div class="small">資料只存在這台。放上網址並設定好 Google 登入後，這裡會多一個登入按鈕：資料存到你自己的 Google 雲端，換手機、多台一起用都不會不見。</div><div class="small">手機瀏覽器太久沒開可能會清掉資料，請偶爾到「更多 > 搬資料」匯出一份。</div>';
   if(!S.acct)return '<div class="small">登入後，資料會存到你自己的 Google 雲端硬碟，換手機也不會不見。這個 APP 只碰得到它自己建立的檔案，看不到你硬碟裡的其他東西；我們也看不到你的資料。</div><button class="btn p" data-cl="in" style="width:100%">用 Google 登入</button>'+invBox()+e;
-  const m=S.book&&S.book.mine!==false;return '<div class="srow">'+esc(S.acct.email)+'<span>'+(S.lastSync?'上次同步 '+new Date(S.lastSync).toTimeString().slice(0,5):'還沒同步')+'</span></div>'+(S.wrong?'<div class="pwarn">'+GI.warn+'現在登入的是 '+esc(S.wrong)+'，不是原本的帳號。為了不讓兩個人的記錄混在一起，先停住了。</div>':'')+
+  const m=S.book&&S.book.mine!==false;return '<div class="srow">'+esc(S.acct.email)+'<span>'+(S.lastSync?'上次同步 '+new Date(S.lastSync).toTimeString().slice(0,5):'還沒同步')+'</span></div>'+(S.book?'<div class="srow">現在記在<span>'+(m?'自己的日誌':esc(S.book.by||'家人')+' 的日誌')+'</span></div>':'')+(S.wrong?'<div class="pwarn">'+GI.warn+'現在登入的是 '+esc(S.wrong)+'，不是原本的帳號。為了不讓兩個人的記錄混在一起，先停住了。</div>':'')+
    '<div class="acts"><button class="btn" data-cl="sync">立即同步</button>'+(S.book&&S.book.url?'<a class="btn" href="'+esc(S.book.url)+'" target="_blank" rel="noopener">打開雲端的表</a>':'')+'</div><button class="lnk" data-cl="change">換一個帳號登入</button>　<button class="lnk" data-cl="out" style="color:var(--sun)">登出這台</button>'+e+
    famHtml(m)}
 const FOPT=[['parent','家長'],['member','其他家庭成員'],['view','其他家庭成員，只能看']],famK=x=>x.r==='parent'?'parent':x.v?'view':'member';
@@ -3707,7 +3712,7 @@ document.querySelector('main').addEventListener('click',e=>{
   m.addEventListener('touchend',e=>{if(inlEl()||S.view==='stat'||S.view==='food'||S.view==='med'||S.view==='more')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
 window.addEventListener('pagehide',flushEdit);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')medFlush();if(document.visibilityState==='visible'){const t=ymd(new Date());if(S.dayWas&&S.dayWas!==t&&S.day===S.dayWas){S.day=t;render()}S.dayWas=t;sync(false)}});
-setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn()&&tok())sync(false)},180000);
+setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn()&&(tok()||!S.lastErr))sync(false)},180000);
 /* 跨年：12/31、1/1 每天第一次打開灑一次彩帶 */
 {const k=ymd(new Date());if(/-(12-31|01-01)$/.test(k)&&LS.get('party')!==k){LS.set('party',k);setTimeout(fxParty,2300)}}
 /* iPhone 鍵盤收起後，畫面偶爾停在被推上去的位置，按鈕看到的和按到的會差一截 */
