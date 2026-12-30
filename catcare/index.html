@@ -1276,7 +1276,7 @@ html.ro #fab,html.ro #mic{display:none!important}#bSync[hidden]{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js"></script>
+<script src="config.js?v=202612301041"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1353,7 +1353,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.5', BUILD='2026-12-30 10:35';
+const APPVER='測試版 0.5', BUILD='2026-12-30 10:41';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
