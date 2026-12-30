@@ -1358,7 +1358,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301350"></script>
+<script src="config.js?v=202612301356"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1439,7 +1439,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.11', BUILD='2026-12-30 13:50';
+const APPVER='測試版 0.12', BUILD='2026-12-30 13:56';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2174,11 +2174,11 @@ function lmFit(w){const box=w.closest('.lgw');if(box)w.style.width=(box.clientWi
 /* ---------- 醫療追蹤：看醫生（條列）＋ 血檢指數（長期趨勢） ---------- */
 let mOpen=null;
 function medList(){return S.entries.filter(e=>isMed(e)&&(e.cat||S.meta.cats[0].id)===S.cat).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')))}
-function trendSvg(pts,ref,unit){pts=pts.map(x=>Object.assign({},x,{v:Math.round(x.v*100)/100}));const W=chW(),H=140,P=38;const vs=pts.map(x=>x.v);let lo=Math.min(...vs,ref?ref[0]:Infinity),hi=Math.max(...vs,ref?ref[1]:-Infinity);if(hi-lo<0.2){lo-=0.5;hi+=0.5}const pd2=(hi-lo)*.2;lo=Math.max(0,lo-pd2);hi+=pd2;
+function trendSvg(pts,ref,unit){pts=pts.map(x=>Object.assign({},x,{v:Math.round(x.v*1e4)/1e4}));const W=chW(),H=140,P=38;const vs=pts.map(x=>x.v);let lo=Math.min(...vs,ref?ref[0]:Infinity),hi=Math.max(...vs,ref?ref[1]:-Infinity);const fine=vs.some(v=>decN(v)>2)&&hi-lo<.2;if(hi-lo<(fine?.01:.2)){const q=fine?.01:.5;lo-=q;hi+=q}const pd2=(hi-lo)*.2;lo=Math.max(0,lo-pd2);hi+=pd2;
   const n=pts.length;const t0=+pd(pts[0].d),t1=+pd(pts[n-1].d);const X=i=>n===1?(P+W)/2:P+(W-P-10)*((+pd(pts[i].d))-t0)/Math.max(1,t1-t0),Y=v=>H-(H-12)*(v-lo)/(hi-lo);
   const dl=dateLabs(pts.map((x,i)=>X(i)),pts.map(x=>x.d.slice(2,4)+'/'+(+x.d.slice(5,7))+'/'+(+x.d.slice(8))),W,H+16,n<=8);let s='<svg class="chart" viewBox="0 0 '+W+' '+(H+20+(dl.rows-1)*13)+'">';
   if(ref)s+='<rect x="'+P+'" width="'+(W-P)+'" y="'+Y(ref[1]).toFixed(1)+'" height="'+Math.max(1,Y(ref[0])-Y(ref[1])).toFixed(1)+'" fill="var(--inc)" opacity=".12"/>';
-  [lo,hi].forEach(v=>{s+='<line x1="'+P+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="0" y="'+(Y(v)+3)+'">'+(hi-lo<1?v.toFixed(2):Math.round(v*10)/10)+'</text>'});const vb=[];
+  [lo,hi].forEach(v=>{s+='<line x1="'+P+'" x2="'+W+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="0" y="'+(Y(v)+3)+'">'+(hi-lo<.1?v.toFixed(3):hi-lo<1?v.toFixed(2):Math.round(v*10)/10)+'</text>'});const vb=[];
   if(n>1)s+='<path d="'+pts.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(x.v).toFixed(1)).join('')+'" fill="none" stroke="var(--pri)" stroke-width="1.8"/>';
   pts.forEach((x,i)=>{const bad=ref&&(x.v>ref[1]||x.v<ref[0]);s+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x.v).toFixed(1)+'" r="'+(bad?4:3.2)+'" fill="'+(x.c||(bad?'var(--sun)':'var(--pri)'))+'"/>';
     // 數字：在低點放點的下面、其他放上面，才不會壓到線；和別的數字撞到就換邊，還是撞就省略
@@ -2395,7 +2395,7 @@ function condText(c){return conds(c).map(condName).join('、')}
 function cfList(c){c=c||curCat();const off=c.foff||[],on=c.fon||[];const ids=[...new Set(conds(c).flatMap(k=>(CONDS[k]||{f:[]}).f).concat(on))];return ids.map(cfOf).filter(Boolean).concat((S.meta.cf||[]).filter(x=>!x.off&&!ids.includes(x.id))).filter(x=>!off.includes(x.id))}
 function cfChips(){return cfList().map(x=>['cf:'+x.id,x.name])}
 function cfIcon(id){return {b_sq:GI.drop,b_bp:GI.vet,b_glu:GI.lab,b_ins:GI.pill,b_rr:GI.leaf}[id]||GI.plus}
-function cfVal(e){const c=cfOf(e.fid),u=(c&&c.unit)||e.unit||'';return (typeof e.v==='number'?String(Math.round(e.v*100)/100):String(e.v==null?'':e.v))+(u?' '+u:'')}
+function cfVal(e){const c=cfOf(e.fid),u=(c&&c.unit)||e.unit||'';return (typeof e.v==='number'?String(Math.round(e.v*1e4)/1e4):String(e.v==null?'':e.v))+(u?' '+u:'')}
 function cfForm(f){const c=cfOf(f.cf.fid);if(!c)return '';
   if(c.type==='pick')return '<span class="fl">'+esc(c.name)+'</span><div class="pills">'+(c.opts||[]).map(v=>'<button data-cfv="'+esc(v)+'" class="'+(f.cf.v===v?'on':'')+'">'+esc(v)+'</button>').join('')+'</div>';
   if(c.type==='text')return '<label class="fld"><span>'+esc(c.name)+'</span><input class="inp" id="fCf" value="'+esc(f.cf.v)+'"></label>';
@@ -2411,10 +2411,13 @@ function condTiles(s,d){let h='';const c=curCat(),anyRx=S.foods.some(f=>f.rx);
   return h}
 /* 統計：自訂欄位各畫一張 */
 function cfSeries(id,from){return allCf().filter(e=>e.fid===id&&catOfE(e)===S.cat&&(!from||e.date>=from)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
+/* 只有一個數字就照原樣；好幾個取平均時，小數位數跟打的一樣多，最少一位 */
+function avgN(a){if(a.length===1)return a[0];const k=Math.pow(10,Math.max(1,...a.map(decN)));return Math.round(a.reduce((x,y)=>x+y,0)/a.length*k)/k}
+function decN(v){const m=String(v).split('.')[1];return m?Math.min(4,m.length):0}
 function cfStat(st){const from=st[0].d,ids=[...new Set(allCf().filter(e=>catOfE(e)===S.cat&&e.date>=from).map(e=>e.fid))];
   return ids.map(id=>{const c=cfOf(id)||{name:(cfSeries(id,from)[0]||{}).fname||'自訂欄位',type:'num',unit:(cfSeries(id,from)[0]||{}).unit||''},L=cfSeries(id,from);
     if(c.type==='num'){const by={};L.forEach(e=>{const v=parseFloat(e.v);if(isFinite(v))(by[e.date]=by[e.date]||[]).push(v)});const D=Object.keys(by).sort();if(!D.length)return '';
-      return '<div class="card"><h3>'+esc(c.name)+'<small>'+esc(c.unit||'')+'・記了 '+D.length+' 天'+(Object.values(by).some(x=>x.length>1)?'・同一天有好幾次的取平均':'')+'</small></h3>'+trendSvg(D.map(d=>({d,v:by[d].reduce((a,b)=>a+b,0)/by[d].length})),null)+'</div>'}
+      return '<div class="card"><h3>'+esc(c.name)+'<small>'+esc(c.unit||'')+'・記了 '+D.length+' 天'+(Object.values(by).some(x=>x.length>1)?'・同一天有好幾次的取平均':'')+'</small></h3>'+trendSvg(D.map(d=>({d,v:avgN(by[d])})),null)+'</div>'}
     const o={};L.forEach(e=>o[e.v]=(o[e.v]||0)+1);return '<div class="card"><h3>'+esc(c.name)+'<small>記了幾次</small></h3>'+hbars(o,'var(--pri)').replace(/ 天</g,' 次<')+'</div>'}).join('')}
 /* 趨勢：只看某一種狀況相關的指數 */
 function condTrend(labs){const L=conds().filter(k=>CONDS[k]);if(S.tcond&&!L.includes(S.tcond))S.tcond='';if(!L.length)return '';
@@ -2877,7 +2880,7 @@ function homeGrid(L){L=L.filter(e=>homeVals(e).length);if(!L.length)return '';co
 /* 趨勢：在家量的數字，跟「記一筆」記的同一項接在一起 */
 function homeTrend(from){const ids=new Set(S.entries.filter(e=>e.type==='home'&&catOfE(e)===S.cat).flatMap(homeCf).map(x=>x.fid));let h='';
   HOMEALL.filter(x=>ids.has(x[3])).forEach(x=>{const by={};cfSeries(x[3],from).forEach(e=>{const v=parseFloat(e.v);if(isFinite(v))(by[e.date]=by[e.date]||[]).push(v)});const D=Object.keys(by).sort();if(!D.length)return;
-    h+='<div class="card"><h3>'+x[1]+'<small>'+(x[2]?x[2]+'・':'')+'在家量的'+(D.some(d=>by[d].length>1)?'・同一天有好幾次的取平均':'')+'</small></h3>'+trendSvg(D.map(d=>({d,v:by[d].reduce((a,b)=>a+b,0)/by[d].length})),null)+'</div>'});return h?'<div class="sech">在家自己驗的</div><div class="cgrid">'+h+'</div>':''}
+    h+='<div class="card"><h3>'+x[1]+'<small>'+(x[2]?x[2]+'・':'')+'在家量的'+(D.some(d=>by[d].length>1)?'・同一天有好幾次的取平均':'')+'</small></h3>'+trendSvg(D.map(d=>({d,v:avgN(by[d])})),null)+'</div>'});return h?'<div class="sech">在家自己驗的</div><div class="cgrid">'+h+'</div>':''}
 /* 回診摘要：試紙結果寫最近三次；數字的部分已經跟其他量到的放在一起 */
 function homeVisit(from,to){const L=medList().filter(e=>e.type==='home'&&e.date>=from&&e.date<=to).map(e=>[e,homeVals(e).filter(x=>!HOMEALL.some(y=>y[0]===x[0]))]).filter(x=>x[1].length);
   return L.length?[['在家驗的',L.slice(0,3).map(([e,V])=>mdS(e.date)+' '+V.map(x=>x[1]+' '+x[2]).join('、')).join('；')+(L.length>3?'（共 '+L.length+' 次）':'')]]:[]}
@@ -2894,7 +2897,7 @@ function visitData(){const c=curCat(),[k,from,to]=visitRange();const DS=[];for(l
   const ab={};DS.forEach(([d,s])=>[...new Set(s.abn.flatMap(e=>e.items||[]).concat(s.pbad))].forEach(n=>(ab[n]=ab[n]||[]).push(d)));o.ab=Object.entries(ab).sort((a,b)=>b[1].length-a[1].length);
   const md={};DS.forEach(([d,s])=>s.med.forEach(e=>(e.items||[]).forEach(n=>{const m=md[n]=md[n]||{d:new Set(),dose:''};m.d.add(d);if(e.dose)m.dose=e.dose})));o.md=Object.entries(md).map(([n,m])=>[n,m.d.size,m.dose]);
   const cf={};DS.forEach(([d,s])=>s.cf.forEach(e=>(cf[e.fid]=cf[e.fid]||[]).push(e)));o.cf=Object.entries(cf).map(([id,L])=>{const f=cfOf(id)||{name:L[0].fname,type:'num',unit:L[0].unit},V=L.map(e=>parseFloat(e.v)).filter(isFinite),u=f.unit?' '+f.unit:'';
-    if(f.type!=='num'||!V.length)return [f.name,'記了 '+L.length+' 次，最近「'+L[L.length-1].v+'」'];const r=x=>Math.round(x*10)/10;return [f.name,id==='b_sq'?'共 '+V.length+' 次，每次平均 '+r(V.reduce((a,b)=>a+b,0)/V.length)+u:V.length===1?r(V[0])+u+'（1 次）':V.length+' 次，'+(Math.min(...V)===Math.max(...V)?'都是 '+r(V[0])+u:r(Math.min(...V))+'–'+r(Math.max(...V))+u+'，最近 '+V[V.length-1])]});
+    if(f.type!=='num'||!V.length)return [f.name,'記了 '+L.length+' 次，最近「'+L[L.length-1].v+'」'];const r=x=>Math.round(x*10)/10;return [f.name,id==='b_sq'?'共 '+V.length+' 次，每次平均 '+r(V.reduce((a,b)=>a+b,0)/V.length)+u:V.length===1?V[0]+u+'（1 次）':V.length+' 次，'+(Math.min(...V)===Math.max(...V)?'都是 '+V[0]+u:Math.min(...V)+'–'+Math.max(...V)+u+'，最近 '+V[V.length-1])]});
   const fk={};DS.slice(-14).forEach(([d,s])=>s.list.forEach(e=>{if(e.type!=='food')return;const f=foodOf(e.food),n=f?foodLabel(f):(e.brand||e.kind);const x=fk[n]=fk[n]||{k:0,g:0,f};x.k+=e.g*ekpg(e);x.g+=Number(e.g)||0}));const ft=Object.values(fk).reduce((s,x)=>s+x.k,0);o.fd=Object.entries(fk).sort((a,b)=>b[1].k-a[1].k).slice(0,6).map(([n,x])=>[n,Math.round(x.k/(ft||1)*100),x.f]);
   o.labs=medList().filter(e=>e.type==='lab').slice(0,3).reverse();const want=new Set(conds(c).flatMap(k=>(CONDS[k]||{l:[]}).l));o.rows=labRows(o.labs).flatMap(g=>g.rows).filter(r=>r.d&&r.d[0]!=='KG'&&o.labs.some(e=>r.get(e))&&(want.has(r.d[0])||o.labs.some(e=>(r.get(e)||{}).f)));
   const VL=medList().filter(e=>e.type==='vet'&&(e.symptom||e.tests||e.dx||e.drugs||e.advice));o.v=VL.filter(e=>dGap(e.date,to)<=370);if(!o.v.length)o.v=VL.slice(0,3);o.old=VL.length-o.v.length;o.obs=healthObs().filter(x=>x.lv!=='g');return o}
@@ -3067,9 +3070,9 @@ function longRow(r,i,put,g,B,nf,nc,notes){const c0=I.map.indexOf('L:qty'),ty=g('
 const impOn=()=>I.ents.filter(e=>!(I.dup&&e._dup)&&!I.off[e.date]);
 function rng(L,f,d){const a=L.map(f).filter(x=>isFinite(x));if(!a.length)return '';const r=x=>(Math.round(x*Math.pow(10,d))/Math.pow(10,d)),lo=r(Math.min(...a)),hi=r(Math.max(...a));return lo===hi?String(lo):lo+'–'+hi}
 function impSum(L){const T=t=>L.filter(e=>e.type===t),o=[];const p=(n,a,x)=>a.length&&o.push([n,a.length,x]);p('吃的',T('food'),'每次 '+rng(T('food'),e=>e.g,1)+' g');p('喝水',T('water'),'每次 '+rng(T('water'),e=>e.ml,0)+' ml');p('體重',T('weight'),rng(T('weight'),e=>e.kg,2)+' kg');
-  const lb=T('lab'),lx=[];if(lb.length){LABK.filter(x=>x[0]!=='kg').forEach(x=>{const r=rng(lb,e=>parseFloat(e[x[0]]),2);if(r)lx.push(x[1].replace(/^.* /,'')+' '+r)});const ks=[...new Set(lb.flatMap(e=>Object.keys(e.ext||{})))];ks.slice(0,4).forEach(k=>{const r=rng(lb,e=>parseFloat(((e.ext||{})[k]||{}).v),2);if(r)lx.push(k+' '+r)});p('血檢',lb,lx.join('、'))}
+  const lb=T('lab'),lx=[];if(lb.length){LABK.filter(x=>x[0]!=='kg').forEach(x=>{const r=rng(lb,e=>parseFloat(e[x[0]]),4);if(r)lx.push(x[1].replace(/^.* /,'')+' '+r)});const ks=[...new Set(lb.flatMap(e=>Object.keys(e.ext||{})))];ks.slice(0,4).forEach(k=>{const r=rng(lb,e=>parseFloat(((e.ext||{})[k]||{}).v),4);if(r)lx.push(k+' '+r)});p('血檢',lb,lx.join('、'))}
   p('便便尿尿',T('poop'),'');p('異常',T('abn'),[...new Set(T('abn').flatMap(e=>e.items))].slice(0,5).join('、'));p('藥和保健品',T('med'),[...new Set(T('med').flatMap(e=>e.items))].slice(0,5).join('、'));p('看診',T('vet'),'');
-  const cf={};T('cf').forEach(e=>(cf[e.fname]=cf[e.fname]||[]).push(e));Object.entries(cf).forEach(([n,a])=>{const r=rng(a,e=>typeof e.v==='number'?e.v:NaN,1);p(n,a,r?r+' '+(a[0].unit||''):[...new Set(a.map(e=>e.v))].slice(0,3).join('、'))});p('備註',T('note'),'');return o}
+  const cf={};T('cf').forEach(e=>(cf[e.fname]=cf[e.fname]||[]).push(e));Object.entries(cf).forEach(([n,a])=>{const r=rng(a,e=>typeof e.v==='number'?e.v:NaN,4);p(n,a,r?r+' '+(a[0].unit||''):[...new Set(a.map(e=>e.v))].slice(0,3).join('、'))});p('備註',T('note'),'');return o}
 function moveHtml(){let h='<div class="card"><h3>把以前的記錄搬進來<small>Excel、CSV 都可以</small></h3><p class="cp">你原本怎麼記都沒關係，不用先改格式。選好檔案後會先給你看結果，按「匯入」才會存；匯入後也可以整批拿掉。</p>'+
   '<div class="mvb"><label class="btn p">'+ICO.clip+' 選檔案<input type="file" id="impF" accept=".xlsx,.csv,.tsv,.txt,.json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json" hidden></label><button class="btn" data-ipaste="1">直接貼上表格</button></div><div id="impP" hidden><textarea class="inp" id="impT" rows="5" placeholder="在 Excel 或 Google 試算表選取一塊、複製，貼在這裡"></textarea><button class="btn p" data-iread="1" style="width:100%;margin-top:8px">讀這一塊</button></div><button class="lnk" data-isample="1">先用範例檔試試看</button><div class="small">檔案只在這台處理，不會傳到別的地方。</div></div>';
   if(I)h+=impHtml();const B=(S.meta.batches||[]).slice().reverse();
@@ -3271,6 +3274,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.12','2026/12/30','三位小數照打的顯示',[['修','尿比重這種三位小數的數字，存的是對的，但「今日」和統計會少一位，例如 1.035 顯示成 1.03。現在每一頁都跟打的一樣']]],
 ['測試版 0.11','2026/12/30','健康頁可以記在家自己驗的',[['新','「健康」最上面多了「＋ 自行檢驗」：血糖、血壓、體溫、睡著時呼吸、尿液試紙，清單沒有的可以自己加，也能放照片'],['新','檢驗表、趨勢和回診摘要會列出在家驗的，跟醫院驗的分開'],['改','在家量的血糖、血壓、呼吸，跟「記一筆」記的接在同一條趨勢線']]],
 ['測試版 0.10','2026/12/30','邀請家人的字，改成像人在說話',[['改','邀請會寫是誰想跟你一起照顧哪隻貓，加入以後會怎樣也用白話說'],['改','按「複製邀請」貼給家人的那段話，也改得像你自己傳的']]],
 ['測試版 0.9','2026/12/30','已經有自己日誌的人，也能加入家人的',[['修','打開邀請網址會直接跳出來問要不要加入。以前只在上面顯示一條，同步完就不見了'],['新','「設定」可以把邀請整段貼進來加入，從主畫面圖示打開的人用這個'],['改','加入時會說要用哪一個信箱登入，也會說你自己的日誌還留著']]],
