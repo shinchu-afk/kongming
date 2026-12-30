@@ -1330,7 +1330,7 @@ main{background:var(--bg)}
 <input type="file" id="foodIn" accept="image/*" hidden>
 <script>
 'use strict';
-const APPVER='v7.18', BUILD='2026-12-30 15:58';
+const APPVER='v7.19', BUILD='2026-12-30 17:42';
 const PAGES='https://shinchu-afk.github.io/kongming/catlog/'; // GitHub 網頁版網址（建置時填入）
 const WEB=window.__WEB||null; // 試算表的接收程式直接提供這個畫面時
 const $=s=>document.querySelector(s);
@@ -1422,7 +1422,10 @@ function foodsOf(k){return S.foods.filter(f=>f.kind===k&&!f.off).sort(fCmp)}
 function moveFood(id,dir){const f=foodOf(id);if(!f)return false;const all=S.foods.slice().sort(fCmp);const same=all.filter(x=>x.kind===f.kind&&!!x.off===!!f.off);const i=same.indexOf(f),j=i+dir;if(j<0||j>=same.length)return false;
   const a=all.indexOf(same[i]),b=all.indexOf(same[j]);[all[a],all[b]]=[all[b],all[a]];S.meta.forder=all.map(x=>x.id);metaChanged();return same[j].id}
 function catOfE(e){return e.cat||S.meta.cats[0].id}
-function dayList(d,cat){return S.entries.filter(e=>!e.del&&!e.fb&&e.date===d&&catOfE(e)===(cat||S.cat)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||(a.ts||0)-(b.ts||0))}
+/* 同一餐、同一時間固定排成：乾乾→罐罐→水→點心→藥物→其他。只管顯示的順序，不動存的資料 */
+function eRank(e){return e.type==='food'?(e.kind==='罐罐'?1:e.kind==='點心'?3:0):e.type==='water'?2:e.type==='med'?4:5}
+function byRank(L){return L.slice().sort((a,b)=>eRank(a)-eRank(b))}
+function dayList(d,cat){return S.entries.filter(e=>!e.del&&!e.fb&&e.date===d&&catOfE(e)===(cat||S.cat)).sort((a,b)=>(a.time||'').localeCompare(b.time||'')||eRank(a)-eRank(b)||(a.ts||0)-(b.ts||0))}
 function dayStats(d,cat){const L=dayList(d,cat);const s={list:L,dry:0,wet:0,snack:0,kcal:0,water:0,poo:[],pee:[],med:[],abn:[],pbad:[],note:[],weight:null,pro:0,fat:0,moist:0,hasNut:false};
   L.forEach(e=>{
     if(e.type==='food'){const g=Number(e.g)||0;if(e.kind==='罐罐')s.wet+=g;else if(e.kind==='點心')s.snack+=g;else s.dry+=g;s.kcal+=g*ekpg(e);
@@ -2095,7 +2098,7 @@ function bindSettings(s){
     if(d.iadd!=null){const v=i.value.trim();if(v&&!S.meta[d.iadd].includes(v)){S.meta[d.iadd].push(v);metaChanged();const sp=document.createElement('span');sp.innerHTML=esc(v)+'<button data-idel="'+d.iadd+'" data-i="'+(S.meta[d.iadd].length-1)+'" aria-label="移除">×</button>';i.before(sp);refreshAcc(s,'lists')}i.value=''}});
   s.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.iadd!=null){ev.preventDefault();ev.target.blur()}})}
 function exportCsv(){const H=['日期','時間','貓咪','類別','項目','份量','單位','熱量kcal','便便','尿尿','異常','備註','記錄方式'];const rows=[H];
-  S.entries.filter(e=>!e.del&&!e.fb).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(e=>{let it='',q='',u='',k='';if(e.type==='food'){it=e.kind+' '+(foodLabel(foodOf(e.food))||e.brand);q=e.g;u='g';k=fmt(e.g*ekpg(e))}if(e.type==='water'){q=e.ml;u='ml'}if(e.type==='weight'){q=e.kg;u='kg'}if(e.type==='med')it=e.mk+' '+(e.items||[]).join('、');
+  S.entries.filter(e=>!e.del&&!e.fb).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)||eRank(a)-eRank(b)).forEach(e=>{let it='',q='',u='',k='';if(e.type==='food'){it=e.kind+' '+(foodLabel(foodOf(e.food))||e.brand);q=e.g;u='g';k=fmt(e.g*ekpg(e))}if(e.type==='water'){q=e.ml;u='ml'}if(e.type==='weight'){q=e.kg;u='kg'}if(e.type==='med')it=e.mk+' '+(e.items||[]).join('、');
     rows.push([e.date,e.time,catName(catOfE(e)),isHome(e)?'自行檢驗':TNAME[e.type],isHome(e)?homeSum(e):it,q,u,k,e.type==='poop'&&e.poo?stTxt(pSt(e)):'',e.type==='poop'&&e.pee?stTxt(uSt(e)):'',e.type==='abn'?(e.items||[]).join('、'):'',[e.dose,isHome(e)?e.ht:e.text].filter(Boolean).join('；'),e.src||''])});
   const csv='\ufeff'+rows.map(r=>r.map(c=>{c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='健康多多_'+ymd(new Date())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
@@ -2662,7 +2665,7 @@ function impUndo(id){const at=bidAt(id),G=new Set(S.entries.filter(e=>e.bid===id
   const n0=JSON.stringify(S.meta);if(S.meta.cf)S.meta.cf=S.meta.cf.filter(c=>!(c.id.startsWith('x'+id)&&!uc.has(c.id)));const rest=S.meta.cats.filter(c=>!(c.id.startsWith('c'+id)&&!uk.has(c.id)));if(rest.length)S.meta.cats=rest;if(!S.meta.cats.some(c=>c.id===S.cat))S.cat=S.meta.cats[0].id;
   if(JSON.stringify(S.meta)!==n0)metaChanged();save();soonSync();render();xBody();toast('拿掉 '+G.size+' 筆了，其他紀錄沒有動到')}
 /* 匯出：一列一件事，之後也能再匯入 */
-function dayRows(){const R=[['日期','時間','貓咪','類別','項目','份量','單位','熱量 kcal','磷 mg','放的量 g','備註']];S.entries.filter(e=>!e.del&&!isMed(e)&&!e.fb).slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).forEach(e=>{const cat=catName(catOfE(e)),P=(t,i,q,u,k,ph,put,nt)=>R.push([e.date,e.time||'',cat,t,i||'',q==null?'':q,u||'',k||'',ph||'',put==null?'':put,nt!=null?nt:(e.text||'')]);
+function dayRows(){const R=[['日期','時間','貓咪','類別','項目','份量','單位','熱量 kcal','磷 mg','放的量 g','備註']];S.entries.filter(e=>!e.del&&!isMed(e)&&!e.fb).slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))||eRank(a)-eRank(b)).forEach(e=>{const cat=catName(catOfE(e)),P=(t,i,q,u,k,ph,put,nt)=>R.push([e.date,e.time||'',cat,t,i||'',q==null?'':q,u||'',k||'',ph||'',put==null?'':put,nt!=null?nt:(e.text||'')]);
     if(e.type==='food'){const f=foodOf(e.food),p=f?n_(f.phos):null;P(e.kind,foodLabel(f)||e.brand,e.g,'g',Math.round(e.g*ekpg(e)*10)/10,p!=null?Math.round(e.g*p*10):'',e.put)}else if(e.type==='water')P('喝水','',e.ml,'ml');else if(e.type==='weight')P('體重','',e.kg,'kg');else if(e.type==='poop'){if(e.poo)P('便便',stTxt(pSt(e)));if(e.pee)P('尿尿',stTxt(uSt(e)))}else if(e.type==='med')P(e.mk||'藥品',(e.items||[]).join('、'),e.dose||'');else if(e.type==='abn')P('異常',(e.items||[]).join('、'));else if(e.cf)P(e.cf.n,typeof e.cf.v==='number'?'':e.cf.v,typeof e.cf.v==='number'?e.cf.v:'',e.cf.u,'','',null,e.cf.t||'');else P('備註',e.text,'','','','',null,'')});return R}
 async function exportAll(){const n='健康多多_'+ymd(new Date())+'.xlsx',b=writeXlsx(exportSheets());try{const f=new File([b],n,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('匯出好了')}
@@ -2879,7 +2882,7 @@ function mealSum(L){const a=[],o=[];const add=(n,g)=>{const x=a.find(y=>y[0]===n
   return a.map(([n,g])=>(n+' '+r2n(g)+(n==='水'?' ml':' g'))).concat(o).map(x=>'<span>'+esc(x)+'</span>').join('・')}
 function mealRows(d,L){const M=mealGoal(d).length?mealDay(d):[];if(!M.length)return '<div class="rows">'+L.map(itemHtml).join('')+'</div>';const B=[];
   L.forEach(e=>{const m=/^\d\d:\d\d/.test(e.time||'')?mMin(e.time):-1;const i=m<0||isHome(e)?-1:M.findIndex(x=>m>=x.m&&m<=x.m+MGAP);let l=B[B.length-1];if(i>=0&&l&&l.i<0&&isHome(l.L[0]))l=B.slice().reverse().find(b=>!isHome(b.L[0]));if(i>=0&&l&&l.i===i)l.L.push(e);else B.push({i,L:[e]})});
-  return '<div class="rows mealr">'+B.map(b=>{if(b.i<0)return itemHtml(b.L[0]);const k=d+'|'+S.cat+'|'+M[b.i].at,op=mOpenK.has(k),un=cloudOn()&&b.L.some(e=>S.queue.some(o=>o.id===e.id));
+  return '<div class="rows mealr">'+B.map(b=>{if(b.i<0)return itemHtml(b.L[0]);b.L=byRank(b.L);const k=d+'|'+S.cat+'|'+M[b.i].at,op=mOpenK.has(k),un=cloudOn()&&b.L.some(e=>S.queue.some(o=>o.id===e.id));
     return '<div class="mealw"><button class="mealb" data-mg="'+k+'" aria-expanded="'+op+'">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+(b.i+1)+'</span><span class="tx"><b>第 '+(b.i+1)+' 餐<u>'+M[b.i].at+'</u></b><em>'+mealSum(b.L)+'</em></span><span class="am">'+fmt(M[b.i].kcal)+'<small> kcal</small></span>'+CHEV+'</button><div class="meali"'+(op?'':' hidden')+'>'+b.L.map(itemHtml).join('')+'</div></div>'}).join('')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mg]');if(!b)return;const x=b.nextElementSibling,op=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',op);op?mOpenK.add(b.dataset.mg):mOpenK.delete(b.dataset.mg);op?slideOpen(x):slideClose(x)});
 /* 存好之後說這是第幾餐 */
@@ -3222,7 +3225,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ================= 版本紀錄：給使用的人看，每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
-['v7.18','2026/12/30 16:10','提醒不要那麼多',[['改','「健康觀察」改成每週整理一次，看過的隔天就收起來，想看隨時可以點「看現在的觀察」'],['新','「設定」的「健康提醒」可以選每週一次、每天，或是不要提醒'],['改','不再寫「幾件多留意」，先列三件，其他有空再看。不用每件都顧到'],['新','回診提醒：從最近一次血檢往後算，先抓三個月，可以改、可以關。快到的前後兩週，「今日」才會有一張小卡'],['改','拿掉「什麼狀況要馬上就醫」，醫院電話移到「設定」，填過的都還在'],['改','「今日」記到嘔吐這類狀況時，只寫「今天有記到」，不再寫「要多留意」']]],
+['v7.19','2026/12/30 17:55','每一餐照順序排好',[['改','每一餐固定排成乾乾、罐罐、水，不管哪個先記。點心、藥物和其他的排在後面，點開看也是同樣的順序']]],
+['v7.18','2026/12/30 16:01','提醒不要那麼多',[['改','「健康觀察」改成每週整理一次，看過的隔天就收起來，想看隨時可以點「看現在的觀察」'],['新','「設定」的「健康提醒」可以選每週一次、每天，或是不要提醒'],['改','不再寫「幾件多留意」，先列三件，其他有空再看。不用每件都顧到'],['新','回診提醒：從最近一次血檢往後算，先抓三個月，可以改、可以關。快到的前後兩週，「今日」才會有一張小卡'],['改','拿掉「什麼狀況要馬上就醫」，醫院電話移到「設定」，填過的都還在'],['改','「今日」記到嘔吐這類狀況時，只寫「今天有記到」，不再寫「要多留意」']]],
 ['v7.17','2026/12/30 14:12','自行檢驗、克數可以直接打',[['新','「醫療」最上面多了「＋ 自行檢驗」：血糖、血壓、體溫、睡著時呼吸、尿液試紙，清單沒有的可以自己加，也能放照片。跟醫院驗的分開列，不會混進血檢'],['改','「截圖建檔、拍照、＋ 看醫生、＋ 血檢指數」搬到「醫療」最上面，在哪一個分頁都按得到'],['改','記一筆的克數和水量，點中間的大數字就能直接打，例如 40 或 2.25。＋－ 還在'],['改','罐罐改成每按一下 1 g，快捷鈕是 +1、+3、+5、+10。自己在設定改過的照舊'],['改','按了「＋ 看醫生」「＋ 血檢指數」但什麼都沒填，就不會留下空白的一筆'],['修','克數、水量有兩位小數時，記錄會照打的顯示，例如 2.25']]],
 ['v7.16','2026/12/29 23:35','玫瑰粉、薰衣草紫換顏色',[['改','玫瑰粉和薰衣草紫換成跟錄音 APP 一樣的顏色，已經選的人會自動換']]],
 ['v7.15','2026/12/29 23:15','兩個新色系',[['新','設定的「外觀」多了玫瑰粉和薰衣草紫'],['改','拿掉「原本」和「墨綠銅」，之前選這兩個的會換成天空藍'],['改','「深淺色」只有「原本」用得到，一起拿掉']]],
