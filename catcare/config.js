@@ -4,5 +4,5 @@
 window.CATCARE_CONFIG = {
   vetOk: false, // 就醫頁、健康觀察這些提醒：請獸醫看過以後才改成 true
   fbShared: false, // 大家共用的回饋板：有真的收件處以後才改成 true。關著時，回饋是複製起來自己傳
-  clientId: '' // 用戶端 ID：xxxxxxxx.apps.googleusercontent.com
+  clientId: '810675914577-oush97g0ofpkc1kr9inindsuvm78c9up.apps.googleusercontent.com' // 用戶端 ID（Google 專案 mycat，12/30）
 };
