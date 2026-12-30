@@ -1367,7 +1367,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301630"></script>
+<script src="config.js?v=202612301741"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1448,7 +1448,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.19', BUILD='2026-12-30 16:30';
+const APPVER='測試版 0.20', BUILD='2026-12-30 17:41';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2541,12 +2541,14 @@ function mealDots(d){const n=mealGoal(d).length;if(!n||d>ymd(new Date()))return 
 function mealTxt(d){const n=mealGoal(d).length,k=mealDay(d).length;return k?(n?k+' / '+n:String(k)):''}
 /* 一天的記錄：一餐收成一行，點一下原地展開。同一小時內的水、便便、點心跟著那一餐，其他的照時間排 */
 const mOpenK=new Set();
-function mealSum(L){const a=[],o=[],add=(n,g)=>{const x=a.find(y=>y[0]===n);x?x[1]+=g:a.push([n,g])};L.forEach(e=>{if(e.type==='food')add(e.kind,Number(e.g)||0);else if(e.type==='water')add('水',Number(e.ml)||0);else{const n=e.type==='cf'?(cfOf(e.fid)||{name:e.fname||'其他'}).name:TNAME[e.type]||'其他';if(!o.includes(n))o.push(n)}});
+/* 一餐裡面固定排：乾乾、罐罐、水、點心，再來是其他的。同一類照原本的時間順序。只排畫面，不動存的資料 */
+const mRank=e=>e.type==='food'?(e.kind==='罐罐'?1:e.kind==='點心'?3:0):e.type==='water'?2:4,mSort=L=>L.map((e,i)=>[e,i]).sort((a,b)=>mRank(a[0])-mRank(b[0])||a[1]-b[1]).map(x=>x[0]);
+function mealSum(L){L=mSort(L);const a=[],o=[],add=(n,g)=>{const x=a.find(y=>y[0]===n);x?x[1]+=g:a.push([n,g])};L.forEach(e=>{if(e.type==='food')add(e.kind,Number(e.g)||0);else if(e.type==='water')add('水',Number(e.ml)||0);else{const n=e.type==='cf'?(cfOf(e.fid)||{name:e.fname||'其他'}).name:TNAME[e.type]||'其他';if(!o.includes(n))o.push(n)}});
   return a.map(([n,g])=>n+' '+fmt(g)+(n==='水'?' ml':' g')).concat(o).map(x=>'<span>'+esc(x)+'</span>').join('・')}
 function mealRows(d,L){const M=mealDay(d);if(!M.length)return '<div class="rows">'+L.map(itemHtml).join('')+'</div>';const B=[];
   L.forEach(e=>{const m=/^\d\d:\d\d/.test(e.time||'')&&!isMed(e)?mMin(e.time):-1,i=m<0?-1:M.findIndex(x=>m>=x.m&&m<=x.m+MGAP),l=B[B.length-1];if(i>=0&&l&&l.i===i)l.L.push(e);else B.push({i,L:[e]})});const seen=new Set();
   return '<div class="rows mealr">'+B.map(b=>{if(b.i<0||seen.has(b.i))return b.L.map(itemHtml).join('');seen.add(b.i);const k=d+'|'+S.cat+'|'+M[b.i].at,op=mOpenK.has(k),un=cloudOn()&&b.L.some(e=>S.queue.some(o=>o.id===e.id));
-    return '<div class="mealw"><button class="mealb" data-mg="'+k+'" aria-expanded="'+op+'">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+(b.i+1)+'</span><span class="tx"><b>第 '+(b.i+1)+' 餐<u>'+M[b.i].at+'</u></b><em>'+mealSum(b.L)+'</em></span><span class="am">'+fmt(M[b.i].kcal)+'<small> kcal</small></span>'+CHEV+'</button><div class="meali"'+(op?'':' hidden')+'>'+b.L.map(itemHtml).join('')+'</div></div>'}).join('')+'</div>'}
+    return '<div class="mealw"><button class="mealb" data-mg="'+k+'" aria-expanded="'+op+'">'+(un?'<i class="un" title="還沒同步"></i>':'')+'<span class="ic">'+(b.i+1)+'</span><span class="tx"><b>第 '+(b.i+1)+' 餐<u>'+M[b.i].at+'</u></b><em>'+mealSum(b.L)+'</em></span><span class="am">'+fmt(M[b.i].kcal)+'<small> kcal</small></span>'+CHEV+'</button><div class="meali"'+(op?'':' hidden')+'>'+mSort(b.L).map(itemHtml).join('')+'</div></div>'}).join('')+'</div>'}
 document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;if(T.closest('[data-mset]'))return openSettings('meals');const b=T.closest('[data-mg]');if(!b)return;const x=b.nextElementSibling,op=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',op);op?mOpenK.add(b.dataset.mg):mOpenK.delete(b.dataset.mg);op?slideOpen(x):slideClose(x)});
 /* 存好之後說這是第幾餐 */
 function mealSay(e){if(e.type!=='food'||!/^\d\d:\d\d/.test(e.time||''))return '';const m=mMin(e.time),i=mealDay(e.date).findIndex(x=>m>=x.m&&m<=x.m+MGAP);return i<0?'':'第 '+(i+1)+' 餐，'}
@@ -3350,6 +3352,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.20','2026/12/30','每一餐都照乾乾、罐罐、水排好',[['改','「今天的記錄」每一餐固定排成乾乾、罐罐、水，不管先記哪一個，點開也一樣']]],
 ['測試版 0.19','2026/12/30','沒有網路也打得開',[['新','在同一台打開過一次，之後沒有網路也打得開、能記，有網路時自己補傳'],['新','「設定」最下面多了「怎麼用」，第一次用的人和家人可以看這一頁']]],
 ['測試版 0.18','2026/12/30','可以自己設回診提醒',[['新','「設定」的每隻貓多了「回診提醒」：自己選幾個月一次，從最近一次看診或血檢往後算。預設不提醒'],['新','日子快到時「今日」會說一次，按「知道了」就收起來'],['改','還沒吃的那幾餐只畫一條線，不寫「還沒」']]],
 ['測試版 0.17','2026/12/30','只做記錄，不給醫療建議',[['改','每一頁的字都重新看過，這裡只整理你記下的東西，不給醫療建議'],['改','看診的按鈕改叫「看診紀錄」，以前記的都還在'],['改','服務條款寫明不診斷、不開藥，也不提供醫療建議'],['改','熱量、餐數、照顧任務和換糧試驗不再寫「還差多少」，只寫記到了多少，不用每天追著補']]],
