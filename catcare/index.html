@@ -1363,7 +1363,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301434"></script>
+<script src="config.js?v=202612301440"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1444,7 +1444,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.13', BUILD='2026-12-30 14:34';
+const APPVER='測試版 0.14', BUILD='2026-12-30 14:40';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2195,7 +2195,7 @@ function trendSvg(pts,ref,unit){pts=pts.map(x=>Object.assign({},x,{v:Math.round(
 function medCard(e){const dt=pd(e.date);const ds=dt.getFullYear()+'/'+(dt.getMonth()+1)+'/'+dt.getDate()+' 週'+WD[dt.getDay()]+(e.time?'　'+e.time:'');
   const l1='<b>'+ds+(e.clinic?'<span class="mpl">'+esc(e.clinic)+'</span>':'')+'</b>';
   const ln=(t,c)=>'<i class="'+(c||'')+'">'+esc(t)+'</i>';
-  let body;if(e.type==='vet'){body=(e.symptom?ln('症狀：'+e.symptom,'mad msb'):'')+(e.drugs?ln('治療：'+e.drugs,'mad'):'');if(!body)body=ln('點一下填寫症狀和治療')}
+  let body;if(e.type==='vet'){body=(e.symptom?ln('症狀：'+e.symptom,'mad msb'):'')+(e.drugs?ln('治療：'+e.drugs,'mad'):'');if(!body){const o=[['診斷',e.dx],['醫囑',e.advice],['檢查',e.tests],['備註',e.text]].find(x=>String(x[1]||'').trim());body=o?ln(o[0]+'：'+o[1],'mad'):ln('點一下填寫症狀和治療')}}
   else if(e.type==='home')body=ln(homeSum(e)||'點一下填寫結果','msy');
   else body=ln(labSum(e)||'點一下填寫指數','msy');
   return '<button class="mcard"><span class="mi2">'+ICON[e.type]+'</span><span class="mtx">'+l1+body+'</span>'+CHEV+'</button>'}
@@ -3385,6 +3385,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.14','2026/12/30','看醫生只寫診斷也看得到',[['修','看醫生那一筆只寫了診斷、醫囑或備註時，清單會直接顯示內容，不再寫「點一下填寫」']]],
 ['測試版 0.13','2026/12/30','報告可以用貼的',[['新','「健康」最上面多了「貼報告文字」：用手機複製報告上的字，貼進來會幫你分成一格一格，核對過才存'],['新','同一天已經有血檢的話，會併在一起。兩邊數字不一樣時，留著原本的並告訴你是哪一項']]],
 ['測試版 0.12','2026/12/30','三位小數照打的顯示',[['修','尿比重這種三位小數的數字，存的是對的，但「今日」和統計會少一位，例如 1.035 顯示成 1.03。現在每一頁都跟打的一樣']]],
 ['測試版 0.11','2026/12/30','健康頁可以記在家自己驗的',[['新','「健康」最上面多了「＋ 自行檢驗」：血糖、血壓、體溫、睡著時呼吸、尿液試紙，清單沒有的可以自己加，也能放照片'],['新','檢驗表、趨勢和回診摘要會列出在家驗的，跟醫院驗的分開'],['改','在家量的血糖、血壓、呼吸，跟「記一筆」記的接在同一條趨勢線']]],
