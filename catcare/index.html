@@ -214,6 +214,7 @@ textarea.inp{min-height:52px;resize:none}
 .xr{display:flex;gap:12px;font-size:14px;padding:5px 0;border-top:1px solid var(--line);line-height:1.5}
 .xr:first-child{border-top:0}
 .xr b{flex:none;width:64px;color:var(--mute);font-weight:400;white-space:nowrap}
+.xr.xw b{width:108px;white-space:normal;overflow-wrap:anywhere}
 .xr span{flex:1;min-width:0;overflow-wrap:anywhere}
 .xr img{max-width:100%;max-height:240px;border-radius:8px;display:block}
 .xa{display:flex;gap:8px;margin-top:10px}
@@ -1363,7 +1364,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301452"></script>
+<script src="config.js?v=202612301502"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1444,7 +1445,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.15', BUILD='2026-12-30 14:52';
+const APPVER='測試版 0.16', BUILD='2026-12-30 15:02';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1601,6 +1602,7 @@ const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 /* ---------- 畫面 ---------- */
 function render(){
+  sweepBlank();
   const TT={cal:'月曆',goal:'目標',stat:'統計',food:'食物',med:'健康',more:'更多'};const cn=curCat().name;let mn,sub;
   if(S.view==='today'){const d=pd(S.day);mn=(d.getMonth()+1)+'月'+d.getDate()+'日';sub='週'+WD[d.getDay()]+(S.day===ymd(new Date())?'・今天':'・'+d.getFullYear()+' 年')+'・'+cn}
   else if(S.view==='cal'){mn=S.ym[0]+'年'+(S.ym[1]+1)+'月';sub=TT[S.view]+'・'+cn}
@@ -1716,7 +1718,7 @@ function expHtml(e){const dt=pd(e.date);const rows=[['時間',(dt.getMonth()+1)+
   if(e.type==='lab'){if(e.clinic)rows.push(['醫院',e.clinic]);LABK.forEach(x=>{if(e[x[0]]!==undefined&&e[x[0]]!=='')rows.push([x[1],e[x[0]]+' '+x[2]+labFlag(e,x[0])])});labExt(e).forEach(([k,o])=>{rows.push([k,o.v+(o.u?' '+o.u:'')+extFlag(k,o)])});if(e.other)rows.push(['其他',e.other])}
   if(e.text)rows.push([e.type==='note'?'內容':'備註',e.text]);
   if(e.src)rows.push(['記錄方式',e.src]);if(e.who)rows.push(['誰記的',e.who]);{const b=e.bid&&(S.meta.batches||[]).find(x=>x.id===e.bid);if(b)rows.push(['匯入自',b.name])}
-  let h=rows.map(r=>'<div class="xr"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('');
+  const xw=e.type==='lab'||e.type==='home'?' xw':'';let h=rows.map(r=>'<div class="xr'+xw+'"><b>'+r[0]+'</b><span>'+esc(r[1])+'</span></div>').join('');
   if((e.pics||[]).length)h+='<div class="xr"><b>照片</b><span>'+picHtml(e.pics)+'</span></div>';
   h+=isMed(e)?(canEdit(e)?'<div class="xa"><button data-x="del" class="d">刪除</button><button data-x="medgo" class="p">修改</button></div>':''):xaHtml(e);
   if(cloudOn()&&S.queue.some(o=>o.id===e.id))h+='<div class="xn">這筆還沒存到雲端，有網路時會自動傳。</div>';
@@ -2316,12 +2318,16 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
   return h}
 function autoTa(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
 function autoTaAll(root){(root||$('#pMed')).querySelectorAll('textarea').forEach(autoTa)}
-function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:type==='home'?hm0(new Date()):'',cat:S.cat,src:'手動'};commit(e);save();soonSync();return e}
+/* 按了新增卻什麼都沒填：離開時不留空白的一筆。只管這台剛按出來的，不碰別的 */
+const BLK=['id','type','date','time','cat','src','who','by','upd','h','ts'];
+function isBlank(e){return Object.keys(e).every(k=>{const v=e[k];return BLK.includes(k)||v==null||v===''||v===false||(typeof v==='object'&&!Object.keys(v).length)})}
+function sweepBlank(done){const L=LS.get('blank',[]);if(!L.length)return false;let n=0;const keep=L.filter(id=>{const e=S.entries.find(x=>x.id===id);if(!e||!isBlank(e))return false;if(!done&&S.view==='med'&&mOpen===id)return true;dropE(id);n++;if(mOpen===id)mOpen=null;if(openId===id)openId=null;return false});LS.set('blank',keep);if(n){save();soonSync()}return n>0}
+function newMed(type){const e={id:uid(),type,date:ymd(new Date()),time:type==='home'?hm0(new Date()):'',cat:S.cat,src:'手動'};if(commit(e)!==false)LS.set('blank',LS.get('blank',[]).concat(e.id));save();soonSync();return e}
 let mT=null;
 function medClick(ev){const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.lgo){const G=$('#pMed .lgw');const sl=G?G.scrollLeft:0;const was=mOpen===d.lgo;const old=document.querySelector('#pMed .ginl');if(was&&old){closeMedCard(old);setTimeout(()=>{if(!mOpen)renderMed()},380);return}
     if(old)medFlush(old.dataset.mid);mOpen=d.lgo;renderMed();const G2=$('#pMed .lgw');if(G2)G2.scrollLeft=sl;const n=document.querySelector('#pMed .ginl');if(n)slideOpen(n.querySelector('.mdx'));return}
-  if(d.mt){if((S.mtab||(VET()?'obs':'track'))===d.mt)return;S.mtab=d.mt;mOpen=null;renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
+  if(d.mt){if((S.mtab||(VET()?'obs':'track'))===d.mt)return;S.mtab=d.mt;mOpen=null;sweepBlank();renderMed();const P=$('#pMed');P.classList.remove('swin');P.offsetWidth;P.classList.add('swin');return}
   const card=b.closest('.mcard');if(card){const w=card.closest('.mdb');const was=w.classList.contains('open');document.querySelectorAll('#pMed .mdb.open').forEach(o=>{if(o!==w)closeMedCard(o)});was?closeMedCard(w):openMedCard(w);return}
   if(d.hgo){S.mtab='list';mOpen=d.hgo;renderMed();const n=document.querySelector('#pMed .mdb.open');if(n){slideOpen(n.querySelector('.mdx'));if(n.scrollIntoView)n.scrollIntoView({block:'center',behavior:'smooth'})}return}
   if((d.mn||d.hp||d.hadd||d.xadd||d.mmg||d.mdel||d.pdel!=null)&&locked())return toast(lockMsg());
@@ -2334,7 +2340,7 @@ function medClick(ev){const b=ev.target.closest('button');if(!b)return;const d=b
   if(d.xadd){const e=S.entries.find(x=>x.id===d.xadd);const mw=b.closest('.mdb');const i=mw.querySelector('[data-xn]');const n=String(i&&i.value||'').trim().toUpperCase();if(!e||!n)return;const q=labCode(n);if(q&&(LABDEF[q.id])){const m=LABMAIN[q.id];const go=[...mw.querySelectorAll('input')].find(x=>m?x.dataset.f===m:x.dataset.xk&&(labCode(x.dataset.xk)||{}).id===q.id);
     if(go){const bx=go.closest('.lgb');if(bx&&bx.hidden)bx.previousElementSibling.click();i.value='';setTimeout(()=>go.focus(),380);return}}
     e.ext=e.ext||{};if(!e.ext[n])e.ext[n]={v:'',u:'',ref:''};commit(e);save();soonSync();const fx=mw.querySelector('.fxin');fx.innerHTML=medEdit(e);autoTaAll(fx);const t=[...fx.querySelectorAll('[data-xk]')].find(y=>y.dataset.xk===n);if(t)t.focus();return}
-  if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();const w=b.closest('.mdb');medFlush(w?w.dataset.mid:mOpen);soonSync();toast('已儲存');if(w&&w.classList.contains('dinl')){inlClose(w)}else if(w){closeMedCard(w);setTimeout(()=>{if(!mOpen)render()},380)}else{mOpen=null;render()}return}
+  if(d.mdone){const a=document.activeElement;if(a&&a.blur)a.blur();const w=b.closest('.mdb');medFlush(w?w.dataset.mid:mOpen);soonSync();if(sweepBlank(true)){mOpen=null;render();toast('沒有填東西，這筆就不留了');return}toast('已儲存');if(w&&w.classList.contains('dinl')){inlClose(w)}else if(w){closeMedCard(w);setTimeout(()=>{if(!mOpen)render()},380)}else{mOpen=null;render()}return}
   if(d.mmg){const e=S.entries.find(x=>x.id===d.mmg),o=S.entries.find(x=>x.id===d.o);if(!e||!o)return;if(d.sure!=='1'){b.dataset.sure='1';b.textContent='確定併成一筆？';return}
     const r=labMerge(e,o);if((o.pics||[]).length)e.pics=(e.pics||[]).concat(o.pics);
     dropE(o.id);clearTimeout(mT);mT=null;commit(e);save();soonSync();if(b.closest('.dinl'))inlRefresh();else render();toast(mergeMsg(r));return}
@@ -3386,6 +3392,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.16','2026/12/30','家人記的會自己傳過來',[['改','Google 的登入一小時會到期。到期時 APP 會自己再登入，把還沒傳的補上，不用重新整理；畫面會閃一下，再回到你剛剛那一頁'],['改','跟家人一起記的時候，畫面開著每一分鐘就會看一次有沒有新的，原本是三分鐘'],['修','「今天的記錄」點開血檢時，「血中尿素氮 BUN」這種長的名稱不會再被數字蓋住'],['修','按了「＋ 血檢指數」這類新增、沒填東西就離開，不會再留下一筆空白的']]],
 ['測試版 0.15','2026/12/30','有沒有傳出去，看得更清楚',[['改','登入時間到了的時候，會直接說有幾筆還沒傳出去、家人還看不到，按「登入」就會傳'],['新','打開的是家人的日誌時，日期下面會寫「家人的日誌」，「設定」也會寫現在記在誰的日誌'],['修','畫面一直開著、登入到期了，以前不會說，現在會提醒你']]],
 ['測試版 0.14','2026/12/30','看醫生只寫診斷也看得到',[['修','看醫生那一筆只寫了診斷、醫囑或備註時，清單會直接顯示內容，不再寫「點一下填寫」']]],
 ['測試版 0.13','2026/12/30','報告可以用貼的',[['新','「健康」最上面多了「貼報告文字」：用手機複製報告上的字，貼進來會幫你分成一格一格，核對過才存'],['新','同一天已經有血檢的話，會併在一起。兩邊數字不一樣時，留著原本的並告訴你是哪一項']]],
@@ -3519,6 +3526,11 @@ const goUrl=window.__go||(u=>location.assign(u));
 function login(o){if(DEMO())return toast('範例裡不能登入，先離開範例');if(!CONF.clientId)return toast('還沒設定 Google 登入，資料先存在這台');if(PREVIEW)return toast('試看頁不能登入 Google，放上網址後才可以');const a=inApp();if(a)return toast(a==='line'?'LINE 裡面不能登入 Google。按右下角選單，用 Safari 或 Chrome 打開':'這個 APP 裡面不能登入 Google，請用 Safari 或 Chrome 打開');if(!navigator.onLine)return toast('現在沒有網路，連上再登入');save();if(S.full&&!S.fullAck){S.fullAck=1;return toast('空間滿了。先按「匯出備份」留一份，再按一次登入')}goUrl(authUrl(o||{}))}
 function silentOk(){return !DEMO()&&CONF.clientId&&S.acct&&!tok()&&navigator.onLine&&!inApp()&&!LS.get('noSilent',false)&&Date.now()-LS.get('lastSilent',0)>90000}
 function silent(){LS.set('lastSilent',Date.now());LS.set('noSilent',true);goUrl(authUrl({silent:true}))}
+/* 用到一半登入到期：等手上的事停下來，自己去 Google 換一張新的再回來，回到同一頁。打字、開著視窗、空間滿的時候都不動 */
+let qT=null,qN=0;const ovl=()=>$('#scrim').classList.contains('on')||!!($('#first')&&!$('#first').hidden);
+function calm(){const a=document.activeElement;return document.visibilityState==='visible'&&!S.full&&!syncing&&!ovl()&&!inlEl()&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&Date.now()-ptrAt>(window.__fast?0:2500)&&(['today','cal','stat'].includes(S.view)||(S.view==='food'&&!fOpen)||(S.view==='med'&&!mOpen))}
+function quietIn(){if(!silentOk())return false;clearTimeout(qT);qN=0;const go=()=>{if(tok()||!silentOk())return;if(!calm()){if(++qN===4)showBar(errT({code:'auth'}),'登入',()=>login());qT=setTimeout(go,window.__fast?60:1500);return}save();if(S.full)return;LS.set('back',{v:S.view,d:S.day,y:S.ym,s:S.selDay,t:Date.now()});silent()};qT=setTimeout(go,window.__fast?20:300);return true}
+function backTo(){const b=LS.get('back',null);if(!b)return;LS.set('back',null);if(Date.now()-b.t>120000||!PN[b.v])return;S.view=b.v;S.day=b.d;S.ym=b.y;S.selDay=b.s}
 const EMAIL=/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/,FID=/^[\w-]{20,80}$/;
 function b64e(o){let b='';new TextEncoder().encode(JSON.stringify(o)).forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(s){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}
@@ -3622,7 +3634,7 @@ async function sync(loud){if(!cloudOn()){if(loud)openSettings('cloud');return}if
     /* 剛寫過：再讀一次確認 */
     if(S.again){S.again=false;clearTimeout(verT);verT=setTimeout(()=>sync(false),window.__fast?40:2500)}
     if(ch)afterTap(()=>{const ed=typingNow()||!!inlEl()||(S.view==='food'&&fOpen)||(S.view==='med'&&mOpen)||S.view==='more';if(!$('#scrim').classList.contains('on')&&!ed)render();else foot()});else foot()}
-  catch(e){if(e.code==='other'){updDot('');setTimeout(()=>sync(false),4000);return}S.lastErr=e.message;save();updDot('err');if(!e.code)logErr('sync',e.name+' '+e.message);const act=e.code==='auth'?['登入',()=>login()]:e.code==='acct'?['處理',()=>openSettings('cloud')]:e.code==='lost'?['處理',()=>openSettings('cloud')]:['再試',()=>sync(true)];const t=errT(e);if(loud)toast(t);showBar(t,act[0],act[1])}
+  catch(e){if(e.code==='other'){updDot('');setTimeout(()=>sync(false),4000);return}S.lastErr=e.message;save();updDot('err');if(!e.code)logErr('sync',e.name+' '+e.message);const act=e.code==='auth'?['登入',()=>login()]:e.code==='acct'?['處理',()=>openSettings('cloud')]:e.code==='lost'?['處理',()=>openSettings('cloud')]:['再試',()=>sync(true)];if(e.code==='auth'&&quietIn()){if(loud)toast('正在重新連上 Google');return}const t=errT(e);if(loud)toast(t);showBar(t,act[0],act[1])}
   finally{syncing=false;if(again){again=false;setTimeout(()=>sync(false),300)}}}
 /* ---- 家人一起記 ---- */
 const low=e=>{const m=String(e||'').trim().toLowerCase().match(/^([^@]+)@(.+)$/);if(!m)return '';return /^(gmail|googlemail)\.com$/.test(m[2])?m[1].replace(/\+.*$/,'').replace(/\./g,'')+'@gmail.com':m[0]};
@@ -3712,7 +3724,8 @@ document.querySelector('main').addEventListener('click',e=>{
   m.addEventListener('touchend',e=>{if(inlEl()||S.view==='stat'||S.view==='food'||S.view==='med'||S.view==='more')return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dy)<45)shift(dx<0?1:-1)},{passive:true})})();
 window.addEventListener('pagehide',flushEdit);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')medFlush();if(document.visibilityState==='visible'){const t=ymd(new Date());if(S.dayWas&&S.dayWas!==t&&S.day===S.dayWas){S.day=t;render()}S.dayWas=t;sync(false)}});
-setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn()&&(tok()||!S.lastErr))sync(false)},180000);
+/* 跟家人一起記的，一分鐘看一次有沒有新的；自己記的三分鐘 */
+setInterval(()=>{if(document.visibilityState==='visible'&&cloudOn()&&(tok()||!S.lastErr||silentOk())&&(joined()||(S.fam||[]).length||Date.now()-(S.lastSync||0)>170000))sync(false)},60000);
 /* 跨年：12/31、1/1 每天第一次打開灑一次彩帶 */
 {const k=ymd(new Date());if(/-(12-31|01-01)$/.test(k)&&LS.get('party')!==k){LS.set('party',k);setTimeout(fxParty,2300)}}
 /* iPhone 鍵盤收起後，畫面偶爾停在被推上去的位置，按鈕看到的和按到的會差一截 */
@@ -3721,7 +3734,8 @@ if(DEMO())demoSeed();
 const HASH=readHash();joinDone(HASH);
 if(HASH&&HASH.err&&!HASH.silent)toast(HASH.err==='access_denied'?'沒有完成登入，資料先存在這台':HASH.err==='scope'?'登入時要勾選「查看、編輯這個應用程式的檔案」才能存到雲端':'登入沒有成功，請再試一次');
 if(HASH&&HASH.ok&&!S.acct){S.acct={};S.cfg.ready=1}
-S.dayWas=S.day;render();updDot('');
+if(HASH&&HASH.silent)backTo();
+S.dayWas=ymd(new Date());render();updDot('');
 document.documentElement.classList.toggle('ro',locked());document.documentElement.classList.toggle('demo',DEMO());$('#bSync').hidden=!CONF.clientId||DEMO();
 if(invGet())invOpen();
 if(invGet()){}
