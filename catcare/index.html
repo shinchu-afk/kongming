@@ -1364,7 +1364,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301502"></script>
+<script src="config.js?v=202612301552"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1385,8 +1385,8 @@ const nv=v=>{const t=nz(v);if(t==='')return '';return /^-?(\d+\.?\d*|\.\d+)$/.te
 
 /* ================= 開關：獸醫審核、功能、家庭身分。要擋什麼都從這裡問，不要散在各處 =================
  *
- * 1. VET：就醫頁、健康觀察、血磷目標這些「提醒」還沒請獸醫看過，公開版預設關。
- *    看過之後在 config.js 把 vetOk 改成 true。私人試看頁可以在設定裡暫時打開來看。
+ * 1. VET：醫院頁的提醒、健康觀察、血磷目標這些「提醒」。12/30 決定：要給大家用、以後收費的版本只做記錄，
+ *    不給醫療建議。夾在 VET< 和 >VET 記號中間的字，make.py 組正式版時整段拿掉，config.js 也打不開。
  *    關掉時只剩記錄本身的數字和文字，不說好壞、不說該不該去醫院。
  * 2. 功能開關：依「這一家」決定，不是依個人。現在沒有設定＝全部都開。
  *    到期以後：看、搜尋、趨勢、回診摘要、匯出、移除家人、登出都照常；不能新增、修改、匯入、加家人。
@@ -1396,7 +1396,7 @@ const nv=v=>{const t=nz(v);if(t==='')return '';return /^-?(\d+\.?\d*|\.\d+)$/.te
  *    Google 只分得出「可以改」和「只能看」。家長和其他成員的差別是 APP 擋的，
  *    其他成員如果直接打開雲端試算表，還是改得到。 */
 function vetPeek(){try{return PREVIEW&&localStorage.getItem(ROOT+'vetPeek')==='1'}catch(e){return false}}
-function VET(){return CONF.vetOk===true||vetPeek()}
+function VET(){return false}
 
 const FEAT={rec:'這份日誌現在可以看和匯出，不能再記或修改',pic:'現在不能再加照片',imp:'現在不能匯入',fam:'現在不能再加家人'};
 const EXPIRED_OFF=['rec','pic','imp','fam'];
@@ -1445,7 +1445,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.16', BUILD='2026-12-30 15:02';
+const APPVER='測試版 0.17', BUILD='2026-12-30 15:52';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1472,7 +1472,7 @@ const ADDCH=[['乾乾','乾乾'],['罐罐','罐罐'],['點心','點心'],['water
 const NONE='沒有',LV=[NONE,'少','正常','多'],TX=['乾','正常','溼'];
 /* 便便、尿尿記的是當天的感覺（量＋有沒有異常），不算次數。pa/ua＝'無'|'有'，px/ux＝哪裡怪；以前只有 tex（乾/正常/溼）的記錄照樣換算 */
 const PXS=['偏乾','偏軟','拉肚子','有血'],UXS=['尿不太出來','一直跑廁所','有血'];
-const PEEWARN='一直蹲卻尿不出來，可能是尿道阻塞，請盡快帶去看醫生。',PEENONE='整天都沒有尿尿，可能是尿道阻塞，請盡快帶去看醫生。只是沒注意到的話，不用選。';
+
 function pSt(e){const px=(e.px&&e.px.length)?e.px:(e.pa?[]:e.tex==='乾'?['偏乾']:e.tex==='溼'?['偏軟']:[]);return {amt:e.poo||'',bad:e.pa?e.pa==='有':px.length>0,known:!!(e.pa||e.tex),px}}
 function uSt(e){return {amt:e.pee||'',bad:e.ua==='有'||(VET()&&e.pee===NONE&&e.ua!=='無'),known:!!e.ua,px:e.ux||[]}}   // 整天沒尿尿＝要留意，除非自己點了沒異常；便便沒有只是記下來
 function stTail(s){return s.bad?(s.px.join('、')||(s.amt===NONE&&VET()?'要留意':'有異常')):s.known?'沒異常':''}
@@ -1482,7 +1482,7 @@ function poopOut(P){const o={poo:P.poo,pee:P.pee};if(P.poo){o.pa=P.pa;o.px=P.pa=
 const TYPES=['food','water','poop','med','abn','weight','note','vet','lab','home','cf','goal'];
 const MEDT=['vet','lab','home'];const LABK=[['sdma','SDMA','µg/dL',[0,14]],['crea','肌酸酐 CREA','mg/dL',[0.8,2.4]],['bun','血中尿素氮 BUN','mg/dL',[16,36]],['phos','血磷 PHOS','mg/dL',[3.1,7.5]],['kg','體重','kg',null]];
 const ICON={food:GI.bowl,water:GI.drop,poop:GI.poop,med:GI.pill,abn:GI.warn,note:GI.note,weight:GI.scale,vet:GI.vet,lab:GI.lab,home:GI.drop,cf:GI.plus,goal:GI.note};
-const TNAME={food:'主食',water:'水量',poop:'便便尿尿',med:'藥物',abn:'異常',note:'備註',weight:'體重',vet:'看醫生',lab:'血檢指數',home:'自行檢驗',cf:'自訂',goal:'目標'};
+const TNAME={food:'主食',water:'水量',poop:'便便尿尿',med:'藥物',abn:'異常',note:'備註',weight:'體重',vet:'看診',lab:'血檢指數',home:'自行檢驗',cf:'自訂',goal:'目標'};
 
 /* ---------- 預設 ---------- */
 function defMeta(){return {cats:[{id:'c1',name:'我的貓',target:0,water:0,conds:[]}],unit:{dry:1,wet:1,snack:1,water:5,v:1},kpg:{dry:4,wet:1,snack:3},
@@ -1510,7 +1510,7 @@ window.addEventListener('storage',e=>{if(e.key===PRE+'acct'&&S.acct){const a=LS.
 function save(){adopt();S.queue.forEach(o=>KN.add(opk(o)));S.foods.forEach(f=>KF.add(f.id));const ok=['entries','queue','foods','dirtyFoods','delFoods','fbase','sv','meta','metaUpd','metaDirty','cfg','cat','lastSync'].map(k=>LS.set(k,S[k])).every(Boolean);
   if(!ok){S.full=true;setTimeout(()=>{if(S.full)showBar('這台的空間滿了，最後記的還沒存好，先不要關掉這一頁','匯出備份',exportJson)},0)}else if(S.full){S.full=false;S.fullAck=0;hideBar()}return ok}
 function uid(p){return (p||'e')+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-/* light＝其他家庭成員也可以改的小地方（想問醫生的問題、新的品項名稱） */
+/* light＝其他家庭成員也可以改的小地方（想問的問題、新的品項名稱） */
 function metaChanged(light){if(locked()||(!light&&!boss())){S.meta=Object.assign(defMeta(),LS.get('meta',null)||{});denyS();render();return false}S.metaUpd=Math.max(Date.now(),S.metaUpd+1);S.metaDirty=true;save();soonSync();return true}
 function curCat(){return S.meta.cats.find(c=>c.id===S.cat)||S.meta.cats[0]}
 function catName(id){const c=S.meta.cats.find(c=>c.id===id);return c?c.name:''}
@@ -1606,7 +1606,7 @@ function render(){
   const TT={cal:'月曆',goal:'目標',stat:'統計',food:'食物',med:'健康',more:'更多'};const cn=curCat().name;let mn,sub;
   if(S.view==='today'){const d=pd(S.day);mn=(d.getMonth()+1)+'月'+d.getDate()+'日';sub='週'+WD[d.getDay()]+(S.day===ymd(new Date())?'・今天':'・'+d.getFullYear()+' 年')+'・'+cn}
   else if(S.view==='cal'){mn=S.ym[0]+'年'+(S.ym[1]+1)+'月';sub=TT[S.view]+'・'+cn}
-  else{mn=TT[S.view];sub={goal:'長期要做到的事',stat:'吃喝、便便和異常的變化',food:'成分都可以自己改',med:condText()||'看醫生和血檢紀錄',more:VET()?'就醫、搬資料、回饋':'醫院電話、搬資料、回饋'}[S.view]+'・'+cn}
+  else{mn=TT[S.view];sub={goal:'長期要做到的事',stat:'吃喝、便便和異常的變化',food:'成分都可以自己改',med:condText()||'看診和血檢紀錄',more:'醫院電話、搬資料、回饋'}[S.view]+'・'+cn}
   if(joined())sub+='・家人的日誌';
   $('#ttl').innerHTML='<span class="mh"><b class="mn">'+mn+'</b><i class="ms">'+esc(sub)+'</i></span>';
   $('#prev').style.display=$('#next').style.display=(S.view==='goal'||S.view==='stat'||S.view==='food'||S.view==='med'||S.view==='more')?'none':'';
@@ -1622,7 +1622,7 @@ function render(){
 function setSumBar(){$('#sum').hidden=S.view==='today'||S.view==='goal'||S.view==='stat'||S.view==='food'||S.view==='more';
   if(S.view==='today'){const s=dayStats(S.day);$('#sL1').textContent='熱量';$('#s1').textContent=fmt(s.kcal)+' kcal';$('#sL2').textContent='達成';$('#s2').textContent=s.target?Math.round(s.pct)+'%':'—';$('#sL3').textContent='喝水';$('#s3').textContent=fmt(s.water)+' ml'}
   else if(S.view==='food'){const fs=S.foods.filter(f=>!f.off);const n=k=>fs.filter(f=>f.kind===k).length+' 種';$('#sL1').textContent='乾乾';$('#s1').textContent=n('乾乾');$('#sL2').textContent='罐罐';$('#s2').textContent=n('罐罐');$('#sL3').textContent='點心';$('#s3').textContent=n('點心')}
-  else if(S.view==='med'){const L=medList();const v=L.filter(e=>e.type==='vet'),b=L.filter(e=>e.type==='lab');$('#sL1').textContent='看醫生';$('#s1').textContent=v.length+' 次';$('#sL2').textContent='血檢';$('#s2').textContent=b.length+' 次';$('#sL3').textContent='最近一次';$('#s3').textContent=L[0]?(+L[0].date.slice(5,7))+'/'+(+L[0].date.slice(8)):'—'}
+  else if(S.view==='med'){const L=medList();const v=L.filter(e=>e.type==='vet'),b=L.filter(e=>e.type==='lab');$('#sL1').textContent='看診';$('#s1').textContent=v.length+' 次';$('#sL2').textContent='血檢';$('#s2').textContent=b.length+' 次';$('#sL3').textContent='最近一次';$('#s3').textContent=L[0]?(+L[0].date.slice(5,7))+'/'+(+L[0].date.slice(8)):'—'}
   else{const [y,m]=S.ym;const n=new Date(y,m+1,0).getDate();let k=0,w=0,dn=0,hit=0;for(let i=1;i<=n;i++){const s=dayStats(y+'-'+pad(m+1)+'-'+pad(i));if(s.list.length){dn++;k+=s.kcal;w+=s.water;if(s.target&&s.pct>=100)hit++}}
     $('#sL1').textContent='平均熱量';$('#s1').textContent=dn?Math.round(k/dn)+' kcal':'—';$('#sL2').textContent='達標天數';$('#s2').textContent=hit+' / '+dn;$('#sL3').textContent='平均喝水';$('#s3').textContent=dn?Math.round(w/dn)+' ml':'—'}}
 function foot(){const q=S.queue.length;$('#foot').textContent=APPVER+' · '+BUILD.slice(5)+(DEMO()?' · 範例資料':cloudOn()?(q?' · '+q+' 筆待傳':S.lastSync?' · 同步 '+new Date(S.lastSync).toTimeString().slice(0,5):''):' · 只存這台')}
@@ -1633,7 +1633,7 @@ function hideBar(){$('#bar').classList.remove('on');invBar()}
 /* 今日 */
 /* 主視覺：圓形大頭照，旁邊一句話講今天的狀況（照片是第一隻貓的，其他貓只放字） */
 function dayLine(d){const s=dayStats(d);const n=dayList(d).length;const now=d===ymd(new Date());const w=now?'今天':'這天';
-  if(now){const r=healthObs().filter(x=>x.lv==='r');if(r.length)return ['先問一下醫生',r[0].t+(r.length>1?'，還有 '+(r.length-1)+' 件':''),'bad','obs']}
+  if(now){const r=healthObs().filter(x=>x.lv==='r');if(r.length)return [r[0].t+(r.length>1?'，還有 '+(r.length-1)+' 件':''),'bad','obs']}
   const bad=[].concat(...s.abn.map(e=>e.items||[]),s.pbad);
   if(bad.length)return [VET()?w+'要多留意':w+'有記到異常',bad.slice(0,2).join('、')+(bad.length>2?' 等 '+bad.length+' 項':''),'bad'];
   if(!n)return [now?'今天還沒記':'這天沒有記錄',now?'吃了什麼，記一筆吧':'',''];
@@ -1676,10 +1676,9 @@ function savedFx(es,p0){if(S.view!=='today'||fxOff()||!es.length||S.day!==ymd(ne
   const f=es.find(x=>x.type==='food'),d=es.some(x=>x.type==='water');if(w&&!catTrick.busy&&(f||d)){fxFeed(w,f&&d?'mix':d?'drop':f.kind==='乾乾'?'kib':'fish');catTrick('nod')}
   if(s.target&&p0<100&&s.pct>=100)setTimeout(fxParty,f||d?900:0)},380)}
 function summaryHTML(d){const s=dayStats(d);const R=60,C=2*Math.PI*R,p=Math.min(s.pct,100);let h='';
-  const lk=s.target&&s.kcal<s.target;
   h+='<div class="hero"><div class="ring'+(s.pct>100?' over':'')+'"><svg viewBox="0 0 138 138"><circle class="bg" cx="69" cy="69" r="'+R+'"/><circle class="fg" cx="69" cy="69" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/></svg>'+
     '<div class="in"><div class="pc">'+(s.target?Math.round(s.pct):'—')+'<small>%</small></div><div class="lb">熱量達成</div></div></div>'+
-    '<div class="herot">'+(s.target?'<div class="hl">'+(lk?'還差':'超過目標')+'</div><div class="k">'+fmt(Math.abs(s.target-s.kcal))+' <small>kcal</small></div><div class="hs">已吃 <b>'+fmt(s.kcal)+'</b>　目標 '+s.target+'</div>':'<div class="hl">今天已吃</div><div class="k">'+fmt(s.kcal)+' <small>kcal</small></div>')+'</div>'+
+    '<div class="herot">'+'<div class="hl">今天已吃</div><div class="k">'+fmt(s.kcal)+' <small>kcal</small></div>'+(s.target?'<div class="hs">目標 '+s.target+'</div>':'')+'</div>'+
     '<div class="hm">'+[['乾乾',s.dry],['罐罐',s.wet],['點心',s.snack]].map(([n,v])=>'<div class="'+(v?'':'z')+'"><i>'+KICON[n]+'</i><span>'+n+'</span><b>'+fmt(v)+'<small>g</small></b></div>').join('')+'</div>'+
     (s.hasNut?'<div class="nut"><span>蛋白質 <b>'+fmt(s.pro)+' g</b></span><span>脂肪 <b>'+fmt(s.fat)+' g</b></span><span>食物水分 <b>'+fmt(s.moist)+' g</b></span></div>':'')+'</div>';
   h+='<div class="tiles">'+mealTile(d);
@@ -1750,7 +1749,7 @@ function renderCal(){const [y,m]=S.ym;const first=new Date(y,m,1);const start=ne
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);const s=dayStats(k);
     const food=s.list.some(e=>!isMed(e));
     h+='<button class="c'+(d.getMonth()!==m?' o':'')+(d.getDay()===0?' su':d.getDay()===6?' sa':'')+(k===today?' t':'')+(k===S.selDay?' sel':'')+(s.medv?' mv':'')+'" data-d="'+k+'"><span class="cr1"><span class="d">'+d.getDate()+'</span>'+
-      (s.medv?'<i class="cvb">'+(s.medv.some(e=>e.type==='vet')?'<s>醫</s><b>看醫生</b>':'<s>檢</s><b>血檢</b>')+'</i>':'')+'</span>'+
+      (s.medv?'<i class="cvb">'+(s.medv.some(e=>e.type==='vet')?'<s>醫</s><b>看診</b>':'<s>檢</s><b>血檢</b>')+'</i>':'')+'</span>'+
       (food?'<span class="cl2"><em class="k'+(s.target&&s.pct>=100?' full':'')+'">'+(s.target?Math.round(s.pct)+'%':fmt(s.kcal))+'</em><em class="w">'+fmt(s.water)+'ml</em></span>':'')+(food&&s.kcal?mealDots(k):'')+
       (s.abn.length||s.pbad.length?'<i class="ab"></i>':'')+'</button>'}
   $('#month').innerHTML=h;
@@ -1763,7 +1762,7 @@ function lunarTxt(d){try{const ps=new Intl.DateTimeFormat('en-u-ca-chinese',{mon
 function dayHead(k){const d=pd(k);const s=dayStats(k);const today=ymd(new Date());
   return '<span class="dbig'+(k===today?' t':'')+'" id="dyN">'+d.getDate()+'</span><span class="dmeta"><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日 週'+WD[d.getDay()]+(k===today?'<em>今天</em>':'')+'</b><span>'+lunarTxt(d)+(s.list.length?'　'+s.list.length+' 筆':'')+'</span>'+
     '<span class="dtot"><span><i>熱量</i><b>'+fmt(s.kcal)+'</b></span>'+(s.target?'<span class="in"><i>達成</i><b>'+Math.round(s.pct)+'%</b></span>':'')+(mealTxt(k)?'<span><i>餐數</i><b>'+mealTxt(k)+'</b></span>':'')+'<span><i>喝水</i><b>'+fmt(s.water)+'</b></span>'+'</span></span>'}
-function medRow(e){const hm1=e.type==='home',t=hm1||e.type==='lab';const top=hm1?'自行檢驗':t?'血檢指數':'看醫生'+(e.clinic?'　'+e.clinic:'');const sub=hm1?homeSum(e):t?labSum(e):'';const sy=!t&&e.symptom?'症狀：'+e.symptom:'';const rx=!t&&e.drugs?'治療：'+e.drugs:'';
+function medRow(e){const hm1=e.type==='home',t=hm1||e.type==='lab';const top=hm1?'自行檢驗':t?'血檢指數':'看診'+(e.clinic?'　'+e.clinic:'');const sub=hm1?homeSum(e):t?labSum(e):'';const sy=!t&&e.symptom?'症狀：'+e.symptom:'';const rx=!t&&e.drugs?'治療：'+e.drugs:'';
   return '<button class="dmed" data-mgo="'+esc(e.id)+'"><span class="ic">'+ICON[e.type]+'</span><span class="tx"><b>'+esc(top)+(e.time?' <small>'+esc(e.time)+'</small>':'')+'</b>'+(sub?'<i>'+esc(sub)+'</i>':'')+(sy?'<em class="sy">'+esc(sy)+'</em>':'')+(rx?'<em>'+esc(rx)+'</em>':'')+'</span>'+CHEV+'</button><div class="dix" hidden></div>'}
 function dayAll(k,emptyMsg){const L=dayList(k);const med=L.filter(isMed),oth=L.filter(e=>!isMed(e));let h='';
   if(med.length)h+='<div class="dsec">醫療</div>'+med.map(medRow).join('');
@@ -1923,7 +1922,7 @@ function typeBody(f){const t=f.type;if(t==='food'&&!foodsOf(f.food.kind).length)
     const blk=(n,amt,st,xs,L)=>'<div class="pbk"><div class="kh">'+n+'</div><span class="fl">量，憑感覺就好</span><div class="pills three four">'+LV.map(v=>'<button data-pp="'+amt+'" data-v="'+v+'" class="'+(P[amt]===v?'on':'')+'">'+v+'</button>').join('')+'</div>'+
       (amt==='poo'&&P.poo===NONE?'':'<span class="fl">有沒有異常</span><div class="pills three"><button data-pa="'+st+'" data-v="無" class="'+(P[st]==='無'?'on':'')+'">沒異常</button><button data-pa="'+st+'" data-v="有" class="alr '+(P[st]==='有'?'on':'')+'">有異常</button></div>')+
       (P[st]==='有'?'<span class="fl">哪裡怪（可以選好幾個，也可以不選）</span><div class="pills bad">'+[...new Set(L.concat(P[xs]))].map(v=>'<button data-px="'+xs+'" data-v="'+esc(v)+'" class="'+(P[xs].includes(v)?'on':'')+'">'+esc(v)+'</button>').join('')+'</div>':'')+
-      (xs!=='ux'?'':!VET()?(P.ua==='有'||P.pee===NONE?'<div class="small" style="margin:0 0 10px">覺得牠不對勁，直接打電話給醫院，不用等 APP。</div>':''):P.ua==='有'&&P.ux.includes('尿不太出來')?'<div class="pwarn">'+GI.warn+PEEWARN+'</div>':P.pee===NONE&&P.ua!=='無'?'<div class="pwarn">'+GI.warn+PEENONE+'</div>':'')+'</div>';
+      (xs!=='ux'||!VET()?'':'')+'</div>';
     h+='<button class="btn okall2" data-pok="1">今天都正常</button>'+blk('便便','poo','pa','px',PXS)+blk('尿尿','pee','ua','ux',UXS)+'<div class="small" style="margin:0 0 12px">不用算次數。沒注意到的那一項不選就好，再點一次可以取消。</div>'}
   if(t==='med'){const M=f.med;const key=M.mk==='藥品'?'med':'sup';
     h+='<div class="tg">'+['保健品','藥品'].map(k=>'<button data-mk="'+k+'" aria-pressed="'+(M.mk===k)+'">'+k+'</button>').join('')+'</div>'+
@@ -2214,7 +2213,7 @@ function sameDayLabs(e){return S.entries.filter(x=>x.type==='lab'&&x.id!==e.id&&
 function mergeHtml(e){return sameDayLabs(e).map(o=>'<button class="btn" data-mmg="'+e.id+'" data-o="'+o.id+'">把同一天的另一筆併進來（'+(esc(o.clinic||'')||'沒寫醫院')+'，'+(LABK.filter(x=>o[x[0]]!==undefined&&o[x[0]]!=='').length+labExt(o).length)+' 項）</button>').join('')}
 function medEdit(e){if(!canEdit(e))return '<div class="xin">'+expHtml(e)+'</div>';if(e.type==='home')return homeEdit(e);const f=(k,n,ph,ta)=>'<label class="fld"><span>'+n+'</span>'+(ta?'<textarea class="inp" rows="2" data-me="'+e.id+'" data-f="'+k+'" placeholder="'+(ph||'')+'">'+esc(e[k]||'')+'</textarea>':'<input class="inp" data-me="'+e.id+'" data-f="'+k+'" value="'+esc(e[k]==null?'':e[k])+'" placeholder="'+(ph||'')+'"'+(/^(sdma|crea|bun|phos|kg)$/.test(k)?' inputmode="decimal"':'')+'>')+'</label>';
   let h='<div class="fedh">修改這一筆（改完按最下面「完成」）</div><div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" data-me="'+e.id+'" data-f="date" value="'+esc(e.date)+'"></label>'+f('clinic','醫院','例如 常去的那家')+'</div>';
-  if(e.type==='vet')h+=f('symptom','症狀','例如 食慾差、嘔吐',1)+f('tests','檢查項目','例如 血檢、尿檢、超音波',1)+f('dx','診斷','例如 急性腸胃炎',1)+f('drugs','治療','例如 止吐藥 3 天、皮下輸液',1)+f('advice','醫囑','例如 兩週後回診、多喝水',1);
+  if(e.type==='vet')h+=f('symptom','症狀','例如 食慾差、嘔吐',1)+f('tests','檢查項目','例如 血檢、尿檢、超音波',1)+f('dx','診斷','例如 急性腸胃炎',1)+f('drugs','治療','例如 止吐藥 3 天、皮下輸液',1)+f('advice','醫囑','醫生交代了什麼',1);
   else{const inp=(r)=>{if(r.m){const x=LABK.find(y=>y[0]===r.m);const rf=refStr(labRef(e,r.m),r.d);return '<label class="fld"><span>'+x[1]+'<small>'+x[2]+(rf?'・正常 '+rf:'')+'</small></span><input class="inp'+(labFlag(e,r.m)?' hi':'')+'" inputmode="decimal" data-me="'+e.id+'" data-f="'+r.m+'" value="'+esc(e[r.m]==null?'':e[r.m])+'"></label>'}
       const k=r.keys[0],o=(e.ext||{})[k]||{};const rf=extRef(k,o);const s=[o.u||'',rf?(rf.s==='依單據分級'?rf.s:'正常 '+rf.s):''].filter(Boolean).join('・');const txt=(r.d&&r.d[0]==='FBNP')||(o.v&&typeof o.v==='string');
       return '<label class="fld"><span>'+esc((r.zh?r.zh+' ':'')+r.n)+'<small>'+(esc(s)||'&nbsp;')+'</small></span><input class="inp'+(extFlag(k,o)?' hi':'')+'"'+(txt?'':' inputmode="decimal"')+(r.d&&r.d[0]==='FBNP'?' placeholder="例如 正常"':'')+' data-me="'+e.id+'" data-xk="'+esc(k)+'" value="'+esc(o.v==null?'':o.v)+'"></label>'};
@@ -2226,27 +2225,27 @@ function medEdit(e){if(!canEdit(e))return '<div class="xin">'+expHtml(e)+'</div>
   return h+'<div class="acts"><button class="btn d" data-mdel="'+e.id+'">刪除</button><button class="btn p" data-mdone="1">完成</button></div>'}
 /* 健康觀察的規則在 cond.js */
 function obsVets(){const V=medList().filter(e=>e.type==='vet'&&(e.symptom||e.dx||e.advice||e.drugs)),T=ymd(new Date());if(!V.length)return '';
-  const NUM={一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10},due=e=>{const m=((e.advice||'')+' '+(e.drugs||'')).match(/([一二兩三四五六七八九十]|\d{1,2})\s*(天|日|週|周|個月)後?回診/);if(!m)return '';const n=NUM[m[1]]||+m[1],d=m[2]==='個月'?ymd((x=>(x.setMonth(x.getMonth()+n),x))(pd(e.date))):addD(e.date,n*(/週|周/.test(m[2])?7:1));const k=V.find(x=>x.date>e.date);return k?'已回診（'+mdS(V.filter(x=>x.date>e.date).slice(-1)[0].date)+'）':d<T?'回診日 '+mdS(d)+' 已過，還沒有回診記錄':'預計 '+mdS(d)+' 回診'};
+  const NUM={一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9,十:10},due=e=>{const m=((e.advice||'')+' '+(e.drugs||'')).match(/([一二兩三四五六七八九十]|\d{1,2})\s*(天|日|週|周|個月)後?回診/);if(!m)return '';const n=NUM[m[1]]||+m[1],d=m[2]==='個月'?ymd((x=>(x.setMonth(x.getMonth()+n),x))(pd(e.date))):addD(e.date,n*(/週|周/.test(m[2])?7:1));const k=V.find(x=>x.date>e.date);return k?'已回診（'+mdS(V.filter(x=>x.date>e.date).slice(-1)[0].date)+'）':d<T?'回診日 '+mdS(d)+'，還沒記到看診':'預計 '+mdS(d)+' 回診'};
   const r=(t,x)=>x?'<p><i>'+t+'</i>'+esc(x).replace(/\n+/g,'<br>')+'</p>':'';
-  return '<div class="sech">每次的症狀和醫囑</div>'+V.map(e=>'<div class="ob v"><button class="obh" data-ob="v" aria-expanded="false"><span><b>'+mdS(e.date)+'　'+esc(e.clinic||'看醫生')+'</b><em class="one">'+esc((e.symptom||e.dx||e.drugs||e.advice).replace(/\s+/g,' '))+'</em></span><i class="obx">›</i></button><div class="obd" hidden><div class="obdi">'+r('症狀',e.symptom)+r('診斷',e.dx)+r('治療',e.drugs)+r('醫囑',e.advice)+r('備註',e.text)+r('回診',due(e))+'</div></div></div>').join('')}
+  return '<div class="sech">每次的症狀和醫囑</div>'+V.map(e=>'<div class="ob v"><button class="obh" data-ob="v" aria-expanded="false"><span><b>'+mdS(e.date)+'　'+esc(e.clinic||'看診')+'</b><em class="one">'+esc((e.symptom||e.dx||e.drugs||e.advice).replace(/\s+/g,' '))+'</em></span><i class="obx">›</i></button><div class="obd" hidden><div class="obdi">'+r('症狀',e.symptom)+r('診斷',e.dx)+r('治療',e.drugs)+r('醫囑',e.advice)+r('備註',e.text)+r('回診',due(e))+'</div></div></div>').join('')}
 function goObs(){S.view='med';S.mtab='obs';mOpen=null;openId=null;render();$('#pMed').scrollTop=0}
 function copyText(s,msg){const ok=()=>toast(msg||'已複製');const old=()=>{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){toast('複製不了，請長按文字選取')}a.remove()};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s).then(ok,old):old()}
 document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;if(T.closest('[data-obs]'))return goObs();const h=T.closest('[data-ob]');if(h){const x=h.nextElementSibling,op=h.getAttribute('aria-expanded')!=='true';h.setAttribute('aria-expanded',op);op?slideOpen(x):slideClose(x);return}});
 function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').slice().reverse(),vets=L.filter(e=>e.type==='vet'),homes=L.filter(e=>e.type==='home');
-  if(S.mtab==='obs'&&!VET())S.mtab='';const tab=S.mtab||(VET()?'obs':'track');let h=(locked()?'':'<div class="fbar mbar qua'+(SHOT()?' sh':'')+'">'+shotBtn()+'<button class="btn'+(SHOT()?'':' p')+'" data-ps="open">貼報告文字</button><button class="btn" data-mn="lab">＋ 血檢指數</button><button class="btn" data-mn="vet">＋ 看醫生</button><button class="btn" data-mn="home">＋ 自行檢驗</button></div>')+'<div class="seg mseg">'+(VET()?[['obs','觀察']]:[]).concat([['track','追蹤'],['visit','回診'],['trend','趨勢'],['grid','檢驗表'],['list','清單']]).map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
+  if(S.mtab==='obs'&&!VET())S.mtab='';const tab=S.mtab||(VET()?'obs':'track');let h=(locked()?'':'<div class="fbar mbar qua'+(SHOT()?' sh':'')+'">'+shotBtn()+'<button class="btn'+(SHOT()?'':' p')+'" data-ps="open">貼報告文字</button><button class="btn" data-mn="lab">＋ 血檢指數</button><button class="btn" data-mn="vet">＋ 看診紀錄</button><button class="btn" data-mn="home">＋ 自行檢驗</button></div>')+'<div class="seg mseg">'+(VET()?[['obs','觀察']]:[]).concat([['track','追蹤'],['visit','回診'],['trend','趨勢'],['grid','檢驗表'],['list','清單']]).map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
   if(tab==='list'&&!locked())h+='<div class="small" style="margin:-2px 0 10px">報告有好幾頁就一頁拍一張，照片會跟著那一次的數字。</div>';
   const mk=(e)=>'<div class="mdb'+(mOpen===e.id?' open':'')+'" data-mid="'+e.id+'">'+medCard(e)+'<div class="mdx">'+(mOpen===e.id?'<div class="fxin">'+medEdit(e)+'</div>':'')+'</div></div>';
   if(tab==='list'){
-  h+='<div class="mcols"><section><div class="sech">看醫生紀錄</div>'+(vets.length?vets.map(mk).join(''):'<div class="small" style="padding:6px 0 10px">還沒有看醫生的紀錄</div>');
+  h+='<div class="mcols"><section><div class="sech">看診紀錄</div>'+(vets.length?vets.map(mk).join(''):'<div class="small" style="padding:6px 0 10px">還沒有看診紀錄</div>');
   h+='</section><section><div class="sech">血檢紀錄</div>'+(labs.length?labs.slice().reverse().map(mk).join(''):'<div class="small" style="padding:6px 0 10px">還沒有血檢紀錄</div>')+'</section><section><div class="sech">自行檢驗紀錄</div>'+(homes.length?homes.map(mk).join(''):'<div class="small" style="padding:6px 0 10px">在家自己驗的，像尿液試紙、量血糖，記在這裡</div>')+'</section></div>';
   }else if(tab==='obs'){h+=obsHtml()}else if(tab==='track'){h+=trackHtml()}else if(tab==='grid'){h+=labGrid(labs)+homeGrid(homes.slice().reverse())}else if(tab==='visit'){h+=visitHtml()}else{const tf=trFrom();h+=condTrend(labs)+trRange(labs);
   if(labs.length===1)h+='<div class="small" style="margin:4px 0 6px">目前只有 '+labs.length+' 次血檢，記到第二次以後就會連成趨勢線。</div>';
   const wpts=S.entries.filter(e=>(!tf||e.date>=tf)&&(e.cat||S.meta.cats[0].id)===S.cat&&((e.type==='weight'&&Number(e.kg))||(e.type==='lab'&&isFinite(parseFloat(e.kg))))).map(e=>({d:e.date,v:parseFloat(e.kg),c:e.type==='lab'?'var(--sun)':'var(--pri)'})).sort((a,b)=>a.d.localeCompare(b.d));
-  const wCard=wpts.length?'<div class="card"><h3>體重<small>kg・<i class="dot" style="background:var(--sun)"></i>看醫生 <i class="dot" style="background:var(--pri)"></i>平常記錄</small></h3>'+trendSvg(wpts,null)+'</div>':'';
+  const wCard=wpts.length?'<div class="card"><h3>體重<small>kg・<i class="dot" style="background:var(--sun)"></i>看診 <i class="dot" style="background:var(--pri)"></i>平常記錄</small></h3>'+trendSvg(wpts,null)+'</div>':'';
   let any=false,wDone=false;
   labRows(labs).forEach(g=>{let c='';g.rows.filter(condLab).forEach(r=>{if(r.m==='kg'){c+=wCard;wDone=true;return}
     const ls=labs.filter(e=>!tf||e.date>=tf).map(e=>({d:e.date,o:r.get(e)})).filter(x=>x.o&&isFinite(parseFloat(x.o.v)));if(!ls.length)return;const last=ls[ls.length-1].o;
-    c+='<div class="card"><h3>'+esc((r.zh?r.zh+' ':'')+r.n)+'<small>'+[esc(last.u||''),last.r?'正常 '+last.r[0]+'–'+last.r[1]:''].filter(Boolean).join('・')+'・最近 <b class="'+(last.f?'hi':'')+'">'+last.v+last.f+'</b></small></h3>'+trendSvg(ls.map(x=>({d:x.d,v:parseFloat(x.o.v)})),last.r)+trDiff(ls)+condRef(r,last)+(VET()&&r.d&&LABNOTE[r.d[0]]?'<div class="small">'+LABNOTE[r.d[0]].replace(/</g,'&lt;')+'</div>':'')+'</div>'});
+    c+='<div class="card"><h3>'+esc((r.zh?r.zh+' ':'')+r.n)+'<small>'+[esc(last.u||''),last.r?'參考 '+last.r[0]+'–'+last.r[1]:''].filter(Boolean).join('・')+'・最近 <b class="'+(last.f?'hi':'')+'">'+last.v+last.f+'</b></small></h3>'+trendSvg(ls.map(x=>({d:x.d,v:parseFloat(x.o.v)})),last.r)+trDiff(ls)+condRef(r,last)+(VET()&&r.d&&LABNOTE[r.d[0]]?'<div class="small">'+LABNOTE[r.d[0]].replace(/</g,'&lt;')+'</div>':'')+'</div>'});
     if(c){any=true;h+='<div class="sech">'+g.g+'</div><div class="cgrid">'+c+'</div>'}});
   if(wCard&&!wDone){any=true;h+='<div class="sech">體重</div><div class="cgrid">'+wCard+'</div>'}
   {const t=homeTrend(tf);if(t){any=true;h+=t}}
@@ -2304,7 +2303,7 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
   const lastOf=(r,k)=>{const o=cols.slice().reverse().map(e=>r.get(e)).find(o=>o&&o[k]);return o?o[k]:''};
   const refOf=r=>lastOf(r,'s')||defRef(r.d);
   const unitOf2=r=>r.m?LABK.find(x=>x[0]===r.m)[2]:lastOf(r,'u');
-  let h='<div class="small" style="margin:0 0 8px">紅色＝高於正常、藍色＝低於正常。左右滑可以看更早的。點日期可以直接修改那一次，點分類可以收合。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">正常範圍</th>'+
+  let h='<div class="small" style="margin:0 0 8px">紅色＝高於參考區間、藍色＝低於參考區間。左右滑可以看更早的。點日期可以直接修改那一次，點分類可以收合。</div><div class="lgw"><table class="lgt"><thead><tr><th class="st">項目</th><th class="rf">參考區間</th>'+
     cols.map(e=>{const d=pd(e.date);return '<th class="dt'+(mOpen===e.id?' on':'')+'"><button data-lgo="'+e.id+'">'+d.getFullYear()+'<b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b></button></th>'}).join('')+'</tr></thead><tbody>';
   const oe=mOpen&&cols.find(e=>e.id===mOpen);if(oe)h+='<tr class="lmx lgx"><td colspan="'+(cols.length+2)+'"><div class="lmw"><div class="mdb open ginl" data-mid="'+esc(oe.id)+'"><div class="mdx"><div class="fxin">'+medEdit(oe)+'</div></div></div></div></td></tr>';
   groups.forEach(g=>{const op=S.gfo&&g.g in S.gfo?S.gfo[g.g]:g.n>0;
@@ -2313,7 +2312,7 @@ function labGrid(labs){if(!labs.length)return '<div class="empty" style="padding
   h+='</tbody></table></div><div class="lnote">'+(VET()?['UPC','TT4']:[]).map(k=>'<div>'+LABNOTE[k].replace(/</g,'&lt;')+'</div>').join('')+'<div>參考區間：單據上有寫就照那張單據，沒寫才用這份清單的。</div></div>';
   const yrs=[...new Set(cols.map(e=>e.date.slice(0,4)))].sort().reverse();const yn=((S.meta.ynote||{})[S.cat])||{};
   h+='<div class="sech">各年度備註</div>'+yrs.map(y=>{const ns=cols.filter(e=>e.date.startsWith(y)&&e.text).slice().reverse();
-    return '<div class="ynote"><div class="yh">'+y+' 年</div><textarea class="inp" rows="2" data-yn="'+y+'" placeholder="這一年要注意的事，例如：肌酸酐偏高，改腎臟處方、每 3 個月回診">'+esc(yn[y]||'')+'</textarea>'+
+    return '<div class="ynote"><div class="yh">'+y+' 年</div><textarea class="inp" rows="2" data-yn="'+y+'" placeholder="這一年發生的事，例如：換了食物、搬家">'+esc(yn[y]||'')+'</textarea>'+
       (ns.length?'<div class="ynl">'+ns.map(e=>'<div><b>'+(+e.date.slice(5,7))+'/'+(+e.date.slice(8))+'</b><span>'+esc(e.text)+'</span></div>').join('')+'</div>':'')+'</div>'}).join('');
   return h}
 function autoTa(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'}
@@ -2396,7 +2395,7 @@ const CONDS={ckd:{n:'腎臟病',f:['b_sq','b_bp'],l:['KG','CREA','SDMA','BUN','P
 const BASEF=[{id:'b_sq',name:'皮下點滴',unit:'ml',type:'num',max:500,rx:/(?:皮下(?:點滴|輸液)?|打水|點滴)[^\d]{0,4}(\d+(?:\.\d+)?)/},
  {id:'b_bp',name:'血壓',unit:'mmHg',type:'num',max:350,hint:'填收縮壓（比較大的那個數字）',rx:/血壓[^\d]{0,4}(\d+(?:\.\d+)?)/},
  {id:'b_glu',name:'血糖',unit:'mg/dL',type:'num',max:900,rx:/血糖[^\d]{0,4}(\d+(?:\.\d+)?)/},
- {id:'b_ins',name:'胰島素',unit:'單位',type:'num',max:20,hint:'照醫生開的記，這裡不會幫你算劑量',rx:/胰島素[^\d]{0,4}(\d+(?:\.\d+)?)/},
+ {id:'b_ins',name:'胰島素',unit:'單位',type:'num',max:20,hint:'記實際打了幾單位，這裡不算劑量',rx:/胰島素[^\d]{0,4}(\d+(?:\.\d+)?)/},
  {id:'b_rr',name:'睡著時呼吸',unit:'次/分',type:'num',max:200,hint:'睡著時數 30 秒，再乘以 2。胸口一起一伏算一次',rx:/呼吸[^\d]{0,6}(\d+(?:\.\d+)?)/}];
 function cfOf(id){return BASEF.find(x=>x.id===id)||(S.meta.cf||[]).find(x=>x.id===id)||null}
 function conds(c){return ((c||curCat()).conds||[])}
@@ -2438,19 +2437,11 @@ function condLab(r){if(!S.tcond||!CONDS[S.tcond])return true;return CONDS[S.tcon
 /* 腎貓的血磷目標：醫生說過第幾期才套用（2026 指引表 3，mg/dL） */
 const PHT={2:[2.5,4.5],3:[2.5,5],4:[2.5,6]};
 function phTarget(){const c=curCat();return VET()&&hasC('ckd',c)&&PHT[c.stage]?PHT[c.stage]:null}
-function condRef(r,last){if(!VET()||!r.d||r.d[0]!=='PHOS'||!hasC('ckd'))return '';const t=phTarget();return '<div class="small">'+(t?'醫生說第 '+curCat().stage+' 期，指引的目標是 '+t.join('–')+' mg/dL，比驗單上的正常範圍嚴。':'腎貓的目標會比驗單上的正常範圍嚴，看第幾期。醫生說過的話，到設定填上期別。')+'（'+OBSRC.ckd[0]+'）</div>'}
+function condRef(r,last){if(!VET()||!r.d||r.d[0]!=='PHOS'||!hasC('ckd'))return '';}
 
 /* ---------- 健康觀察：固定規則，不靠 AI、不下診斷。每條都附「從哪些記錄看的」和參考資料 ----------
-   lv：r＝先問醫生、y＝多留意、g＝目前穩定 */
-const OBSRC={msd:['MSD 獸醫手冊：貓的泌尿急症','https://www.msdvetmanual.com/cat-owners/kidney-and-urinary-tract-disorders-of-cats/urinary-emergencies-in-cats'],
- ckd:['國際貓醫學會（iCatCare）貓慢性腎病指引，2026','https://pmc.ncbi.nlm.nih.gov/articles/PMC13554608/'],ckdo:['iCatCare 給飼主的腎病手冊','https://icatcare.org/resources/cat-carer-guide-managing-chronic-kidney-disease-in-cats.pdf'],
- dm:['iCatCare 貓糖尿病指引，2025','https://pmc.ncbi.nlm.nih.gov/articles/PMC12612538/'],low:['美國紅十字會：貓低血糖','https://www.redcross.org/take-a-class/resources/learn-pet-first-aid/cat/hypoglycemia-blood-sugar-emergencies'],
- heart:['心臟病教育團體（CEG）：貓肥厚型心肌病','https://cardiaceducationgroup.org/wp-content/uploads/2024/06/CEG-Brochure-HCM.pdf'],ate:['VCA：貓主動脈血栓','https://vcahospitals.com/know-your-pet/aortic-thromboembolism-in-cats'],
- eye:['VCA：貓視網膜剝離','https://vcahospitals.com/know-your-pet/retinal-detachment-in-cats'],er:['VCA：貓的緊急狀況','https://vcahospitals.com/know-your-pet/emergencies-in-cats'],lily:['PDSA：貓百合中毒','https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/conditions/lily-poisoning-in-cats'],
- water:['康乃爾大學貓健康中心：喝水','https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/hydration'],
- eat:['康乃爾大學貓健康中心：不吃東西','https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/anorexia'],
- poo:['VCA：貓便秘','https://vcahospitals.com/know-your-pet/constipation-in-cats'],vomit:['PDSA：貓嘔吐','https://www.pdsa.org.uk/pet-help-and-advice/pet-health-hub/symptoms/vomiting-in-cats'],
- wt:['VCA：貓體重下降','https://vcahospitals.com/know-your-pet/abnormal-weight-loss-in-cats'],drink:['Vet Specialists：喝水變多','https://vetspecialists.co.uk/fact-sheets-post/polydipsia-in-dogs-and-cats-increased-drinking-fact-sheet/']};
+   lv：r、y、g＝目前穩定 */
+
 const mdS=d=>(d.slice(0,4)!==ymd(new Date()).slice(0,4)?d.slice(0,4)+'/':'')+(+d.slice(5,7))+'/'+(+d.slice(8)),dGap=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const oCut=(s,n)=>s.length>n?s.slice(0,n)+'…':s;
 function labNum(e,code){const m=LABMAIN[code];if(m){const v=parseFloat(e[m]);return isFinite(v)?v:null}const k=Object.keys(e.ext||{}).find(k=>(labCode(k)||{}).id===code);if(!k)return null;const v=parseFloat(e.ext[k].v);return isFinite(v)?v:null}
@@ -2458,87 +2449,9 @@ function labHi(e,code){const m=LABMAIN[code];if(m)return labFlag(e,m);const k=Ob
 function weights(){return S.entries.filter(e=>catOfE(e)===S.cat&&!e.del&&(e.type==='weight'||e.type==='lab')&&parseFloat(e.kg)).map(e=>[e.date,Math.round(parseFloat(e.kg)*100)/100]).sort((a,b)=>b[0].localeCompare(a[0]))}
 let obsMemo=null;
 function healthObs(){if(!VET())return [];const key=S.cat+'|'+ymd(new Date())+'|'+S.entries.length+'|'+S.entries.reduce((a,e)=>Math.max(a,e.upd||0),0)+'|'+S.metaUpd+'|'+S.foods.reduce((a,f)=>Math.max(a,f.upd||0),0);if(obsMemo&&obsMemo[0]===key)return obsMemo[1];const r=healthObs0();obsMemo=[key,r];return r}
-function healthObs0(){const T=ymd(new Date()),O=[],add=(lv,t,d,todo,basis,src,ask)=>O.push({lv,t,d,todo,basis,src,ask}),c=curCat();
-  const DS=[];for(let i=0;i<15;i++){const d=addD(T,-i);DS.push([d,dayStats(d),i])}
-  const L=medList(),labs=L.filter(e=>e.type==='lab'),vets=L.filter(e=>e.type==='vet'),ckd=hasC('ckd',c),dm=hasC('dm',c);
-  const abn=(n,k)=>DS.filter(x=>x[2]<k&&x[1].abn.some(e=>(e.items||[]).includes(n))).map(x=>x[0]),v7=abn('嘔吐',7),v3=abn('嘔吐',3),rj=abn('拒食',2),weak=abn('沒精神',2);
-  const cfs=(id,k)=>cfSeries(id,addD(T,-k)).filter(e=>isFinite(parseFloat(e.v)));
-  /* 尿尿 */
-  const pee=DS.filter(x=>x[1].ust&&x[1].ust.amt&&x[2]<=9),few=[];for(const x of pee){if(few.length&&dGap(x[0],few[few.length-1])>2)break;if(x[1].ust.amt==='少'||x[1].ust.amt===NONE)few.push(x[0]);else break}if(few.length&&dGap(few[0],T)>3)few.length=0;
-  const ux=DS.filter(x=>x[2]<3&&x[1].ust&&x[1].ust.px&&x[1].ust.px.some(p=>/尿不|一直跑|血/.test(p))),none=pee[0]&&pee[0][2]<=1&&pee[0][1].ust.amt===NONE&&pee[0][1].ust.bad;
-  const EM='一直跑砂盆、用力卻尿不出來，或整天沒尿，請直接去急診。';
-  if(none||ux.length)add('r',none?'整天沒看到尿尿':'尿尿有異常：'+[...new Set(ux.flatMap(x=>x[1].ust.px))].join('、'),'尿道塞住可能很快變嚴重，公貓更要小心。','現在就打給醫院。'+EM,[none?mdS(pee[0][0])+' 尿尿記「沒有」':ux.map(x=>mdS(x[0])+' '+x[1].ust.px.join('、')).join('；')],['msd'],'是不是尿道或輸尿管塞住？需要馬上過去嗎？');
-  else if(few.length>=3)add(ckd?'r':'y','尿尿最近 '+few.length+' 天偏少',ckd?'牠有腎臟病，尿變少要先問。':'可能是水喝得少，也可能是泌尿或腎臟的問題。',(ckd?'今天先打給醫生問。':'多給水，再看一兩天，還是少就問醫生。')+EM,[few.slice().reverse().map(mdS).join('、')+' 尿尿都記「少」'],['msd'],'尿變少，需不需要提早驗血、驗尿？');
-  /* 嘔吐、不吃 */
-  if(v3.length>=2)add('r','三天內吐了 '+v3.length+' 天','吐超過一次，就建議先問醫生。','今天打給醫生。喝不下水、留不住食物，直接過去。',[v3.slice().reverse().map(mdS).join('、')+' 記到嘔吐'],['vomit'],'連續嘔吐，需要檢查什麼？');
-  else if(v7.length)add('y','最近吐過',v7.length+' 天有嘔吐。','再吐一次就先問醫生，順便拍下吐的東西、記下時間。',[v7.slice().reverse().map(mdS).join('、')+' 記到嘔吐'],['vomit'],'最近有嘔吐，要不要換藥或檢查？');
-  const ate=DS.filter(x=>x[2]>0&&x[2]<=8&&x[1].kcal>0);
-  if(rj.length)add('r','不肯吃東西',(dm?'糖尿病的貓不吃、沒精神，要當成急的。':'')+'貓只要 24 小時不吃，就可能傷身體。','今天聯絡醫生。'+(dm?'胰島素要不要打，先問過再決定。':''),[rj.map(mdS).join('、')+' 記到拒食'],dm?['eat','dm']:['eat'],'不肯吃，需要過去檢查嗎？');
-  else if(ate.length>=3&&ate[0][2]<=2){const last=ate[0][1].kcal,av=ate.slice(1).reduce((s,x)=>s+x[1].kcal,0)/(ate.length-1),dn=ate[1][1].kcal<ate[2][1].kcal&&last<ate[1][1].kcal,b=ate.slice(0,5).reverse().map(x=>mdS(x[0])+'：'+Math.round(x[1].kcal)+' kcal'+(x[1].target?'（'+Math.round(x[1].pct)+'%）':''));
-    if(last<av*.6||(dn&&last<ate[2][1].kcal*.7))add('y','吃得比前幾天少','最近三天 '+ate.slice(0,3).reverse().map(x=>Math.round(x[1].kcal)).join(' → ')+' kcal。','今天多看一下牠有沒有吃。整天都不吃，就聯絡醫生。',b,['eat'],'食量變少，要不要用促進食慾的藥？');
-    else if(ate.slice(0,4).every(x=>Math.abs(x[1].kcal-av)<=av*.35))add('g','食量差不多','最近 '+ate.length+' 天平均 '+Math.round((av*(ate.length-1)+last)/ate.length)+' kcal。','',b,[])}
-  ateObs(add);
-  if(dm&&!rj.length&&weak.length)add('r','糖尿病，而且沒精神','不舒服的時候要排除酮酸中毒，血糖正常也可能發生。','今天聯絡醫生。',[weak.map(mdS).join('、')+' 記到沒精神'],['dm'],'需要驗酮體嗎？');
-  /* 體重 */
-  const W=weights(),kg=W[0]&&W[0][1];
-  if(W.length>1){const P=W.slice(1).filter(x=>dGap(x[0],W[0][0])<=200);if(P.length&&dGap(W[0][0],T)<=200){const mx=P.reduce((a,b)=>b[1]>a[1]?b:a),mn=P.reduce((a,b)=>b[1]<a[1]?b:a),dl=(mx[1]-kg)/mx[1]*100,up=(kg-mn[1])/mn[1]*100,b=W.slice(0,6).reverse().map(x=>mdS(x[0])+'：'+x[1]+' kg');
-    if(dl>=5)add(dl>=10?'r':'y','體重少了 '+Math.round(dl)+'%',mdS(mx[0])+' '+mx[1]+' kg → '+mdS(W[0][0])+' '+kg+' kg。',dl>=10?'少 10% 以上算明顯變瘦，請聯絡醫生。':'每週量一次，再往下掉就問醫生。',b,ckd?['wt','ckd']:['wt'],'體重一直掉，要查什麼？');
-    else if(up>=10)add('y','體重多了 '+Math.round(up)+'%',mdS(mn[0])+' '+mn[1]+' kg → '+mdS(W[0][0])+' '+kg+' kg。','回診時問醫生理想體重是多少。',b,[],'理想體重和每天熱量應該是多少？');
-    else add('g','體重變化不大',mdS(W[0][0])+' '+kg+' kg，半年內 '+Math.min(mn[1],kg)+'–'+Math.max(mx[1],kg)+' kg。','',b,[])}}
-  /* 喝水 */
-  const wd=DS.filter(x=>x[2]>0&&x[2]<=7&&x[1].kcal>0&&x[1].water>0);
-  const naL=labs[0]&&labs[0].ext&&Object.entries(labs[0].ext).find(([k,o])=>/^NA$/i.test(k)&&extFlag(k,o)==='↑'),nab=naL?[mdS(labs[0].date)+' 血檢：鈉 '+naL[1].v+'↑']:[];
-  // 喝的水和食物水分分開看，不加在一起
-  if(wd.length>=2){const W=wd.map(x=>x[1].water),M=wd.map(x=>x[1].moist),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,av=mean(W),fm=mean(M),tg=wd[0][1].wtarget,dk=kg?av/kg:0,b=wd.slice(0,5).reverse().map(x=>mdS(x[0])+'：喝 '+fmt(x[1].water)+' ml'+(x[1].moist?'；食物水分 '+Math.round(x[1].moist)+' g':''));
-    const r3=wd.length>=6?mean(W.slice(0,3)):0,old=wd.length>=6?mean(W.slice(3)):0,say='平均一天喝 '+Math.round(av)+' ml'+(tg?'，目標 '+tg+' ml':'')+'。',ask='貓一天需要的水，醫生通常連食物裡的一起看，所以喝的和食物水分兩個數字都可以拿給醫生看。',q=(nab.length?'水喝得少，上次血檢鈉也偏高，兩件事有關嗎？':'一天要喝多少水才夠？')+'需不需要打皮下點滴？';
-    if(dk>100)add('y','喝水特別多','平均每公斤喝 '+Math.round(dk)+' ml。','每公斤超過 100 ml 就算喝太多，請問醫生。',b,['drink'],'喝水變多，要不要驗血驗尿？');
-    else if(old&&r3<old*.6)add('y','喝水比前幾天少','最近三次平均 '+Math.round(r3)+' ml，之前平均 '+Math.round(old)+' ml。','多放幾個水碗。如果只是沒全部記到，就不用擔心。',b.concat(ask,nab),['water'],q);
-    else if(tg&&av<tg*.5)add('y','喝水離目標還很多',say,'多放幾個水碗。如果只是沒全部記到，就不用擔心。目標要抓多少，可以問醫生。',b.concat(ask,nab),['water'],q);
-    else add('g','喝水還可以',say,'',b,['water'])}
-  /* 便便 */
-  const pn=[];for(const x of DS.filter(x=>x[1].pst&&x[1].pst.amt)){if(x[1].pst.amt===NONE)pn.push(x[0]);else break}const has=(p,k)=>DS.filter(x=>x[2]<k&&x[1].pst&&x[1].pst.px&&x[1].pst.px.includes(p)),pb=has('有血',4),pl=has('拉肚子',4);
-  if(pb.length)add('r','便便有血','','今天拍照給醫生看。',[pb.map(x=>mdS(x[0])).join('、')+' 便便記到有血'],['er'],'便便有血，要帶檢體過去嗎？');
-  if(pn.length>=2)add(pn.length>=3?'r':'y','便便連續 '+pn.length+' 天沒有','兩到三天沒便便，就建議聯絡醫生。'+(ckd?'腎貓便秘也可能是脫水或鉀太低。':''),pn.length>=3?'今天聯絡醫生，用藥也先問過。':'明天還沒有，就聯絡醫生。',[pn.slice().reverse().map(mdS).join('、')+' 便便記「沒有」'],ckd?['poo','ckd']:['poo'],'幾天沒便便，需要處理嗎？');
-  if(pl.length>=2)add('y','拉肚子 '+pl.length+' 天','','多補水，再拉就問醫生。',[pl.slice().reverse().map(x=>mdS(x[0])).join('、')+' 記到拉肚子'],['er'],'拉肚子要不要驗便便？');
-  /* 其他異常 */
-  const ot={};DS.filter(x=>x[2]<7).forEach(x=>x[1].abn.forEach(e=>(e.items||[]).forEach(n=>{if(!/^(嘔吐|拒食)$/.test(n)&&!(dm&&n==='沒精神'))(ot[n]=ot[n]||new Set()).add(x[0]+(e.text?'｜'+e.text:''))})));
-  Object.keys(ot).forEach(n=>{const days=[...ot[n]].reverse();add('y','這週有'+n,'最近七天有 '+days.length+' 筆。','可以先錄影，回診給醫生看。',days.map(v=>{const [d,x]=v.split('｜');return mdS(d)+' '+n+(x?'：'+x:'')}),[],n+'，需要檢查嗎？')});
-  /* 呼吸 */
-  const rr=cfs('b_rr',7);if(rr.length){const v=parseFloat(rr[rr.length-1].v),b=rr.slice(-6).map(e=>mdS(e.date)+'：'+e.v+' 次');
-    if(v>40)add('r','睡著時呼吸 '+v+' 次','超過 40 次，要請醫生檢查。','再數一次。還是超過就聯絡醫院；張口呼吸直接去急診。',b,['heart','er'],'睡著時呼吸變快，是不是肺積水？');
-    else if(v>=30)add('y','睡著時呼吸 '+v+' 次','30 次以下算正常。30 到 40 之間要怎麼處理，請醫生訂。','隔幾個小時、睡熟時再數一次。',b,['heart'],'呼吸超過幾次要打給你們？');else add('g','睡著時呼吸正常','最近一次 '+v+' 次。','',b,['heart'])}
-  /* 血糖、血壓 */
-  const gl=cfs('b_glu',3);if(gl.length){const x=gl[gl.length-1],v=parseFloat(x.v),b=gl.slice(-6).map(e=>mdS(e.date)+' '+(e.time||'')+'：'+e.v+' mg/dL');
-    if(v<=65)add('r','血糖偏低：'+v,'控制得很好的貓偶爾也會這麼低，但要先看牠的樣子。','走路不穩、抽搐、叫不醒：先在牙齦抹玉米糖漿或糖水，馬上去醫院，帶著胰島素。看起來正常：現在就打給醫生，下一針先不要自己決定。',b,['low','dm'],'血糖低，胰島素劑量要調嗎？')}
-  const bp=cfs('b_bp',120);if(bp.length){const x=bp[bp.length-1],v=parseFloat(x.v),b=bp.slice(-5).map(e=>mdS(e.date)+'：'+e.v+' mmHg');
-    if(v>=180)add('r','血壓 '+v,'180 以上屬於嚴重高血壓，會傷眼睛、腦和腎。','今天聯絡醫生。突然看不見、撞到東西，直接去急診。',b,['ckd','eye'],'血壓這麼高，要開始用藥或調藥嗎？');
-    else if(v>=160)add('y','血壓 '+v,'160 到 179 屬於高血壓。緊張也會讓血壓變高。','問醫生要不要再量一次確認。',b,['ckd'],'血壓偏高，要多久後再量？')}
-  /* 處方食 */
-  if(ckd&&S.foods.some(f=>f.rx)){const D=DS.filter(x=>x[2]>0&&x[2]<=7&&x[1].kcal>0);if(D.length>=3){const p=D.reduce((s,x)=>s+x[1].rxK,0)/D.reduce((s,x)=>s+x[1].kcal,0)*100,b=D.slice(0,7).reverse().map(x=>mdS(x[0])+'：'+Math.round(x[1].rxK/x[1].kcal*100)+'%');
-    if(p>=50)add('g','處方食大約吃到 '+Math.round(p)+'%','吃到一半以上就有幫助。','',b,['ckd']);else add('y','處方食大約吃到 '+Math.round(p)+'%','吃到一半以上就有幫助，不用全部換。','用一到兩週以上慢慢加，原本的食物一起放著。先顧好有吃，不肯吃就問醫生別的牌子。',b,['ckd','ckdo'],'處方食不太吃，可以怎麼搭配？')}}
-  /* 腎指數 */
-  const S2=code=>labs.map(e=>[e.date,labNum(e,code),e]).filter(x=>x[1]!=null),crea=S2('CREA'),sdma=S2('SDMA'),ph=S2('PHOS'),upc=S2('UPC'),kk=S2('K'),ca=S2('CA'),ser=a=>a.slice(0,6).reverse().map(x=>mdS(x[0])+' '+x[1]).join(' → ');const said=new Set();
-  if(crea.length){const [d0,c0]=crea[0],pr=crea[1],s0=sdma[0],up=pr?(c0-pr[1])/pr[1]*100:0,b=['肌酸酐：'+ser(crea)].concat(sdma.length?['SDMA：'+ser(sdma)]:[]);
-    if(up>=25){add('y','肌酸酐比上次高 '+Math.round(up)+'%',pr[1]+' → '+c0+'。脫水、吃藥也會影響，一次不能下結論。','問醫生要不要提早重驗。',b,['ckd'],'腎指數上升，要多久後重驗？');said.add('CREA')}
-    else if(labFlag(crea[0][2],'crea')==='↑'||(s0&&labFlag(s0[2],'sdma')==='↑')){add(ckd?'g':'y',ckd?'腎指數和上次差不多':'腎指數偏高','肌酸酐 '+c0+(s0?'、SDMA '+s0[1]:'')+'（'+mdS(d0)+'）。'+(ckd&&pr?'和上次比變化在兩成五以內。':''),ckd?'':'要牠狀況穩定、沒有脫水，至少兩次結果一致，醫生才能說是第幾期。',b,['ckd'],ckd?'':'腎指數偏高，需要再驗一次、驗尿嗎？');said.add('CREA');said.add('SDMA');if(ckd)said.add('BUN')}
-    else add('g','上次驗血，腎指數在正常範圍','肌酸酐 '+c0+(s0?'、SDMA '+s0[1]:'')+'（'+mdS(d0)+'）。','',b,[])}
-  const pt=phTarget();if(ph.length&&pt){const v=ph[0][1];if(v>pt[1]){add('y','血磷 '+v+'，高過目標','第 '+c.stage+' 期的目標是 '+pt.join('–')+' mg/dL。','飲食和降磷藥怎麼調，問醫生。降磷藥要拌進每一餐才有用。',['血磷：'+ser(ph)],['ckd'],'血磷高過目標，飲食或降磷藥要調嗎？');said.add('PHOS')}else{add('g','血磷在目標內','最近 '+v+'，目標 '+pt.join('–')+' mg/dL。','',['血磷：'+ser(ph)],['ckd']);said.add('PHOS')}}
-  if(upc.length&&upc[0][1]>.4&&ckd){add('y','尿蛋白（UPC）'+upc[0][1],'0.4 以上算有蛋白尿。','問醫生要不要再驗一次、要不要用藥。',['UPC：'+ser(upc)],['ckd'],'尿蛋白偏高，需要用藥嗎？');said.add('UPC')}
-  if(ca.length&&labHi(ca[0][2],'CA')==='↑'&&ckd){add('y','血鈣偏高：'+ca[0][1],'大約兩成腎貓確診時游離鈣就偏高。','含鈣的保健品和降磷藥，先問過醫生再給。',['血鈣：'+ser(ca)],['ckd'],'血鈣偏高，要驗游離鈣嗎？降磷藥要換嗎？');said.add('CA')}
-  if(kk.length&&labHi(kk[0][2],'K')==='↓'){add('y','血鉀偏低：'+kk[0][1],'鉀太低會沒力氣、頭抬不起來、便秘。','問醫生要不要補鉀，不要自己買來補。',['血鉀：'+ser(kk)],['ckd'],'血鉀偏低，要補鉀嗎？');said.add('K')}
-  if(labs[0]){const e=labs[0],F=LABK.filter(x=>x[0]!=='kg'&&labFlag(e,x[0])&&!said.has(x[0].toUpperCase())).map(x=>x[1]+' '+e[x[0]]+labFlag(e,x[0])).concat(labExt(e).filter(([k,o])=>extFlag(k,o)&&!said.has((labCode(k)||{}).id)).map(([k,o])=>{const q=labCode(k),z=q&&LABDEF[q.id]&&LABDEF[q.id][1];return (z?z+' ':'')+k+' '+o.v+extFlag(k,o)}));
-    if(F.length)add('y','上次血檢'+(said.size?'另外':'')+'有 '+F.length+' 項超出範圍',F.slice(0,3).join('、')+(F.length>3?' 等':'')+'。','單一項超出不一定有問題，回診時問醫生。',[mdS(e.date)+' '+(e.clinic||'')].concat(F),[],F.slice(0,3).join('、')+'，需要重驗嗎？');
-    const gp=dGap(e.date,T);if(!c.next&&conds(c).length&&gp>=90)add('y','離上次驗血 '+gp+' 天了','多久驗一次，照醫生說的。','醫生沒說過的話，打電話問一下，再把回診日填進設定。',['上次血檢：'+mdS(e.date)],[],'多久要驗一次血？')}
-  /* 回診日 */
-  if(c.next){const g=dGap(T,c.next);if(g<0&&!vets.some(e=>e.date>=c.next)&&!labs.some(e=>e.date>=c.next))add('y','回診日 '+mdS(c.next)+' 過了','還沒有那天之後的看診或血檢記錄。','看過了就補記，還沒看就約一下。',['設定裡填的回診日：'+mdS(c.next)],[],'');else if(g>=0&&g<=7)add('y',g?'再 '+g+' 天回診':'今天回診','','先看一下「回診」那一頁，把想問的補上去。',['設定裡填的回診日：'+mdS(c.next)],[],'')}
-  const od={r:0,y:1,g:2};return O.map((x,i)=>[x,i]).sort((a,b)=>od[a[0].lv]-od[b[0].lv]||a[1]-b[1]).map(x=>x[0])}
-function srcLinks(L){return (L||[]).map(k=>'<a href="'+OBSRC[k][1]+'" target="_blank" rel="noopener">'+esc(OBSRC[k][0])+'</a>').join('')}
-function obsHtml(){const O=healthObs(),n=k=>O.filter(x=>x.lv===k).length;if(!O.length)return '<div class="empty" style="padding:22px 0">記錄還不夠多<br>記幾天飲食、喝水和便便尿尿，這裡就會開始幫你看</div>'+erLink()+obsVets();
-  const IC={r:'<path d="M12 3.500L2.500 20h19z"/><path d="M12 10v4.500M12 17.200v.1"/>',y:'<circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.200v.1"/>',g:'<circle cx="12" cy="12" r="9"/><path d="M8 12.300l2.700 2.700L16 9.500"/>'};
-  const card=x=>'<div class="ob '+x.lv+'"><button class="obh" data-ob="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[x.lv]+'</svg><span><b>'+esc(x.t)+'</b>'+(x.d?'<em>'+esc(x.d)+'</em>':'')+(x.todo?'<strong>'+esc(x.todo)+'</strong>':'')+'</span><i class="obx">›</i></button><div class="obd" hidden><div class="obdi"><h4>從這些記錄看的</h4><ul>'+x.basis.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>'+(x.src.length?'<h4>參考資料</h4>'+srcLinks(x.src):'')+'</div></div></div>';
-  return '<div class="obt '+(n('r')?'r':n('y')?'y':'g')+'"><b>'+(n('r')?n('r')+' 件先問醫生':n('y')?n('y')+' 件多留意':'目前都還好')+'</b><span>'+(n('r')&&n('y')?'另外 '+n('y')+' 件多留意。':'')+'點一項可以看依據。</span></div>'+
-   [['r','先問醫生'],['y','多留意'],['g','目前穩定']].map(([k,t])=>n(k)?'<div class="sech">'+t+'</div>'+O.filter(x=>x.lv===k).map(card).join(''):'').join('')+erLink()+obsVets()+'<div class="small obn">這是照固定規則從記錄看出的提醒，不是診斷。沒記到的事這裡看不出來，牠看起來不對勁就先問醫生。</div>'}
-function erLink(){return !VET()?'':'<button class="erl" data-er="1">'+GI.warn+'<span><b>什麼狀況要馬上就醫</b><i>先看一次，也先把醫院電話填好</i></span>'+CHEV+'</button>'}
+
+
+function erLink(){return !VET()?'':''}
 document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;const tc=T.closest('[data-tc]');if(tc){S.tcond=tc.dataset.tc;renderMed();return}if(T.closest('[data-er]'))goMore('er')});
 
 /* ================= 吃了幾成、牠肯吃什麼 =================
@@ -2560,11 +2473,7 @@ function likesHtml(){const L=likes();if(!L.length)return '';const c=k=>L.filter(
   const row=m=>'<li><div><b>'+esc(m.n)+'</b><span>'+(m.r?'最近 '+Math.min(m.r,10)+' 次'+(m.avg>=.95?'幾乎都吃光':'平均吃 '+Math.round(m.avg*10)+' 成'):'吃過 '+m.days.size+' 天，還沒記吃幾成')+'・'+mdS(m.last)+(m.f&&m.f.off?'・停用':'')+'</span>'+(m.low>=3?'<em>最近 '+m.low+' 次都吃不到一半</em>':'')+'</div><i>'+(m.ph!=null?'磷 <b>'+m.ph+'</b> mg<br>每 100 kcal':'磷<br>還沒填')+'</i></li>';
   return obRow('v lk',GI.bowl+'<span><b>牠肯吃什麼</b><em>'+(sum||'記食物時順便選吃了多少，這裡就會慢慢累積')+'</em></span>',G.map(([k,n])=>'<h4>'+n+'</h4><ul class="lks">'+c(k).map(row).join('')+'</ul>').join('')+'<p class="small">看最近半年。平均 7 成半以上算肯吃，4 成以下算不太吃，至少記 2 次才會分。</p>')}
 /* 健康觀察的一條規則：連著吃得少（VET 開著才會用到） */
-function ateObs(add){const T=ymd(new Date()),D=[];for(let i=0;i<5;i++){const d=addD(T,-i),F=dayList(d).filter(e=>e.type==='food');if(!F.some(e=>e.ate!=null))continue;const p=F.reduce((s,e)=>s+(Number(e.put!=null?e.put:e.g)||0),0),g=F.reduce((s,e)=>s+(Number(e.g)||0),0);if(p>0)D.push({d,p,g,r:g/p,i})}
-  const line=x=>mdS(x.d)+'：放 '+fmt(x.p)+' g，吃 '+fmt(x.g)+' g',run=[];for(const x of D){if(x.r>.5||(run.length&&dGap(x.d,run[run.length-1].d)!==1))break;run.push(x)}
-  if(run.length&&run[0].i<=1){if(run.filter(x=>x.g===0).length>=2)add('r','連兩天都沒吃','貓一整天沒吃，就可能很嚴重。','現在就聯絡醫生。',run.slice().reverse().map(line),['eat'],'兩天沒吃東西，需要馬上過去嗎？');
-    else if(run.length>=2)add('y','連續 '+run.length+' 天吃不到一半','放的食物剩很多。','先問醫生。整天都不吃，就當天聯絡醫院。',run.slice().reverse().map(line),['eat'],'這幾天放的食物都吃不到一半，要不要檢查或用促進食慾的藥？')}
-  const W=likes().filter(m=>m.low>=3&&dGap(m.last,T)<=14).slice(0,3);if(W.length)add('y',W.map(m=>'「'+oCut(m.n,16)+'」').join('、')+'越來越不吃','最近至少 3 次都吃不到一半。','如果是醫生開的處方飼料，先問醫生能不能換口味或換別款，不要自己停。',W.map(m=>m.n+'：'+m.L.slice(0,m.low).slice(0,4).reverse().map(x=>mdS(x[0].slice(0,10))+' '+ateTxt(x[1])).join('、')),['eat'],'牠不太肯吃'+W.map(m=>oCut(m.n,16)).join('、')+'，有沒有其他可以換的？')}
+
 
 /* ================= 追蹤：每一種狀況，把記過的整理在一起 =================
    只列記錄裡有的數字和文字，不說好壞、不下診斷，所以不受 VET 開關影響 */
@@ -2622,7 +2531,7 @@ function mealGoal(d,cat){const id=cat||S.cat;return mealsOf(S.meta.cats.find(x=>
 function mealDay(d,cat){const M=[];dayList(d,cat).forEach(e=>{if(e.type!=='food'||e.kind==='點心'||e.ate===0||!(Number(e.g)>0)||!/^\d\d:\d\d/.test(e.time||''))return;const m=mMin(e.time),l=M[M.length-1];
   if(l&&m-l.m<=MGAP)l.kcal+=e.g*ekpg(e);else M.push({m,at:e.time.slice(0,5),kcal:e.g*ekpg(e)})});return M}
 function mealTile(d){const today=ymd(new Date()),G=mealGoal(d);if(d>today)return '';const M=mealDay(d),k=M.length,n=G.length;if(d!==today&&!k)return '';if(!n&&!k&&!canSet())return '';
-  const N=new Date(),nx=d===today?G.find(t=>mMin(t)>N.getHours()*60+N.getMinutes()):'',say=!n?'':k>=n?'達成了':'還差 '+(n-k)+' 餐'+(nx?'・下一餐大約 '+nx:''),c=Math.max(n,k);
+  const N=new Date(),nx=d===today?G.find(t=>mMin(t)>N.getHours()*60+N.getMinutes()):'',say=!n?'':k>=n?'達成了':nx?'下一餐大約 '+nx:'',c=Math.max(n,k);
   return '<div class="tile meals'+(n&&k>=n?' full':'')+'"><div class="t">'+GI.bowl+(d===today?'今天':'')+'吃了幾餐</div><div class="mh"><div class="v">'+k+' <small>'+(n?'/ 目標 '+n+' 餐':'餐')+'</small></div>'+(n?'<span>'+say+'</span>':canSet()?'<button class="lnk" data-mset="1">設定一天幾餐</button>':'')+'</div>'+
     (c?'<div class="ms" style="--n:'+(c>5?Math.ceil(c/2):c)+'">'+Array.from({length:c},(_,i)=>'<div class="'+(M[i]?'ok':'')+'"><i></i><b>第 '+(i+1)+' 餐</b><em>'+(M[i]?M[i].at:'還沒')+'</em></div>').join('')+'</div>':'')+'</div>'}
 function mealDots(d){const n=mealGoal(d).length;if(!n||d>ymd(new Date()))return '';const k=mealDay(d).length;return '<u class="md">'+Array.from({length:n},(_,i)=>'<s'+(i<k?' class="ok"':'')+'></s>').join('')+'</u>'}
@@ -2680,7 +2589,7 @@ function careData(){const T=ymd(new Date()),D=[];for(let i=1;i<=14;i++){const d=
   /* 一：吃和腸胃 */
   o.eat=[[!few&&tg&&k7>=tg*.9&&1,'吃得夠',few||(tg?'平均一天 '+Math.round(k7)+' kcal，是目標的 '+Math.round(k7/tg*100)+'%':'還沒設熱量目標'),'每天吃到目標的九成以上'],
     [!few&&!rj.length&&1,'吃得下',rj.length?rj.map(mdS).join('、')+' 記到拒食':few||('沒有記到拒食'+(mg?'，七天裡 '+ty+' 天有吃滿餐數':'')),'連續七天沒有拒食',1],
-    [!vd.length&&!few&&1,'沒有吐',vd.length?vd.map(mdS).join('、')+(vo.length?' 有嘔吐':' 看醫生時提到嘔吐'):few||'兩週內沒有記到嘔吐','連續兩週沒有吐',1],
+    [!vd.length&&!few&&1,'沒有吐',vd.length?vd.map(mdS).join('、')+(vo.length?' 有嘔吐':' 看診時提到嘔吐'):few||'兩週內沒有記到嘔吐','連續兩週沒有吐',1],
     [w0&&wd<=30&&wl<5&&1,'體重穩定',w0?mdS(w0[0])+' '+w0[1]+' kg'+(wl>=5&&VET()?'，比之前少 '+Math.round(wl)+'%':wd>30?'，已經 '+wd+' 天沒量':''):'還沒量過','一個月內量過，沒有少超過 5%',1]];
   const eatOk=o.eat.every(x=>x[0]),hid=x=>x[4]&&!VET();
   /* 二：腎臟飲食 */
@@ -2711,9 +2620,9 @@ function careData(){const T=ymd(new Date()),D=[];for(let i=1;i<=14;i++){const d=
   Object.keys(o).forEach(k=>{if(CARE[k])o[k].forEach(x=>{if(hid(x)){x[0]=null;x[3]=''}})});return o}
 const cOpen=new Set();
 const CKI=ok=>'<i class="crki'+(ok?' ok':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+(ok?'<path d="M5 12.500l4.500 4.500L19 7.500"/>':'')+'</svg></i>';
-function careSum(R){const Y=R.filter(x=>x[0]!==null),no=Y.filter(x=>!x[0]);return !Y.length?'點開看最近的記錄':no.length?'做到 '+(Y.length-no.length)+' / '+Y.length+'，還差：'+no.map(x=>x[1]).join('、'):'都做到了'}
+function careSum(R){const Y=R.filter(x=>x[0]!==null),no=Y.filter(x=>!x[0]);return !Y.length?'點開看最近的記錄':no.length?Y.length>no.length?'做到 '+(Y.length-no.length)+' 項，點開看最近的記錄':'點開看最近的記錄':'都做到了'}
 function careBody(k,o,i,n){const c=curCat();let h='<p class="cwhy">'+esc(CARE[k][1](c.name))+'</p><ul class="crck">'+o[k].map(x=>'<li>'+(x[0]===null?'<i class="crki na"></i>':CKI(x[0]))+'<div><b>'+esc(x[1])+'</b><span>'+esc(x[2])+'</span>'+(x[3]?'<em>做到的標準：'+esc(x[3])+'</em>':'')+'</div></li>').join('')+'</ul>';
-  if(k==='ckd'&&o.foods.length)h+='<h4>這週吃的，磷各是多少</h4><dl class="cfd">'+o.foods.map(f=>'<dt>'+esc(f[0])+'<small>佔熱量 '+f[1]+'%</small></dt><dd>'+(f[2]==null?'還沒填磷':f[2]+' <small>mg / 100 kcal</small>')+'</dd>').join('')+'</dl><p class="small">換食物或加磷結合劑，先問醫生。</p>';
+  if(k==='ckd'&&o.foods.length)h+='<h4>這週吃的，磷各是多少</h4><dl class="cfd">'+o.foods.map(f=>'<dt>'+esc(f[0])+'<small>佔熱量 '+f[1]+'%</small></dt><dd>'+(f[2]==null?'還沒填磷':f[2]+' <small>mg / 100 kcal</small>')+'</dd>').join('')+'</dl>';
   if(k==='auto'&&o.night)h+='<p class="small">'+o.night+'</p>';
   if(k==='track')h+='<div class="cbs"><button class="btn" data-cgo="trend">看趨勢線</button>'+(S.meta.abn.some(x=>SKINX.test(x))||!canSet()?'':'<button class="btn" data-cskin="1">「異常」加上皮膚</button>')+'</div>';
   if(k==='life')h+='<label class="fld"><span>誰負責什麼</span><textarea class="inp" id="cJob" rows="3" maxlength="200"'+(canSet()?'':' readonly')+' placeholder="例如 半夜那餐：室友；回診、買罐罐：我">'+esc(c.job||'')+'</textarea></label>';
@@ -2795,7 +2704,7 @@ function renderGoal(){const L=goalList();if(gDraft&&gDraft.cat!==S.cat)gDraft=nu
    (gDraft?goalCard(gDraft):'')+(L.length?GORD.map(s=>L.filter(e=>e.goal.s===s).map(goalCard).join('')).join(''):gDraft?'':'<div class="empty">還沒有目標<br>例如「找到牠肯吃的乾糧」<br>寫下要做的事，做完一件勾一件</div>')+(locked()?'':'<button class="add gnew" data-gnew="1">＋ 新增目標</button>')+'</div></div>'}
 function goalAddTask(id,k){k=k||'t';const x=String(gTx[id+k]||'').trim();if(!x)return false;const ok=k==='h'?goalPut(id,g=>{g.ph=(g.ph||[]).concat({id:uid(),n:x})}):goalPut(id,g=>{g.t=(g.t||[]).concat(k.length>1?{id:uid('t'),x,p:k.slice(1)}:{id:uid('t'),x})});if(!ok)return false;delete gTx[id+k];return true}
 /* ---- 階段：做完一段再走下一段 ---- */
-const GFEED=[['找到合適的乾乾',['挑一款，開始換糧試驗','問醫生過敏和磷要注意什麼','試完決定要留還是換']],['固定進食',['每天照目標的餐數吃','熱量吃到目標','一週量一次體重']],['適應餵食器',['放在平常吃飯的位置','先讓牠聽習慣出糧的聲音','人工餵和餵食器一起用','慢慢增加餵食器出糧的餐數']],['自動餵食',['設好時間和每次的份量','定期看有沒有卡糧、剩多少','確認吃的量沒有變少']]];
+const GFEED=[['找到合適的乾乾',['挑一款，開始換糧試驗','看一次成分表','試完決定要留還是換']],['固定進食',['每天照目標的餐數吃','熱量吃到目標','一週量一次體重']],['適應餵食器',['放在平常吃飯的位置','先讓牠聽習慣出糧的聲音','人工餵和餵食器一起用','慢慢增加餵食器出糧的餐數']],['自動餵食',['設好時間和每次的份量','定期看有沒有卡糧、剩多少','確認吃的量沒有變少']]];
 let gPick='';const gPO={};
 const goalPh=g=>g.ph||[],phCur=g=>goalPh(g).find(p=>!p.at),phNow=g=>{const L=goalPh(g);if(!L.length)return '';const c=phCur(g);return c?'第 '+(L.indexOf(c)+1)+' / '+L.length+' 階段':L.length+' 個階段都做完了'};
 /* 沒分到階段的任務算在第一段，不會不見 */
@@ -2819,8 +2728,8 @@ function trCalc(t){const T=ymd(new Date()),end=t.to&&t.to<T?t.to:T,n=Math.min(18
   const W=weights().filter(x=>x[0]<=end).map(x=>[x[0],x[1],x[0]]).reverse();
   r.w0=W.filter(x=>x[2]<=t.from&&dGap(x[2],t.from)<=200).pop();r.w1=W.filter(x=>x[2]>t.from).pop();r.wl=r.w0&&r.w1?(r.w0[1]-r.w1[1])/r.w0[1]*100:0;return r}
 function trLine(t){return (t.n||trName(t))+' '+t.from+'～'+(t.to||'還在試')+(t.to?'，'+(t.res==='keep'?'留下來':'不適合'):'')}
-function trWarn(f){if(!f)return '';const v=fishVet(medList().filter(e=>e.type==='vet'));return v&&hasFish(foodLabel(f)+(f.ingr||''))?'<p class="gwn">'+mdS(v.date)+' 看診記過「'+esc(oCut([v.symptom,v.dx,v.text,v.advice].find(s=>/過敏/.test(s||'')),24))+'」，這款的成分有魚'+(VET()?'，先問醫生能不能吃':'')+'。</p>':''}
-function trSay(r){if(!VET()){if(r.vo.length||r.rj.length)return '試的期間記到'+[r.vo.length?'嘔吐':'',r.rj.length?'拒食':''].filter(Boolean).join('、')+'，要不要繼續，跟醫生討論再決定。';return r.fd<TRD?'吃滿 '+TRD+' 天再決定，還差 '+(TRD-r.fd)+' 天。':r.w1?'吃滿 '+TRD+' 天了，看上面的記錄決定要不要留。':'吃滿 '+TRD+' 天了，再量一次體重會更好決定。'}if(r.vo.length)return '試的期間有吐，先問醫生要不要繼續。';if(r.wl>=5)return '體重少了 '+Math.round(r.wl)+'%，先問醫生。';if(r.rj.length)return '有拒食，可能不愛吃，先不要硬換。';if(r.fd<TRD)return '吃滿 '+TRD+' 天再決定，還差 '+(TRD-r.fd)+' 天。';if(!r.w1)return '沒有吐也有在吃，再量一次體重就可以決定。';return '沒有吐、體重也穩，看起來可以留。'}
+function trWarn(f){if(!f)return '';const v=fishVet(medList().filter(e=>e.type==='vet'));return v&&hasFish(foodLabel(f)+(f.ingr||''))?'<p class="gwn">'+mdS(v.date)+' 看診記過「'+esc(oCut([v.symptom,v.dx,v.text,v.advice].find(s=>/過敏/.test(s||'')),24))+'」，這款的成分有魚'+(VET()?'':'')+'。</p>':''}
+function trSay(r){if(!VET()){if(r.vo.length||r.rj.length)return '試的期間記到'+[r.vo.length?'嘔吐':'',r.rj.length?'拒食':''].filter(Boolean).join('、')+'，要不要繼續由你決定。';return r.fd<TRD?'已經吃了 '+r.fd+' 天，吃滿 '+TRD+' 天再決定，不急。':r.w1?'吃滿 '+TRD+' 天了，看上面的記錄決定要不要留。':'吃滿 '+TRD+' 天了，再量一次體重會更好決定。'}}
 function goalTrial(e){const g=e.goal,L=g.trs||[],a=L.find(t=>!t.to),old=L.map(t=>[t,t.id]).filter(x=>x[0].to).reverse();if(!L.length&&!/飲食|腸胃|腎臟/.test(g.c||''))return '';
   const D=x=>x.map(mdS).join('、'),row=(n,v,s)=>'<dt>'+n+'</dt><dd>'+v+(s?'<small>'+s+'</small>':'')+'</dd>';let h='<h4>換糧試驗</h4>';
   if(a){const r=trCalc(a),f=foodOf(a.f),o=Object.entries(r.ox).sort((x,y)=>y[1]-x[1]);
@@ -2960,13 +2869,13 @@ function psName(r){const d=LABDEF[r.id];return r.id==='KG'?'體重':d?((d[1]?d[1
 function psWhy(r){if(r.alt.length)return '報告上有兩個數字：'+[r.v].concat(r.alt).join('、');if(!r.v)return '有看到名稱，找不到數字，請自己填';if(r.far)return '跟報告的參考範圍差很多，看一下小數點';if(r.own)return '清單沒有的項目，不要就按「不存」';return r.w?'這一格我不太確定，請對一下':''}
 function pasteShow(){const R=PS.r,L=R.items,V=PVF.slice(1).filter(f=>R.vet[f[0]]),VN={symptom:'症狀',tests:'檢查項目',dx:'診斷',drugs:'治療',advice:'醫囑'};const none=!L.length&&!V.length;
   openSheet('<div class="etb"><button class="etx" data-ps="back">重貼</button><h2>對一下再存</h2><span></span></div>'+
-  (none?'<div class="jnt">這段文字裡，我沒有找到檢驗數字</div><div class="jnb">可能是複製的時候漏掉數字那一欄。可以按「重貼」再試一次，或把整段先存成看醫生的備註。</div>':'<div class="jnb">'+(L.length?'找到 '+L.length+' 項。':'')+'數字是從文字分出來的，請拿著報告對一遍，錯的直接改。</div>')+
+  (none?'<div class="jnt">這段文字裡，我沒有找到檢驗數字</div><div class="jnb">可能是複製的時候漏掉數字那一欄。可以按「重貼」再試一次，或把整段先存成看診的備註。</div>':'<div class="jnb">'+(L.length?'找到 '+L.length+' 項。':'')+'數字是從文字分出來的，請拿著報告對一遍，錯的直接改。</div>')+
   '<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" data-pf="date" value="'+esc(R.date)+'"></label><label class="fld"><span>醫院</span><input class="inp" data-pf="clinic" value="'+esc(R.clinic)+'" placeholder="可不填"></label></div>'+
   (R.nod?'<div class="psw">報告上沒看到日期，先放今天。</div>':R.dun?'<div class="psw">日期的月和日可能會反過來，請對一下。</div>':'')+(S.meta.cats.length>1?'<div class="small" style="margin:0 0 10px">會存到'+esc(curCat().name||'這隻貓')+'的紀錄。</div>':'')+
   (L.length?'<div class="pslist">'+L.map((r,i)=>{const w=psWhy(r);return '<div class="psr'+(r.off?' off':'')+(w?' warn':'')+'"><label><span>'+esc(psName(r))+'<small>'+esc([r.u,r.ref?'範圍 '+r.ref:''].filter(Boolean).join('・'))+'</small></span><input class="inp" inputmode="decimal" data-pi="'+i+'" value="'+esc(r.v)+'"'+(r.off?' disabled':'')+'></label><button class="btn" data-po="'+i+'">'+(r.off?'要存':'不存')+'</button>'+(w?'<em>'+esc(w)+'</em>':'')+'<i>'+esc(r.src.length>90?r.src.slice(0,90)+'…':r.src)+'</i></div>'}).join('')+'</div>':'')+
   (V.length?'<div class="hsec">看診的內容</div>'+V.map(f=>'<label class="fld"><span>'+VN[f[0]]+'</span><textarea class="inp" rows="2" data-pv="'+f[0]+'">'+esc(R.vet[f[0]])+'</textarea></label>').join(''):'')+
   (R.left.length&&!none?'<div class="hsec">我沒看懂的</div><div class="small psl">這些不會存進去。裡面如果有檢驗數字，存好以後可以自己補。<br>'+R.left.slice(0,30).map(esc).join('<br>')+'</div>':'')+
-  (none?'<button class="btn p" data-ps="note" style="width:100%;margin-top:12px">整段存成看醫生的備註</button>':'<button class="btn p" data-ps="save" style="width:100%;margin-top:14px">存起來</button>'));autoTaAll($('#sheet'))}
+  (none?'<button class="btn p" data-ps="note" style="width:100%;margin-top:12px">整段存成看診的備註</button>':'<button class="btn p" data-ps="save" style="width:100%;margin-top:14px">存起來</button>'));autoTaAll($('#sheet'))}
 function psVal(r){const t=nz(r.v);if(t==='')return '';if(/^[<>]\s*\d+(\.\d+)?$/.test(t))return LABMAIN[r.id]?null:t.replace(/\s/g,'');return nv(t)}
 function pasteSave(){if(locked())return toast(lockMsg());const R=PS.r;if(!/^\d{4}-\d\d-\d\d$/.test(R.date))return toast('請填日期');const bad=R.items.find(r=>!r.off&&psVal(r)===null);if(bad){toast('「'+psName(bad)+'」要填數字，不要的話按「不存」');const i=document.querySelector('#sheet [data-pi="'+R.items.indexOf(bad)+'"]');if(i)i.focus();return}
   const use=R.items.filter(r=>!r.off&&psVal(r)!==''),base={date:R.date,time:'',cat:S.cat,clinic:R.clinic.trim(),src:PS.F?'拍報告':'貼文字'};let msg='',open='';
@@ -2975,7 +2884,7 @@ function pasteSave(){if(locked())return toast(lockMsg());const R=PS.r;if(!/^\d{4
     if(o){const c=JSON.parse(JSON.stringify(o)),q=labMerge(c,e);if(commit(c)===false)return;msg=mergeMsg(q);open=o.id}else{if(commit(e)===false)return;msg='存好了，'+use.length+' 項';open=e.id}}
   const VK2=PVF.slice(1).map(f=>f[0]).filter(k=>String(R.vet[k]||'').trim());if(VK2.length){const e=Object.assign({id:uid(),type:'vet'},base);VK2.forEach(k=>e[k]=R.vet[k].trim());if(commit(e)===false)return;msg=msg?msg+'，看診內容也存了':'存好了';open=open||e.id}
   if(!open)return toast('沒有要存的內容');const F=PS.F;PS=null;save();soonSync();closeSheet();S.view='med';S.mtab='list';mOpen=null;render();toast(msg);if(F)shotPics(open,F)}
-function pasteNote(){const e={id:uid(),type:'vet',date:PS.r.date,time:'',cat:S.cat,clinic:PS.r.clinic,src:PS.F?'拍報告':'貼文字',text:PS.t.trim().slice(0,4000)};if(!e.text)return toast('沒有文字');if(commit(e)===false)return;PS=null;save();soonSync();closeSheet();S.view='med';S.mtab='list';mOpen=e.id;render();toast('存成看醫生的備註了')}
+function pasteNote(){const e={id:uid(),type:'vet',date:PS.r.date,time:'',cat:S.cat,clinic:PS.r.clinic,src:PS.F?'拍報告':'貼文字',text:PS.t.trim().slice(0,4000)};if(!e.text)return toast('沒有文字');if(commit(e)===false)return;PS=null;save();soonSync();closeSheet();S.view='med';S.mtab='list';mOpen=e.id;render();toast('存成看診的備註了')}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-ps],[data-po]');if(!b)return;const v=b.dataset.ps;
   if(b.dataset.po!=null){const r=PS.r.items[+b.dataset.po];r.off=!r.off;const w=b.closest('.psr');w.classList.toggle('off',r.off);w.querySelector('input').disabled=r.off;b.textContent=r.off?'要存':'不存';return}
   if(v==='open')return pasteOpen();if(v==='x'){PS=null;return closeSheet()}if(v==='back')return pasteOpen();
@@ -3032,19 +2941,19 @@ const vF=[['症狀','symptom'],['檢查','tests'],['診斷','dx'],['治療','dru
 function visitText(){const o=visitData(),c=o.c;let t=c.name+'　'+catLine(c)+'\n'+mdS(o.from)+' 到 '+mdS(o.to)+'，'+o.days+' 天裡記了 '+o.rec+' 天\n\n'+visitRows(o).map(r=>'・'+r[0]+'：'+r[1]).join('\n');
   if(o.rows.length)t+='\n\n血檢\n'+o.rows.map(r=>'・'+(r.zh?r.zh+' ':'')+r.n+'：'+o.labs.map(e=>{const x=r.get(e);return x?mdS(e.date)+' '+x.v+x.f:''}).filter(Boolean).join(' → ')).join('\n');
   if(o.v.length)t+='\n\n看診紀錄\n'+o.v.map(e=>mdS(e.date)+' '+(e.clinic||'')+'\n'+vF.map(([n,f])=>e[f]?'  '+n+'：'+String(e[f]).replace(/\s*\n+\s*/g,'；'):'').filter(Boolean).join('\n')).join('\n');
-  const q=askList();if(q.length)t+='\n\n想請問醫生\n'+q.map((x,i)=>(i+1)+'. '+x[0]).join('\n');return t+'\n\n以上都是飼主的記錄，不是診斷。'}
+  const q=askList();if(q.length)t+='\n\n我想問的\n'+q.map((x,i)=>(i+1)+'. '+x[0]).join('\n');return t+'\n\n以上都是飼主的記錄，不是診斷。'}
 function visitHtml(){const o=visitData(),c=o.c,q=askList(),lv=lastVisit();const opt=(lv?[['last','看診後']]:[]).concat([['30','30 天'],['90','90 天'],['365','一年']]);
   let h='<div class="seg">'+opt.map(([k,n])=>'<button data-vr="'+k+'" aria-pressed="'+(o.k===k)+'">'+n+'</button>').join('')+'</div>';
   h+='<div class="card visit" id="visit"><div class="vh"><b>'+esc(c.name)+'</b><span>'+esc(catLine(c)||'還沒選狀況')+'</span><em>'+mdS(o.from)+' 到 '+mdS(o.to)+'，'+o.days+' 天裡記了 '+o.rec+' 天</em></div><dl class="vl">'+visitRows(o).map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl>';
-  h+='<h4>血檢</h4>'+(o.rows.length?'<div class="scx"><table class="vt"><thead><tr><th></th>'+o.labs.map(e=>'<th>'+mdS(e.date)+'</th>').join('')+'<th>正常</th></tr></thead><tbody>'+o.rows.map(r=>'<tr><th>'+esc(r.zh||r.n)+(r.zh?'<small>'+esc(r.n)+'</small>':'')+'</th>'+o.labs.map(e=>{const x=r.get(e);return '<td class="'+(x&&x.f?(x.f==='↑'?'hi':'lo'):'')+'">'+(x?esc(x.v)+(x.f||''):'—')+'</td>'}).join('')+'<td class="rf">'+esc((o.labs.map(e=>r.get(e)).filter(Boolean).pop()||{}).s||'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">還沒有血檢數字</p>');
+  h+='<h4>血檢</h4>'+(o.rows.length?'<div class="scx"><table class="vt"><thead><tr><th></th>'+o.labs.map(e=>'<th>'+mdS(e.date)+'</th>').join('')+'<th>參考</th></tr></thead><tbody>'+o.rows.map(r=>'<tr><th>'+esc(r.zh||r.n)+(r.zh?'<small>'+esc(r.n)+'</small>':'')+'</th>'+o.labs.map(e=>{const x=r.get(e);return '<td class="'+(x&&x.f?(x.f==='↑'?'hi':'lo'):'')+'">'+(x?esc(x.v)+(x.f||''):'—')+'</td>'}).join('')+'<td class="rf">'+esc((o.labs.map(e=>r.get(e)).filter(Boolean).pop()||{}).s||'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">還沒有血檢數字</p>');
   h+='<h4>看診紀錄</h4>'+(o.v.length?o.v.map(e=>'<div class="vv"><b>'+mdS(e.date)+(e.clinic?'　'+esc(e.clinic):'')+'</b>'+vF.map(([n,f])=>e[f]?'<p><i>'+n+'</i><span>'+esc(e[f]).replace(/\s*\n+\s*/g,'<br>')+'</span></p>':'').join('')+'</div>').join(''):'<p class="small">還沒有看診紀錄</p>')+(o.old?'<p class="small">更早還有 '+o.old+' 次，在「清單」裡。</p>':'');
-  h+='<h4>想請問醫生</h4>'+(q.length?'':'<p class="small">還沒有問題，想到就加一題。</p>')+'<ol class="vq">'+q.map(([t,own],i)=>'<li><span>'+esc(t)+'</span><button data-qdel="'+i+'" aria-label="拿掉這題">×</button></li>').join('')+'</ol><div class="addrow noprint"><input class="inp" id="vqIn" placeholder="想問的事，例如：藥可以拌罐罐嗎"><button class="btn" data-qadd="1">加入</button></div></div>';
-  h+='<div class="acts">'+(PREVIEW?'':'<button class="btn" data-vprint="1">列印或存成 PDF</button>')+'<button class="btn p" data-vcopy="1">複製文字</button></div><div class="small obn">'+(VET()?'問題是從記錄自動帶出來的，可以拿掉，也可以自己加。':'')+'數字和文字都是你記的，這裡沒有判斷病情。</div>';return h}
+  h+='<h4>我想問的</h4>'+(q.length?'':'<p class="small">還沒有問題，想到就加一題。</p>')+'<ol class="vq">'+q.map(([t,own],i)=>'<li><span>'+esc(t)+'</span><button data-qdel="'+i+'" aria-label="拿掉這題">×</button></li>').join('')+'</ol><div class="addrow noprint"><input class="inp" id="vqIn" placeholder="想問的事，例如：藥可以拌罐罐嗎"><button class="btn" data-qadd="1">加入</button></div></div>';
+  h+='<div class="acts">'+(PREVIEW?'':'<button class="btn" data-vprint="1">列印或存成 PDF</button>')+'<button class="btn p" data-vcopy="1">複製文字</button></div><div class="small obn">'+(VET()?'問題是從記錄自動帶出來的，可以拿掉，也可以自己加。':'')+'數字和文字都是你記的，這裡不判斷病情，也不提供醫療建議。</div>';return h}
 document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;const d=(T.closest('[data-vr],[data-qdel],[data-qadd],[data-vcopy],[data-vprint]')||{}).dataset;if(!d)return;const c=curCat();
   if(d.vr){S.vr=d.vr;return renderMed()}
   if(d.qdel!=null){const [t,own]=askList()[+d.qdel];if(own)c.qs=c.qs.filter(x=>x!==t);else c.qoff=(c.qoff||[]).concat(t).slice(-40);metaChanged(1);return renderMed()}
   if(d.qadd){const v=$('#vqIn').value.trim();if(!v)return $('#vqIn').focus();c.qs=(c.qs||[]).concat(v);metaChanged(1);return renderMed()}
-  if(d.vcopy)return copyText(visitText(),'已複製，可以貼給醫生');
+  if(d.vcopy)return copyText(visitText(),'已複製，可以貼上了');
   if(d.vprint){document.documentElement.classList.add('pv');const off=()=>{document.documentElement.classList.remove('pv');window.removeEventListener('afterprint',off)};window.addEventListener('afterprint',off);setTimeout(()=>window.print(),60);setTimeout(off,60000)}});
 
 /* ================= 讀寫 Excel／CSV。全部在這台手機、電腦裡處理，檔案不會傳到別的地方 ================= */
@@ -3265,37 +3174,25 @@ function impJson(name,t){if(!need('imp')||denyS())return;let j;try{j=JSON.parse(
 /* 範例檔：故意寫得像一般人自己記的，欄名不整齊、有空白日期、有看不懂的格子 */
 function SAMPLE(){const T=ymd(new Date());let o='貓咪紀錄（自己做的表）\n日期,時段,腎臟罐(g),乾乾(g),喝水,皮下點滴,便便,尿塊,吐,降磷藥,體重,備註\n';for(let i=13;i>=0;i--){const d=addD(T,-i-20),x=pd(d);const md=(x.getMonth()+1)+'/'+x.getDate();o+=[md,'早上',30+i%4*3,8+i%3,40+i%5*4,'','正常',2+i%2,'','v','',i===9?'精神不錯':''].join(',')+'\n'+['','晚上',i===5?'半罐':28+i%5*2,6+i%2,35+i%4*5,i%3===0?100:'',i%6===2?'軟':'',1+i%2,i===4?'v':'','v',i%7===0?(4.1-i*.005).toFixed(2):'',i===4?'吐毛球':''].join(',')+'\n'}return o}
 
-/* ================= 更多：馬上就醫、搬資料、回饋、社團 ================= */
+/* ================= 更多：醫院電話、搬資料、回饋、社團 ================= */
 function goMore(t){S.view='more';if(t)S.xtab=t;openId=null;render();$('#pMore').scrollTop=0}
-const XT=()=>[['er',VET()?'就醫':'醫院'],['move','搬資料'],['fb','回饋'],['club','社團']];
+const XT=()=>[['er','醫院'],['move','搬資料'],['fb','回饋'],['club','社團']];
 function renderMore(){const t=S.xtab||'er';$('#pMore').innerHTML='<div class="seg xseg">'+XT().map(([k,n])=>'<button data-xt="'+k+'" aria-pressed="'+(t===k)+'">'+n+'</button>').join('')+'</div><div id="xBody">'+({er:erHtml,move:moveHtml,fb:fbHtml,club:clubHtml}[t])()+'</div>'}
 function xBody(){const b=$('#xBody');if(b&&S.view==='more')b.innerHTML=({er:erHtml,move:moveHtml,fb:fbHtml,club:clubHtml}[S.xtab||'er'])()}
 
-/* ---------- 什麼狀況要馬上就醫。每條附出處；上線前要請獸醫看過 ---------- */
-const ERS=[
- ['一直跑砂盆，尿不出來','用力、哀叫、一直舔下面，只有幾滴或完全沒有。公貓特別容易。','尿道塞住很快就會要命，不要等到明天。',['msd','er']],
- ['張開嘴巴喘，或呼吸很用力','肚子跟著大力起伏、脖子伸長、舌頭或牙齦發白發紫。','讓牠安靜，不要硬餵東西，直接出發。',['er']],
- ['後腳突然不能動，而且很痛','突然拖著腳走、大叫，腳掌發白或發紫。','可能是血栓，非常痛，馬上去。',['ate']],
- ['抽搐、昏倒、叫不醒','抽超過五分鐘，或停了又抽。','把旁邊會撞到的東西移開，保持安靜，打給醫院。',['er']],
- ['突然看不見','走路撞到東西、不敢跳、瞳孔在亮的地方也很大。','高血壓可能造成視網膜剝離，越早治療越有機會。腎貓、甲亢貓要特別注意。',['eye','er']],
- ['吃到百合、人的藥或其他有毒的東西','百合的花、葉、花粉，舔到一點也算。','還沒有症狀也要去。帶著包裝，不要自己催吐。',['lily','er']],
- ['血糖太低（打胰島素的貓）','走路不穩、發抖、抽搐、倒下。','先在牙齦抹玉米糖漿或糖水，再馬上去醫院，帶著胰島素。',['low']],
- ['被車撞、從高處掉下來、流血不止','看起來沒事也要檢查。','用紙箱或拿掉上蓋的提籠搬，傷口用乾淨的布壓著。',['er']]];
-const ERT=[['超過 24 小時沒吃東西','貓不吃很快會傷身體，小貓更急。',['eat']],['一天吐好幾次，或水也留不住','吐超過 24 小時、吐出血或黑色顆粒，也算。',['vomit']],['睡著時每分鐘呼吸超過 40 次','隔一會兒再數一次，還是超過就打電話。',['heart']],['糖尿病的貓不吃、沒精神','血糖正常也可能是酮酸中毒。',['dm']],['兩三天沒有便便','不要自己買瀉藥。',['poo']]];
+/* ---------- 正式版不帶的提醒 ---------- */
+
 function erHtml(){const m=S.meta.er||{};const tel=(k,n,ph)=>'<div class="ert"><label class="fld"><span>'+n+'</span><input class="inp" data-ern="'+k+'n" placeholder="醫院名稱" value="'+esc(m[k+'n']||'')+'"></label><label class="fld"><span>電話</span><input class="inp" inputmode="tel" data-ern="'+k+'t" placeholder="'+ph+'" value="'+esc(m[k+'t']||'')+'"></label>'+(m[k+'t']?'<a class="btn p" href="tel:'+esc(String(m[k+'t']).replace(/[^\d+#*]/g,''))+'">撥打 '+esc(m[k+'t'])+'</a>':'')+'</div>';
-  const ph='<div class="card"><h3>先把電話填好<small>急的時候不用找</small></h3>'+tel('a','常去的醫院','例如 02-1234-5678')+tel('b','晚上有開的急診','半夜也有人接的那家')+'</div>';
-  if(!VET())return ph+'<div class="small obn">覺得牠不對勁，直接打電話給醫院，不用等 APP。</div>';
-  return '<div class="draft">'+GI.vet+'<span>這一頁還沒請獸醫看過，正式上線前一定要請獸醫確認。</span></div><div class="card"><h3>先把電話填好<small>急的時候不用找</small></h3>'+tel('a','常去的醫院','例如 02-1234-5678')+tel('b','晚上有開的急診','半夜也有人接的那家')+'</div>'+
-  '<div class="sech">現在就出發</div><div class="ers">'+ERS.map(x=>'<div class="ob r"><button class="obh" data-ob="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500L2.500 20h19z"/><path d="M12 10v4.500M12 17.200v.1"/></svg><span><b>'+x[0]+'</b><em>'+x[1]+'</em></span><i class="obx">›</i></button><div class="obd" hidden><div class="obdi"><p class="todo">'+x[2]+'</p><h4>參考資料</h4>'+srcLinks(x[3])+'</div></div></div>').join('')+'</div>'+
-  '<div class="sech">今天就打電話問</div><div class="ers">'+ERT.map(x=>'<div class="ob y"><button class="obh" data-ob="1" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v5M12 16.200v.1"/></svg><span><b>'+x[0]+'</b><em>'+x[1]+'</em></span><i class="obx">›</i></button><div class="obd" hidden><div class="obdi"><h4>參考資料</h4>'+srcLinks(x[2])+'</div></div></div>').join('')+'</div>'+
-  '<div class="small obn">這裡沒有列到，但你覺得牠不對勁，也請打給醫院。</div>'}
+  const ph='<div class="card"><h3>醫院電話<small>存在這裡，按一下就能撥</small></h3>'+tel('a','常去的醫院','例如 02-1234-5678')+tel('b','另一家醫院','例如 02-1234-5678')+'</div>';
+  if(!VET())return ph;
+  }
 
 /* ---------- 社團：導過去，不自己做論壇 ---------- */
 const CLUBS=[{n:'台灣腎貓協會',c:['ckd'],d:'2016 年成立，有照顧者支持中心，辦聚會和講座。',u:'https://www.kdcat.org.tw/aboutus'}];
 function clubHtml(){const L=conds().filter(k=>!CLUBS.some(x=>x.c.includes(k))).map(condName);
   return '<div class="card"><h3>找有經驗的人聊</h3><p class="cp">這裡不做論壇。已經有很多人在現成的社團裡互相幫忙，直接過去問比較快。</p></div>'+CLUBS.map(x=>'<div class="card club"><div><b>'+x.n+'</b><span>'+x.d+'</span></div>'+(x.u?'<a class="btn" href="'+x.u+'" target="_blank" rel="noopener">打開網站</a>':'<button class="btn" data-ccp="'+esc(x.q)+'">複製社團名稱</button>')+'</div>').join('')+
   (L.length?'<div class="small" style="margin:4px 4px 12px">'+esc(L.join('、'))+'還沒找到合適的台灣社團。你知道的話，到「回饋」告訴我們。</div>':'')+
-  '<div class="card"><h3>去問之前</h3><p class="cp">把「回診」那一頁複製過去，大家比較看得懂狀況。貼之前先拿掉醫院名稱和電話。</p><button class="btn" data-mt2="visit">看回診摘要</button></div><div class="small obn">社團不是我們經營的，裡面的說法不代表獸醫意見。用藥、劑量請問醫生。</div>'}
+  '<div class="card"><h3>去問之前</h3><p class="cp">把「回診」那一頁複製過去，大家比較看得懂狀況。貼之前先拿掉醫院名稱和電話。</p><button class="btn" data-mt2="visit">看回診摘要</button></div><div class="small obn">社團不是我們經營的，裡面的說法不代表我們的意見。</div>'}
 
 /* ---------- 回饋：提一則、我也要、處理狀態 ----------
    FBX 是唯一碰「大家共用的地方」的程式。現在是本機模擬，之後換成真的收件處，畫面不用改 */
@@ -3386,15 +3283,16 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
   lab(-410,{crea:3.1,sdma:24,bun:58,phos:5.9,kg:4.62},{K:3.9,HCT:33,UPC:.32,CA:9.6});lab(-300,{crea:2.4,sdma:20,bun:41,phos:4.6,kg:4.55},{K:4.1,HCT:34.5,CA:9.8});lab(-190,{crea:2.3,sdma:19,bun:39,phos:4.3,kg:4.51},{K:4.2,HCT:35.1,UPC:.28,CA:10});lab(-95,{crea:2.5,sdma:21,bun:44,phos:4.9,kg:4.45},{K:3.8,HCT:32.8,UPC:.44,CA:10.4});
   P(-410,'',{type:'vet',clinic:'範例動物醫院',symptom:'喝水變多、變瘦',tests:'血檢、尿檢、超音波',dx:'慢性腎臟病第 2 期',drugs:'降磷藥、改吃處方食',advice:'兩週後回診'});P(-95,'',{type:'vet',clinic:'範例動物醫院',symptom:'例行回診',tests:'血檢、尿檢、心臟超音波',dx:'腎臟穩定，左心房稍大',drugs:'心臟藥 1/4 顆，一天一次',advice:'三個月後回診，在家數睡著時的呼吸'});
   for(let d=-20;d<0;d++){F(d,'07:30','d5',rr(27,31),'g2');F(d,'19:30','d5',rr(27,31),'g2');['07:30','19:30'].forEach(t=>{P(d,t,{type:'cf',fid:'b_glu',fname:'血糖',unit:'mg/dL',v:Math.round(rr(150,290)),cat:'g2'});P(d,t,{type:'cf',fid:'b_ins',fname:'胰島素',unit:'單位',v:1,cat:'g2'})});P(d,'20:00',{type:'water',ml:Math.round(rr(120,170)/5)*5,cat:'g2'});if(d%5===0)P(d,'09:00',{type:'weight',kg:Math.round((5.8+rr(-.05,.05))*100)/100,cat:'g2'})}
-  {const g={n:'換成腎臟處方罐',c:'飲食',d:'願意吃、不吐，體重不要掉',s:'doing',due:addD(T,21),at:addD(T,-20),m:['kcal','kg','vomit'],mt:'',t:[{id:'gt1',x:'新的先拌一點在舊的裡面',ok:true,at:addD(T,-18)},{id:'gt2',x:'一週量一次體重',ok:true,at:addD(T,-7)},{id:'gt3',x:'回診時問醫生吃的量夠不夠'}],log:[{id:'gl1',d:addD(T,-10),t:'拌三分之一有吃完'}]};E.push({id:'zg1',type:'goal',date:addD(T,-20),time:'',cat:'g1',src:'範例',ts:1,upd:1,goal:g,text:goalText(g)})}
+  {const g={n:'換成腎臟處方罐',c:'飲食',d:'願意吃、不吐，體重不要掉',s:'doing',due:addD(T,21),at:addD(T,-20),m:['kcal','kg','vomit'],mt:'',t:[{id:'gt1',x:'新的先拌一點在舊的裡面',ok:true,at:addD(T,-18)},{id:'gt2',x:'一週量一次體重',ok:true,at:addD(T,-7)},{id:'gt3',x:'每天記吃了多少'}],log:[{id:'gl1',d:addD(T,-10),t:'拌三分之一有吃完'}]};E.push({id:'zg1',type:'goal',date:addD(T,-20),time:'',cat:'g1',src:'範例',ts:1,upd:1,goal:g,text:goalText(g)})}
   S.entries=E;S.queue=[];S.cat='g1';S.cfg.ready=1;S.metaUpd=1;save();LS.set('seed',T)}
 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.17','2026/12/30','只做記錄，不給醫療建議',[['改','每一頁的字都重新看過，這裡只整理你記下的東西，不給醫療建議'],['改','看診的按鈕改叫「看診紀錄」，以前記的都還在'],['改','服務條款寫明不診斷、不開藥，也不提供醫療建議'],['改','熱量、餐數、照顧任務和換糧試驗不再寫「還差多少」，只寫記到了多少，不用每天追著補']]],
 ['測試版 0.16','2026/12/30','家人記的會自己傳過來',[['改','Google 的登入一小時會到期。到期時 APP 會自己再登入，把還沒傳的補上，不用重新整理；畫面會閃一下，再回到你剛剛那一頁'],['改','跟家人一起記的時候，畫面開著每一分鐘就會看一次有沒有新的，原本是三分鐘'],['修','「今天的記錄」點開血檢時，「血中尿素氮 BUN」這種長的名稱不會再被數字蓋住'],['修','按了「＋ 血檢指數」這類新增、沒填東西就離開，不會再留下一筆空白的']]],
 ['測試版 0.15','2026/12/30','有沒有傳出去，看得更清楚',[['改','登入時間到了的時候，會直接說有幾筆還沒傳出去、家人還看不到，按「登入」就會傳'],['新','打開的是家人的日誌時，日期下面會寫「家人的日誌」，「設定」也會寫現在記在誰的日誌'],['修','畫面一直開著、登入到期了，以前不會說，現在會提醒你']]],
-['測試版 0.14','2026/12/30','看醫生只寫診斷也看得到',[['修','看醫生那一筆只寫了診斷、醫囑或備註時，清單會直接顯示內容，不再寫「點一下填寫」']]],
+['測試版 0.14','2026/12/30','看診只寫診斷也看得到',[['修','看診那一筆只寫了診斷、醫囑或備註時，清單會直接顯示內容，不再寫「點一下填寫」']]],
 ['測試版 0.13','2026/12/30','報告可以用貼的',[['新','「健康」最上面多了「貼報告文字」：用手機複製報告上的字，貼進來會幫你分成一格一格，核對過才存'],['新','同一天已經有血檢的話，會併在一起。兩邊數字不一樣時，留著原本的並告訴你是哪一項']]],
 ['測試版 0.12','2026/12/30','三位小數照打的顯示',[['修','尿比重這種三位小數的數字，存的是對的，但「今日」和統計會少一位，例如 1.035 顯示成 1.03。現在每一頁都跟打的一樣']]],
 ['測試版 0.11','2026/12/30','健康頁可以記在家自己驗的',[['新','「健康」最上面多了「＋ 自行檢驗」：血糖、血壓、體溫、睡著時呼吸、尿液試紙，清單沒有的可以自己加，也能放照片'],['新','檢驗表、趨勢和回診摘要會列出在家驗的，跟醫院驗的分開'],['改','在家量的血糖、血壓、呼吸，跟「記一筆」記的接在同一條趨勢線']]],
@@ -3402,11 +3300,11 @@ const VLOG=[
 ['測試版 0.9','2026/12/30','已經有自己日誌的人，也能加入家人的',[['修','打開邀請網址會直接跳出來問要不要加入。以前只在上面顯示一條，同步完就不見了'],['新','「設定」可以把邀請整段貼進來加入，從主畫面圖示打開的人用這個'],['改','加入時會說要用哪一個信箱登入，也會說你自己的日誌還留著']]],
 ['測試版 0.8','2026/12/30','第幾餐、目標',[['新','「設定」可以設一天幾餐，「今日」會說吃了幾餐、還差幾餐，每隻貓分開設'],['改','「今天的記錄」一餐收成一行，寫第幾餐，點一下展開'],['新','多一頁「目標」：可以寫任務、分階段、看追蹤指標，也可以做換糧試驗'],['新','外觀多了玫瑰粉和薰衣草紫，墨綠銅換成天空藍'],['改','喝的水和食物水分分開列，不加在一起'],['新','狀況多了「皮膚」']]],
 ['測試版 0.7','2026/12/30','克數每按一下是 1 g',[['改','乾乾、罐罐、點心都改成每按一下 1 g，下面的快捷鈕是 +1、+3、+5、+10。自己在設定改過的照舊']]],
-['測試版 0.6','2026/12/30','克數可以直接打、健康頁一打開就能新增',[['改','記一筆的克數和水量，點中間的大數字就能直接打，例如 40'],['修','兩台剛好在同一瞬間改同一筆的不同格，其中一格會不見，現在兩邊都會留著'],['改','「健康」一打開，最上面就有「＋ 血檢指數」和「＋ 看醫生」']]],
+['測試版 0.6','2026/12/30','克數可以直接打、健康頁一打開就能新增',[['改','記一筆的克數和水量，點中間的大數字就能直接打，例如 40'],['修','兩台剛好在同一瞬間改同一筆的不同格，其中一格會不見，現在兩邊都會留著'],['改','「健康」一打開，最上面就有「＋ 血檢指數」和「＋ 看診」']]],
 ['測試版 0.5','2026/12/30','可以登入 Google，存到自己的雲端',[['新','設定裡可以登入 Google，記錄存到你自己的雲端硬碟，換手機也看得到'],['新','登入後可以把家人的信箱加進來一起記']]],
 ['測試版 0.4','2026/12/30','回饋可以真的傳給我們',[['改','「回饋」改成幫你整理好一段字，複製後自己傳，不會放編的範例和票數'],['改','隱私權政策和服務條款改成試用版的內容'],['改','「社團」先只放台灣腎貓協會']]],
 ['測試版 0.3','2026/12/29','數字打了就不會不見',[['修','改血檢時剛好在同步，後面打的數字不會再被舊資料蓋掉'],['修','剛新增的紀錄馬上改，改的不會漏掉'],['修','兩個人同時改同一筆，改不同格的話兩邊都會留著'],['修','同步途中刪掉的食物不會再跑回來'],['修','新增食物以後，「未指定牌子」不會不見，舊的紀錄還能修改'],['改','注音鍵盤打的全形數字也看得懂；看不懂的字會提醒，不會變成 0']]],
-['測試版 0.2','2026/12/29','家人一起記、牠肯吃什麼',[['新','家人分三種身分：主要負責人、家長、其他家庭成員'],['新','記食物時可以選吃了多少：吃光、大半、一半、幾口、沒吃'],['新','「食物」最上面多了「牠肯吃什麼」：每款平均吃幾成，旁邊標磷'],['新','「健康」多了「追蹤」：每種狀況的近況、血檢和看診整理在一起'],['新','「趨勢」可以選看多久，也會寫上次和這次差多少'],['新','「回診」多了一年內的看診紀錄'],['新','「設定」最下面有版本紀錄'],['改','就醫提醒和健康觀察先收起來，等獸醫看過再開'],['修','家人同時改設定，不會再互相蓋掉'],['修','同一台開兩個分頁一起記，不會再漏掉']]],
+['測試版 0.2','2026/12/29','家人一起記、牠肯吃什麼',[['新','家人分三種身分：主要負責人、家長、其他家庭成員'],['新','記食物時可以選吃了多少：吃光、大半、一半、幾口、沒吃'],['新','「食物」最上面多了「牠肯吃什麼」：每款平均吃幾成，旁邊標磷'],['新','「健康」多了「追蹤」：每種狀況的近況、血檢和看診整理在一起'],['新','「趨勢」可以選看多久，也會寫上次和這次差多少'],['新','「回診」多了一年內的看診紀錄'],['新','「設定」最下面有版本紀錄'],['改','就醫提醒和健康觀察先收起來'],['修','家人同時改設定，不會再互相蓋掉'],['修','同一台開兩個分頁一起記，不會再漏掉']]],
 ['測試版 0.1','2026/12/28','第一個測試版',[['新','第一天只要填最近一次血檢和現在吃什麼'],['新','以前的 Excel、CSV 可以搬進來，也可以整批拿掉'],['新','一隻貓可以同時選好幾種狀況'],['新','回診摘要、趨勢線、自己加的欄位、匯出 Excel']]]
 ];
 const VK={'新':'新增','改':'調整','修':'修好'};
@@ -3433,7 +3331,7 @@ function catRows(){return S.meta.cats.map(c=>{const fld=(f,n,ph,t)=>'<label clas
    '<div class="ilist one"><input data-cnew="'+c.id+'" placeholder="＋ 清單沒有的狀況，自己打"></div>'+
    (conds(c).some(k=>CONDS[k])?'<div class="small" style="margin:0 0 10px">'+conds(c).filter(k=>CONDS[k]).map(k=>CONDS[k].n+'會多看：'+CONDS[k].h).join('<br>')+'</div>':'')+
    '<div class="fgr">'+(conds(c).includes('ckd')?'<label class="fld"><span>醫生說腎臟第幾期</span><select class="sel" style="margin:0" data-cat="'+c.id+'" data-f="stage">'+[['','沒說過'],['1','第 1 期'],['2','第 2 期'],['3','第 3 期'],['4','第 4 期']].map(([v,n])=>'<option value="'+v+'"'+(String(c.stage||'')===v?' selected':'')+'>'+n+'</option>').join('')+'</select></label>':'')+
-   fld('next','下次回診','','type="date"')+fld('birth','生日（大概就好）','','type="date"')+fld('target','一天熱量目標 kcal','問醫生')+fld('water','一天喝水目標 ml','不填就不顯示')+'</div>'+(S.meta.cats.length>1?'<button class="lnk" style="color:var(--sun)" data-catdel="'+c.id+'">刪除這隻貓</button>':'')+'</div>'}).join('')}
+   fld('next','下次回診','','type="date"')+fld('birth','生日（大概就好）','','type="date"')+fld('target','一天熱量目標 kcal','不填就不顯示')+fld('water','一天喝水目標 ml','不填就不顯示')+'</div>'+(S.meta.cats.length>1?'<button class="lnk" style="color:var(--sun)" data-catdel="'+c.id+'">刪除這隻貓</button>':'')+'</div>'}).join('')}
 function cfRows(){const c=curCat(),on=new Set(cfList(c).map(x=>x.id));return '<div class="cfl">'+BASEF.concat(S.meta.cf||[]).map(x=>'<div class="cfr"><label class="ckl"><input type="checkbox" data-cft="'+x.id+'"'+(on.has(x.id)?' checked':'')+'><span><b>'+esc(x.name)+'</b><i>'+esc([x.unit,x.type==='pick'?(x.opts||[]).join('／'):x.type==='text'?'文字':''].filter(Boolean).join('・'))+'</i></span></label>'+(x.id.startsWith('b_')?'':'<button class="lnk" data-cfe="'+x.id+'">修改</button>')+'</div>'+(S.cfe===x.id?cfEdit(x):'')).join('')+'</div>'+(S.cfe==='new'?cfEdit({type:'num'}):'<button class="add" data-cfe="new">＋ 新增一個項目</button>')}
 function cfEdit(x){const t=x.type||'num';return '<div class="cfe"><label class="fld"><span>名稱</span><input class="inp" id="cfN" maxlength="12" placeholder="例如 尿比重、咳嗽幾次" value="'+esc(x.name||'')+'"></label><div class="pills three">'+[['num','數字'],['pick','選項'],['text','文字']].map(([k,n])=>'<button data-cfty="'+k+'" class="'+(t===k?'on':'')+'"'+(x.id?' disabled':'')+'>'+n+'</button>').join('')+'</div>'+(t==='num'?'<label class="fld"><span>單位（可不填）</span><input class="inp" id="cfU" maxlength="10" value="'+esc(x.unit||'')+'"></label>':t==='pick'?'<label class="fld"><span>選項，用頓號隔開</span><input class="inp" id="cfO" placeholder="很好、普通、懶懶的" value="'+esc((x.opts||[]).join('、'))+'"></label>':'')+'<div class="acts">'+(x.id?'<button class="btn d" data-cfdel="'+x.id+'">刪除</button>':'<button class="btn" data-cfx="1">取消</button>')+'<button class="btn p" data-cfs="'+(x.id||'')+'">存好</button></div></div>'}
 function refRows(){return '<div class="fgr">'+[['sdma','SDMA'],['crea','肌酸酐 CREA'],['bun','尿素氮 BUN'],['phos','血磷 PHOS']].map(([k,n])=>{const r=(S.meta.refs||{})[k]||LABK.find(x=>x[0]===k)[3];return '<label class="fld"><span>'+n+'</span><input class="inp" data-ref="'+k+'" value="'+r[0]+'-'+r[1]+'"></label>'}).join('')+'</div>'}
@@ -3447,10 +3345,10 @@ function openSettings(focus){const f=S.foods.filter(f=>!f.off).length;let h='<di
   if(own)h+=grp('foods','食物','','<button class="frow" id="goFood" aria-expanded="false"><span>'+f+' 種食物・點這裡展開</span><i>›</i></button><div id="fBoxSet" class="fbox2" hidden></div>');
   if(own)h+=grp('unit','記錄單位與熱量','1 g 的熱量只在食物沒填熱量時使用。',unitGrid());
   if(own)h+=grp('lists','品項清單','記錄時可以選的保健品、藥品和異常狀況。',[['sup','保健品'],['med','藥品'],['abn','異常狀況']].map(([k,n])=>'<span class="fl">'+n+'</span><div class="ilist">'+S.meta[k].map((v,i)=>'<span>'+esc(v)+'<button data-idel="'+k+'" data-v="'+esc(v)+'" aria-label="移除">×</button></span>').join('')+'<input data-iadd="'+k+'" placeholder="＋ 新增"></div>').join(''));
-  if(own)h+=grp('refs','血檢正常範圍','每家醫院的機器不一樣，照你手上那張單子改。只影響紅字，不影響記的數字。',refRows());
+  if(own)h+=grp('refs','血檢參考區間','每家醫院的機器不一樣，照你手上那張單子改。只影響紅字，不影響記的數字。',refRows());
   h+=grp('style','外觀','','<div class="stl" id="stSeg" style="grid-template-columns:repeat(5,1fr)">'+STY.map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>');
   if(!DEMO())h+=grp('demo','範例','','<button class="btn" data-dmo="0">看範例（不會動到你的資料）</button>');
-  if(PREVIEW)h+=grp('vet','給你和獸醫看的開關','就醫提醒和健康觀察還沒請獸醫看過，正式版是關的。這個開關只在試看頁有。','<button class="btn" data-vetp="1">'+(vetPeek()?'收起來，看正式版的樣子':'打開還沒審的提醒')+'</button>');
+  
   h+=grp('ver','版本紀錄','每一版改了什麼，點一版可以展開。','<div>'+verHtml()+'</div>');
   h+=LEGAL()+'<div class="sver">'+APPNAME+' '+APPVER+'（'+BUILD+'）</div>';
   const s=openSheet(h);bindSettings(s);if(focus){const t=s.querySelector('.sgrp[data-k="'+focus+'"]');if(t&&t.scrollIntoView)setTimeout(()=>t.scrollIntoView({block:'start'}),60)}}
@@ -3695,7 +3593,7 @@ function famHtml(m){const opt=k=>FOPT.map(([v,n])=>'<option value="'+v+'"'+(v===
 document.addEventListener('change',async ev=>{const i=ev.target;if(!i.dataset||i.dataset.fr==null)return;try{await famRole(+i.dataset.fr,i.value);toast('身分改好了')}catch(e){toast(e.message)}const x=$('#clBox');if(x)x.innerHTML=cloudHtml2()});
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-cl],[data-fl],[data-fd]');if(!b)return;const d=b.dataset,re=()=>{const x=$('#clBox');if(x)x.innerHTML=cloudHtml2()};
   try{if(d.cl==='in')return login();if(d.cl==='sync'){await sync(true);return re()}if(d.cl==='change')return login({change:1});
-    if(d.fl!=null)return copyText('我在記'+(S.meta.cats.map(c=>c.name).join('、').slice(0,40)||'貓咪')+'每天吃喝和看醫生的狀況，想請你跟我一起照顧。點這裡就能加入：\n'+famLink(S.fam[+d.fl]),'已複製，貼給對方就好');
+    if(d.fl!=null)return copyText('我在記'+(S.meta.cats.map(c=>c.name).join('、').slice(0,40)||'貓咪')+'每天吃喝和看診的狀況，想請你跟我一起照顧。點這裡就能加入：\n'+famLink(S.fam[+d.fl]),'已複製，貼給對方就好');
     if(/^(out|leave)$/.test(d.cl)||d.fd!=null){if(d.sure!=='1'){b.dataset.sure='1';b.textContent=d.cl==='out'?'確定登出？這台的資料會清掉，雲端的還在':'確定？';return}}
     if(d.cl==='out'){if(S.queue.length){await sync(true);if(S.queue.length)return toast('還有 '+S.queue.length+' 筆沒傳上去，先連上網路再登出')}wipe();return location.reload()}
     if(d.cl==='leave'){S.book=null;LS.set('book',null);localZero();S.cfg.pdir='';S.cfg.pshare={};save();await sync(true);render();return re()}
