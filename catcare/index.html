@@ -1367,7 +1367,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301626"></script>
+<script src="config.js?v=202612301630"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1448,7 +1448,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.19', BUILD='2026-12-30 16:26';
+const APPVER='測試版 0.19', BUILD='2026-12-30 16:30';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2584,7 +2584,8 @@ document.addEventListener('click',ev=>{const T=ev.target;if(!T.closest)return;co
  *   到期：可以看、匯出、列印，不能再記或修改。資料在使用者自己的雲端，不會不見。
  * 有沒有付費去問小主機（伺服器/pay-worker.js），只送一串亂數代號，不送貓咪記錄、姓名、信箱。
  * 問不到主機的時候一律從寬：付過的人多等 14 天，不會因為我們的主機壞掉就不能記。 */
-function planPeek(){try{return PREVIEW?localStorage.getItem(ROOT+'planPeek')||'':''}catch(e){return ''}}
+let PEEK=null;
+function planPeek(){if(!PREVIEW)return '';if(PEEK!==null)return PEEK;try{return localStorage.getItem(ROOT+'planPeek')||''}catch(e){return ''}}
 function PAY(){if(planPeek())return {on:true,url:'',price:100,days:30,demo:1};const c=CONF.pay;return c&&c.on===true&&/^https:\/\//.test(c.url||'')&&c.price>0&&/^\d{4}-\d\d-\d\d$/.test(c.from||'')?Object.assign({days:30},c):null}
 const PLANG=14;
 /* {st:'local'|'trial'|'paid'|'end', until} */
@@ -2617,7 +2618,7 @@ async function planManage(b){if(PAY().demo)return toast('這是樣子，不會�
 /* 從付款頁回來：金流那邊確認要幾秒，多問幾次 */
 async function planBack(){const t=LS.get('buying',0);if(!t||!PAY()||Date.now()-t>864e5)return;LS.set('buying',0);for(let i=0;i<4;i++){await planCheck(true);if((planState()||{}).st==='paid'){hideBar();return toast('付款確認了，謝謝你')}await new Promise(r=>setTimeout(r,window.__fast?5:3000))}}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pl]');if(!b)return;const k=b.dataset.pl;if(k==='open')return planOpen();if(k==='buy')return planBuy(b);if(k==='manage')return planManage(b);if(k==='login'){closeSheet();return login()}if(k==='x')return closeSheet();
-  if(k.startsWith('peek:')){try{k==='peek:'?localStorage.removeItem(ROOT+'planPeek'):localStorage.setItem(ROOT+'planPeek',k.slice(5))}catch(e){}hideBar();document.documentElement.classList.toggle('ro',locked());render();planBar();openSettings('peek')}});
+  if(PREVIEW&&k.startsWith('peek:')){PEEK=k.slice(5);try{k==='peek:'?localStorage.removeItem(ROOT+'planPeek'):localStorage.setItem(ROOT+'planPeek',k.slice(5))}catch(e){}hideBar();document.documentElement.classList.toggle('ro',locked());render();planBar();openSettings('peek')}});
 function planPeekGrp(){if(!PREVIEW)return '';const n=planPeek();return grp('peek','看收費版的樣子','只有這個試看頁有。正式網址是關的，不會收錢。','<div class="pills">'+[['','關著'],['trial','免費試用中'],['paid','已付費'],['end','到期了']].map(([k,t])=>'<button data-pl="peek:'+k+'" class="'+(n===k?'on':'')+'">'+t+'</button>').join('')+'</div>')}
 
 /* ================= 目標：照顧任務、目標、分階段、換糧試驗 =================
