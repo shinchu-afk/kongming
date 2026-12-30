@@ -1329,6 +1329,11 @@ html.pv #pGoal{display:none}
 .hsec{font-size:16px;font-weight:700;margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
 .hst{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:8px;margin:0 0 8px;font-size:15px}.hsg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 :root:root .hsg button{min-height:44px;margin:0;padding:0 2px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px;white-space:nowrap;box-shadow:none}:root:root .hsg button[aria-pressed=true]{background:var(--key);border-color:var(--key);color:var(--card);font-weight:700}
+/* 健康頁四顆按鈕：手機兩排，寬的時候一排 */
+.mbar.qua.fbar{grid-template-columns:repeat(2,minmax(0,1fr))}:root .mbar.qua .btn.p{grid-column:auto;font-size:15px;min-height:48px}:root .mbar.qua .btn{min-height:48px;padding:0 2px;white-space:nowrap}@media(min-width:700px){.mbar.qua.fbar{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.psh{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.65}.psh p{margin:0 0 6px}.psh p:last-child{margin:0}.psh b{display:inline-block;min-width:68px}
+.psw{font-size:14px;margin:-4px 0 12px;color:var(--ink);font-weight:600}.pslist{border-top:1px solid var(--line)}.psr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.psr label{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center}.psr label span{font-size:15.5px;font-weight:600;line-height:1.35}.psr small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}.psr .inp{margin:0;text-align:right;font-size:17px}.psr .btn{min-height:44px;padding:0 10px;font-size:14px}.psr em,.psr i{grid-column:1/-1;font-style:normal;font-size:13px;line-height:1.5}.psr em{font-weight:600}.psr i{color:var(--mute);overflow-wrap:anywhere}.psr.warn .inp{border:1.5px solid var(--pri)}.psr.off label{opacity:.45}.psr.off em{display:none}.psl{line-height:1.7;overflow-wrap:anywhere}
+.mbar.qua.sh .btn:first-child{grid-column:1/-1}@media(min-width:700px){.mbar.qua.sh.fbar{grid-template-columns:repeat(5,minmax(0,1fr))}.mbar.qua.sh .btn:first-child{grid-column:auto}}
 
 </style>
 </head>
@@ -1358,7 +1363,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612301356"></script>
+<script src="config.js?v=202612301434"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1439,7 +1444,7 @@ function catSvg(k){const [,m,d,w]=FUR[k]||FUR.gray,L='#2c3a47',tab=k==='gray'||k
   '<path d="M190 334c-34-8-72-10-106-4M192 360c-32 0-66 8-94 22M454 334c34-8 72-10 106-4M452 360c32 0 66 8 94 22" fill="none" stroke="'+(k==='white'||k==='calico'?'#aab6c1':'#fff')+'" stroke-width="5" opacity=".9"/>'+
   '</svg>'}
 
-const APPVER='測試版 0.12', BUILD='2026-12-30 13:56';
+const APPVER='測試版 0.13', BUILD='2026-12-30 14:34';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -2225,7 +2230,7 @@ function goObs(){S.view='med';S.mtab='obs';mOpen=null;openId=null;render();$('#p
 function copyText(s,msg){const ok=()=>toast(msg||'已複製');const old=()=>{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){toast('複製不了，請長按文字選取')}a.remove()};navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s).then(ok,old):old()}
 document.addEventListener('click',e=>{const T=e.target;if(!T.closest)return;if(T.closest('[data-obs]'))return goObs();const h=T.closest('[data-ob]');if(h){const x=h.nextElementSibling,op=h.getAttribute('aria-expanded')!=='true';h.setAttribute('aria-expanded',op);op?slideOpen(x):slideClose(x);return}});
 function renderMed(){const L=medList();const labs=L.filter(e=>e.type==='lab').slice().reverse(),vets=L.filter(e=>e.type==='vet'),homes=L.filter(e=>e.type==='home');
-  if(S.mtab==='obs'&&!VET())S.mtab='';const tab=S.mtab||(VET()?'obs':'track');let h=(locked()?'':'<div class="fbar mbar tri"><button class="btn p" data-mn="lab">＋ 血檢指數</button><button class="btn" data-mn="vet">＋ 看醫生</button><button class="btn" data-mn="home">＋ 自行檢驗</button></div>')+'<div class="seg mseg">'+(VET()?[['obs','觀察']]:[]).concat([['track','追蹤'],['visit','回診'],['trend','趨勢'],['grid','檢驗表'],['list','清單']]).map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
+  if(S.mtab==='obs'&&!VET())S.mtab='';const tab=S.mtab||(VET()?'obs':'track');let h=(locked()?'':'<div class="fbar mbar qua'+(SHOT()?' sh':'')+'">'+shotBtn()+'<button class="btn'+(SHOT()?'':' p')+'" data-ps="open">貼報告文字</button><button class="btn" data-mn="lab">＋ 血檢指數</button><button class="btn" data-mn="vet">＋ 看醫生</button><button class="btn" data-mn="home">＋ 自行檢驗</button></div>')+'<div class="seg mseg">'+(VET()?[['obs','觀察']]:[]).concat([['track','追蹤'],['visit','回診'],['trend','趨勢'],['grid','檢驗表'],['list','清單']]).map(([k,t])=>'<button data-mt="'+k+'" aria-pressed="'+(tab===k)+'">'+t+'</button>').join('')+'</div>';
   if(tab==='list'&&!locked())h+='<div class="small" style="margin:-2px 0 10px">報告有好幾頁就一頁拍一張，照片會跟著那一次的數字。</div>';
   const mk=(e)=>'<div class="mdb'+(mOpen===e.id?' open':'')+'" data-mid="'+e.id+'">'+medCard(e)+'<div class="mdx">'+(mOpen===e.id?'<div class="fxin">'+medEdit(e)+'</div>':'')+'</div></div>';
   if(tab==='list'){
@@ -2887,6 +2892,112 @@ function homeVisit(from,to){const L=medList().filter(e=>e.type==='home'&&e.date>
 function homeSheet(){const L=S.entries.filter(e=>e.type==='home').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));if(!L.length)return null;const N=HOMEALL.concat(HOMES),X=[...new Set(L.flatMap(e=>Object.keys(e.hx||{})))];
   return {name:'自行檢驗',rows:[['日期','時間','貓咪'].concat(HOMEALL.map(x=>x[1]+(x[2]?' '+x[2]:'')),HOMES.map(x=>'試紙 '+x[1]),X,['備註'])].concat(L.map(e=>[e.date,e.time||'',catName(catOfE(e))].concat(N.map(x=>{const v=(e.hv||{})[x[0]];return hHas(v)?v:''}),X.map(k=>{const v=(e.hx||{})[k];return hHas(v)?v:''}),[e.text||'']))),w:[13,8,10]}}
 
+/* ================= 貼報告文字：把手機複製下來的檢驗單、看診單文字分成一格一格，核對過才存 =================
+ * 全部在這台做，不連網。沒按「存起來」之前什麼都不會存。
+ * 排版有三種：一行一項、名稱和數字上下交錯、一整欄名稱接一整欄數字；後兩種會提醒要核對。 */
+const PAL={'磷':'PHOS','無機磷':'PHOS',IP:'PHOS',P:'PHOS',PHOS:'PHOS',PHOSPHORUS:'PHOS',PHOSPHATE:'PHOS','肌酐':'CREA',CRE:'CREA',CREAT:'CREA','尿素氮':'BUN','血液尿素氮':'BUN',UREA:'BUN','UREA NITROGEN':'BUN','BLOOD UREA NITROGEN':'BUN',GPT:'ALT','ALT(GPT)':'ALT','GPT(ALT)':'ALT','GPT/ALT':'ALT','ALT/GPT':'ALT','肝指數':'ALT','甲狀腺素':'TT4','血鈣':'CA','血鉀':'K','血鈉':'NA','血氯':'CL',PCV:'HCT',HGB:'HGB','血糖值':'GLU'};
+const PWT=/^(體重|WEIGHT|WT|BW|BODY WEIGHT)$/i,PNO=/^(NO|ID|TEL|FAX|PAGE|DATE|TIME|AGE|SEX|LOT|REF|RANGE|MG|DL|ML|KG|MIN|MAX|LOW|HIGH|NORMAL|RESULT|UNIT|UNITS|TEST|CAT|FELINE|DSH|MR|MS|DR|PM|AM|H|L|N|X|NA)$/i;
+function pCode(s){s=String(s||'').trim();if(!s)return null;if(PWT.test(s))return {id:'KG',n:'體重'};const u=s.toUpperCase().replace(/\s+/g,' ');const z=PAL[u]||PAL[s];if(z)return {id:z,n:s};const q=labCode(s);return q&&(LABDEF[q.id]||LABDEF[q.c])?{id:q.id,n:s,pct:q.pct}:null}
+function pNorm(t){return String(t||'').replace(/\r/g,'').normalize('NFKC').replace(/[‐‑–—−]/g,'-').replace(/[∼〜～]/g,'~').replace(/μ/g,'µ').replace(/[ \t\u00a0\u3000|]+/g,' ')}
+const PDATE=/(\d{4}|民國\s*\d{2,3}|1\d\d)\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?|(\d{1,2})\/(\d{1,2})\/(\d{4})/;
+function pDates(line){const o=[];const re=new RegExp(PDATE.source,'g');let m;while((m=re.exec(line))){let y,mo,d,un=false;if(m[1]){y=+m[1].replace(/\D/g,'');if(y<1911)y+=1911;mo=+m[2];d=+m[3]}else{y=+m[6];mo=+m[4];d=+m[5];if(mo>12){const t=mo;mo=d;d=t}else if(d<=12&&d!==mo)un=true}
+  const x=new Date(Date.UTC(y,mo-1,d));if(mo>=1&&mo<=12&&x.getUTCDate()===d&&y>=2000&&y<=2100)o.push({d:y+'-'+pad(mo)+'-'+pad(d),un})}return o}
+/* 一段文字裡的數字：先挑出參考範圍，剩下的才是檢驗值 */
+function pNums(s){const ref=[],un=[];let t=' '+s+' ',odd=false;
+  t=t.replace(/(?:x\s*)?10\s*[\^*]?\s*\d{1,2}\s*\/\s*[a-zA-Zµ]+/gi,m=>{un.push(m.trim());return ' '}).replace(/[a-zA-Zµ]+\s*\/\s*[a-zA-Zµ]+/g,m=>{un.push(m.replace(/\s/g,''));return ' '});
+  t=t.replace(/(\d)\s+\.\s*(\d)|(\d)\.\s+(\d)/g,(m,a,b,c,d)=>{odd=true;return (a||c)+'.'+(b||d)}).replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d{1,2})(?!\d)/g,(m,a,b)=>{odd=true;return a+'.'+b});
+  t=t.replace(/[(\[]?\s*(\d+(?:\.\d+)?)\s*[-~]\s*(\d+(?:\.\d+)?)\s*[)\]]?/g,(m,a,b)=>{ref.push(a+'-'+b);return ' ';});
+  if(/%/.test(t)){un.push('%');t=t.replace(/%/g,' ')}
+  const val=[];t=t.replace(/([<>≤≥])?\s*(?:=\s*)?(-?\d+(?:\.\d+)?)/g,(m,c,n)=>{const x=(c==='≤'?'<':c==='≥'?'>':c||'')+n;val.push(x);return ' '});
+  return {ref,val,u:un.find(x=>x!=='%')||un[0]||'',odd,rest:t.replace(/[^A-Za-z\u4e00-\u9fff]+/g,' ').trim()}}
+/* 在一行裡找項目名稱：從每個詞開始，越長越優先 */
+function pNames(line){const w=line.split(' ').filter(Boolean),out=[];for(let i=0;i<w.length;i++){let hit=null;for(let k=Math.min(5,w.length-i);k>0;k--){const s=w.slice(i,i+k).join(' ').replace(/^[*•·.\-]+|[*:：,=]+$/g,'');if(k>1&&/\d(?:\.\d+)?$/.test(w[i+k-1])&&!pCode(w[i+k-1]))continue;const c=pCode(s);if(c){hit={c,i,k};break}}
+    if(!hit){const m=w[i].match(/^([A-Za-z][A-Za-z\/%+\-]*|[\u4e00-\u9fff]+)[:=]?([<>]?\d.*)$/);if(m){const c=pCode(m[1]);if(c){w.splice(i,1,m[1],m[2]);hit={c,i,k:1}}}}
+    if(hit){out.push(hit);i+=hit.k-1}}return {w,out}}
+const PVF=[['clinic',/^(醫院|院所|動物醫院|clinic|hospital)$/i],['symptom',/^(症狀|主訴|病史|就診原因|chief complaint)$/i],['tests',/^(檢查|檢查項目|檢查結果|理學檢查)$/],['dx',/^(診斷|初步診斷|評估|diagnosis|assessment)$/i],['drugs',/^(治療|處置|用藥|藥物|處方|處方用藥|treatment|rx|medication)$/i],['advice',/^(醫囑|建議|注意事項|回診|衛教|plan|recommendation|recommendations)$/i]];
+function parseReport(txt){const R={items:[],date:'',dun:false,clinic:'',vet:{},left:[]},rows=new Map(),pend=[],vals=[],refs=[];let last=null,vf='',dates=[];
+  const put=(c,v,o)=>{o=o||{};let id=c.id;const old=rows.get(id);if(old){if(v&&old.v&&old.v!==v&&!old.alt.includes(v)){old.alt.push(v);old.w=1}else if(v&&!old.v)Object.assign(old,{v,u:o.u||old.u,ref:o.ref||old.ref,w:o.w||old.w});return old}const r={id,n:c.n,v:v||'',u:o.u||'',ref:o.ref||'',src:o.src||'',alt:[],w:o.w||0,own:!!o.own};rows.set(id,r);R.items.push(r);return r};
+  const flush=()=>{if(pend.length){const n=pend.length,ok=n===1?vals.length>=1:vals.length===n;pend.forEach((p,i)=>{last=put(p.c,ok?vals[i].v:'',{u:ok?vals[i].u:'',ref:p.ref||(n===1?refs[0]:refs.length===n?refs[i]:'')||'',src:p.src+(ok?' ／ '+vals[i].src:''),w:n>1||!ok||vals.length>n||vals[i].odd?1:0})});if(!ok)vals.forEach(x=>R.left.push(x.src))}else vals.forEach(x=>R.left.push(x.src));pend.length=vals.length=refs.length=0};
+  pNorm(txt).split('\n').map(s=>s.trim()).filter(Boolean).forEach(raw=>{
+    let s=raw;const D=pDates(s);if(D.length){if(!/生日|出生|birth|dob|列印|print/i.test(s))D.forEach(d=>dates.push(Object.assign({k:/採|檢驗|檢查|就診|看診|報告|日期|date|collect/i.test(s)?1:0},d)));s=s.replace(new RegExp(PDATE.source,'g'),' ')}
+    s=s.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?/gi,' ').replace(/\s+/g,' ').trim();
+    const ho=!R.clinic&&s.match(/[^\s:]*(?:動物醫院|獸醫院|獸醫診所|動物醫療中心)[^\s:]{0,6}/);if(ho){R.clinic=ho[0].slice(0,30);vf='';return}
+    if(!s||/^[\s:\-~年月日.]*(採檢|檢驗|檢查|就診|看診|報告|列印)?(日期|時間)?[\s:]*$/.test(s))return;
+    const lb=s.match(/^[【\[]?\s*([A-Za-z ]{2,24}|[\u4e00-\u9fff]{2,6})\s*[】\]]?\s*(?:[:：]\s*(.*))?$/),f=lb&&PVF.find(x=>x[1].test(lb[1].trim()));
+    if(f&&(lb[2]!==undefined||/^[【\[]/.test(s)||s===lb[1])){flush();vf=f[0];if(lb[2]){if(vf==='clinic')R.clinic=R.clinic||lb[2].trim().slice(0,30);else R.vet[vf]=(R.vet[vf]?R.vet[vf]+'\n':'')+lb[2].trim()}if(vf==='clinic')vf='';return}
+    const line=s.replace(/([^\d\s])[:=]\s*/g,'$1 ').replace(/\s*\/\s*/g,'/');const N=pNames(line);
+    const got=[];N.out.forEach((h,i)=>{const seg=N.w.slice(h.i+h.k,N.out[i+1]?N.out[i+1].i:undefined).join(' ');got.push([h.c,pNums(seg),seg])});
+    if(vf&&!got.some(g=>g[1].val.length&&g[1].rest.length<8)){R.vet[vf]=(R.vet[vf]?R.vet[vf]+'\n':'')+raw;return}
+    if(got.length){vf='';
+      if(got.every(g=>!g[1].val.length)){if(vals.length)flush();got.forEach(g=>{if(g[1].rest.length<12)pend.push({c:g[0],ref:g[1].ref[0]||'',src:raw})});return}
+      flush();got.forEach(([c,q])=>{const pc=q.u==='%'&&!c.pct&&/^(NEU|LYM|MONO|EOS|BASO|RETIC)$/.test(c.id)?{id:c.id+'%',n:c.n+'%'}:c;const v=q.val[0]||'';last=put(pc,v,{u:q.u,ref:q.ref[0]||(q.val[1]&&/^[<>]/.test(q.val[1])?q.val[1]:''),src:raw,w:!v||q.odd||q.val.filter(x=>!/^[<>]/.test(x)).length>1?1:0})});return}
+    const q=pNums(line);
+    if(!/[A-Za-z\u4e00-\u9fff]{2,}/.test(q.rest.replace(/\b(H|L|HIGH|LOW|NORMAL)\b/gi,''))||(!q.val.length&&!q.ref.length&&q.u)){ // 只有數字、範圍或單位
+      if(pend.length){q.val.length?vals.push({v:q.val[0],u:q.u,odd:q.odd||q.val.length>1,src:raw}):0;if(q.ref.length)refs.push(q.ref[0]);return}
+      if(last&&!q.val.length){if(q.ref.length&&!last.ref)last.ref=q.ref[0];if(q.u&&!last.u)last.u=q.u;return}
+      if(last&&q.val.length===1&&/^[<>]/.test(q.val[0])&&!last.ref){last.ref=q.val[0];return}
+      if(q.val.length)R.left.push(raw);return}
+    // 清單沒有的項目：英文名稱＋數字，而且有單位或範圍
+    const o=line.match(/^([A-Za-z][A-Za-z0-9\-+()\/ ]{0,18}?)\s+([<>]?\s*\d.*)$/);if(o&&q.val.length&&(q.ref.length||q.u)&&!PNO.test(o[1].trim())){const x=pNums(o[2]);if(x.val.length){flush();const nm=o[1].trim().toUpperCase();last=put({id:nm,n:nm},x.val[0],{u:x.u,ref:x.ref[0]||'',src:raw,w:1,own:1});return}}
+    if(/\d/.test(line)||/[\u4e00-\u9fffA-Za-z]{4,}/.test(line))R.left.push(raw)});
+  flush();const T=ymd(new Date());dates=dates.filter(x=>x.d<=T);const best=dates.filter(x=>x.k).sort((a,b)=>b.d.localeCompare(a.d))[0]||dates.sort((a,b)=>b.d.localeCompare(a.d))[0];if(best){R.date=best.d;R.dun=best.un}
+  R.items.forEach(r=>{const d=LABDEF[r.id],p=refPair(r.ref)||(d&&refPair(d[3])),v=parseFloat(String(r.v).replace(/[<>]/,''));if(p&&isFinite(v)&&v>0&&(v>p[1]*15||(p[0]>0&&v<p[0]/15)))r.far=1;if(r.id==='KG'&&v>15)r.far=1});return R}
+/* ---------- 畫面 ---------- */
+let PS=null; // {t 貼的字, r 分好的結果}
+function pasteOpen(){if(locked())return toast(lockMsg());PS=PS||{t:''};const s=openSheet('<div class="etb"><button class="etx" data-ps="x">取消</button><h2>貼上報告的文字</h2><span></span></div><div class="jnb">不用一格一格打。手機可以把照片裡的字複製下來，貼到這裡，我幫你分好。</div>'+
+  '<div class="psh"><p><b>iPhone</b>打開報告的照片，按住上面的字，選「全選」再按「拷貝」。</p><p><b>Android</b>用 Google 智慧鏡頭或相簿打開照片，選「文字」，全選後複製。</p><p><b>PDF</b>打開檔案，全選後複製。</p></div>'+
+  '<label class="fld"><span>報告的文字</span><textarea class="inp" id="psT" rows="7" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="例如&#10;CREA 1.85 mg/dL 0.8-2.4&#10;BUN 28.5">'+esc(PS.t)+'</textarea></label>'+(navigator.clipboard&&navigator.clipboard.readText?'<button class="btn" data-ps="c" style="width:100%">貼上剛剛複製的</button>':'')+
+  '<button class="btn p" data-ps="go" style="width:100%;margin-top:10px">幫我分好</button><div class="small" style="margin-top:10px">報告有好幾頁，就一頁一頁接著貼。文字只在這台處理，不會傳出去。</div>');s.scrollTop=0}
+function pasteRead(t,F){PS={t,F:F||null,r:parseReport(t)};PS.r.nod=!PS.r.date;PS.r.date=PS.r.date||ymd(new Date());pasteShow()}
+function psName(r){const d=LABDEF[r.id];return r.id==='KG'?'體重':d?((d[1]?d[1]+' ':'')+(d[2]||d[0])):r.id.endsWith('%')&&LABDEF[r.id.slice(0,-1)]?(LABDEF[r.id.slice(0,-1)][1]||'')+' '+r.id:r.id}
+function psWhy(r){if(r.alt.length)return '報告上有兩個數字：'+[r.v].concat(r.alt).join('、');if(!r.v)return '有看到名稱，找不到數字，請自己填';if(r.far)return '跟報告的參考範圍差很多，看一下小數點';if(r.own)return '清單沒有的項目，不要就按「不存」';return r.w?'這一格我不太確定，請對一下':''}
+function pasteShow(){const R=PS.r,L=R.items,V=PVF.slice(1).filter(f=>R.vet[f[0]]),VN={symptom:'症狀',tests:'檢查項目',dx:'診斷',drugs:'治療',advice:'醫囑'};const none=!L.length&&!V.length;
+  openSheet('<div class="etb"><button class="etx" data-ps="back">重貼</button><h2>對一下再存</h2><span></span></div>'+
+  (none?'<div class="jnt">這段文字裡，我沒有找到檢驗數字</div><div class="jnb">可能是複製的時候漏掉數字那一欄。可以按「重貼」再試一次，或把整段先存成看醫生的備註。</div>':'<div class="jnb">'+(L.length?'找到 '+L.length+' 項。':'')+'數字是從文字分出來的，請拿著報告對一遍，錯的直接改。</div>')+
+  '<div class="row2"><label class="fld"><span>日期</span><input class="inp" type="date" data-pf="date" value="'+esc(R.date)+'"></label><label class="fld"><span>醫院</span><input class="inp" data-pf="clinic" value="'+esc(R.clinic)+'" placeholder="可不填"></label></div>'+
+  (R.nod?'<div class="psw">報告上沒看到日期，先放今天。</div>':R.dun?'<div class="psw">日期的月和日可能會反過來，請對一下。</div>':'')+(S.meta.cats.length>1?'<div class="small" style="margin:0 0 10px">會存到'+esc(curCat().name||'這隻貓')+'的紀錄。</div>':'')+
+  (L.length?'<div class="pslist">'+L.map((r,i)=>{const w=psWhy(r);return '<div class="psr'+(r.off?' off':'')+(w?' warn':'')+'"><label><span>'+esc(psName(r))+'<small>'+esc([r.u,r.ref?'範圍 '+r.ref:''].filter(Boolean).join('・'))+'</small></span><input class="inp" inputmode="decimal" data-pi="'+i+'" value="'+esc(r.v)+'"'+(r.off?' disabled':'')+'></label><button class="btn" data-po="'+i+'">'+(r.off?'要存':'不存')+'</button>'+(w?'<em>'+esc(w)+'</em>':'')+'<i>'+esc(r.src.length>90?r.src.slice(0,90)+'…':r.src)+'</i></div>'}).join('')+'</div>':'')+
+  (V.length?'<div class="hsec">看診的內容</div>'+V.map(f=>'<label class="fld"><span>'+VN[f[0]]+'</span><textarea class="inp" rows="2" data-pv="'+f[0]+'">'+esc(R.vet[f[0]])+'</textarea></label>').join(''):'')+
+  (R.left.length&&!none?'<div class="hsec">我沒看懂的</div><div class="small psl">這些不會存進去。裡面如果有檢驗數字，存好以後可以自己補。<br>'+R.left.slice(0,30).map(esc).join('<br>')+'</div>':'')+
+  (none?'<button class="btn p" data-ps="note" style="width:100%;margin-top:12px">整段存成看醫生的備註</button>':'<button class="btn p" data-ps="save" style="width:100%;margin-top:14px">存起來</button>'));autoTaAll($('#sheet'))}
+function psVal(r){const t=nz(r.v);if(t==='')return '';if(/^[<>]\s*\d+(\.\d+)?$/.test(t))return LABMAIN[r.id]?null:t.replace(/\s/g,'');return nv(t)}
+function pasteSave(){if(locked())return toast(lockMsg());const R=PS.r;if(!/^\d{4}-\d\d-\d\d$/.test(R.date))return toast('請填日期');const bad=R.items.find(r=>!r.off&&psVal(r)===null);if(bad){toast('「'+psName(bad)+'」要填數字，不要的話按「不存」');const i=document.querySelector('#sheet [data-pi="'+R.items.indexOf(bad)+'"]');if(i)i.focus();return}
+  const use=R.items.filter(r=>!r.off&&psVal(r)!==''),base={date:R.date,time:'',cat:S.cat,clinic:R.clinic.trim(),src:PS.F?'拍報告':'貼文字'};let msg='',open='';
+  if(use.length){const e=Object.assign({id:uid(),type:'lab'},base);use.forEach(r=>{const v=psVal(r),m=LABMAIN[r.id];if(m){e[m]=v;if(r.ref&&m!=='kg')e.ref=Object.assign({},e.ref,{[m]:r.ref})}else{e.ext=e.ext||{};e.ext[r.id]={v,u:r.u||'',ref:r.ref||''}}});
+    const o=S.entries.find(x=>x.type==='lab'&&x.date===e.date&&(x.cat||S.meta.cats[0].id)===S.cat&&clinicOk(x.clinic,e.clinic)&&canEdit(x));
+    if(o){const c=JSON.parse(JSON.stringify(o)),q=labMerge(c,e);if(commit(c)===false)return;msg=mergeMsg(q);open=o.id}else{if(commit(e)===false)return;msg='存好了，'+use.length+' 項';open=e.id}}
+  const VK2=PVF.slice(1).map(f=>f[0]).filter(k=>String(R.vet[k]||'').trim());if(VK2.length){const e=Object.assign({id:uid(),type:'vet'},base);VK2.forEach(k=>e[k]=R.vet[k].trim());if(commit(e)===false)return;msg=msg?msg+'，看診內容也存了':'存好了';open=open||e.id}
+  if(!open)return toast('沒有要存的內容');const F=PS.F;PS=null;save();soonSync();closeSheet();S.view='med';S.mtab='list';mOpen=null;render();toast(msg);if(F)shotPics(open,F)}
+function pasteNote(){const e={id:uid(),type:'vet',date:PS.r.date,time:'',cat:S.cat,clinic:PS.r.clinic,src:PS.F?'拍報告':'貼文字',text:PS.t.trim().slice(0,4000)};if(!e.text)return toast('沒有文字');if(commit(e)===false)return;PS=null;save();soonSync();closeSheet();S.view='med';S.mtab='list';mOpen=e.id;render();toast('存成看醫生的備註了')}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-ps],[data-po]');if(!b)return;const v=b.dataset.ps;
+  if(b.dataset.po!=null){const r=PS.r.items[+b.dataset.po];r.off=!r.off;const w=b.closest('.psr');w.classList.toggle('off',r.off);w.querySelector('input').disabled=r.off;b.textContent=r.off?'要存':'不存';return}
+  if(v==='open')return pasteOpen();if(v==='x'){PS=null;return closeSheet()}if(v==='back')return pasteOpen();
+  if(v==='c')return navigator.clipboard.readText().then(t=>{const i=$('#psT');if(!i)return;if(!t.trim())return toast('剪貼簿是空的，先去複製報告的文字');i.value=(i.value.trim()?i.value.trim()+'\n':'')+t;PS.t=i.value},()=>toast('這個瀏覽器不讓我讀，請長按格子選「貼上」'));
+  if(v==='go'){const t=$('#psT').value;if(!t.trim())return toast('先把報告的文字貼進來');return pasteRead(t)}if(v==='save')return pasteSave();if(v==='note')return pasteNote()});
+document.addEventListener('input',ev=>{const i=ev.target,d=i.dataset||{};if(!PS)return;if(i.id==='psT')PS.t=i.value;else if(!PS.r)return;else if(d.pi!=null)PS.r.items[+d.pi].v=i.value;else if(d.pf)PS.r[d.pf]=i.value;else if(d.pv){PS.r.vet[d.pv]=i.value;autoTa(i)}});
+
+/* ================= 拍了就填：把報告照片送去讀成文字，再走「貼報告文字」同一套核對 =================
+ * 會產生費用，所以預設關著。config.js 沒有 shot:{on:true,url:'https://…'} 時，畫面不出現、也不連線。
+ * 伺服器的程式在 伺服器/read-worker.js，還沒有放到任何地方。 */
+function SHOT(){const c=CONF.shot;return !!(c&&c.on===true&&/^https:\/\//.test(c.url||''))}
+function shotBtn(){return SHOT()?'<button class="btn p" data-sh="open">拍報告</button>':''}
+let SB=false; // 正在讀
+function shotOpen(){if(!SHOT())return;if(locked())return toast(lockMsg());openSheet('<div class="etb"><button class="etx" data-sh="x">取消</button><h2>拍報告</h2><span></span></div>'+
+  '<div class="jnb">選檢驗單或看診單的照片，我幫你把數字讀出來。讀完你對過一遍，才會存。</div><div class="psh"><p>按「選照片」以後，照片會送到我們的主機，再交給 Google 的 AI 讀。我們讀完不留照片。</p><p>上面如果有你的名字、電話或地址，可以先遮起來再拍。</p></div>'+
+  '<label class="fld"><span>使用碼</span><input class="inp" id="shC" autocomplete="off" autocapitalize="characters" value="'+esc(LS.get('shot','')||'')+'"></label>'+
+  '<label class="btn p" style="width:100%">選照片（一次最多 6 張）<input type="file" accept="image/*" multiple id="shF" hidden></label><div class="small" id="shM" role="status" style="margin-top:12px"></div>')}
+/* 送出去的是縮小的 JPG（最長邊 2000），重新畫過就不會帶著拍照地點 */
+function shotJpg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('有一張照片讀不到，請先存成 JPG 再選'))};im.src=u})}
+const SHERR={code:'使用碼不對，請再看一次',cap:'這個月的張數用完了，可以先用「貼報告文字」',off:'這個功能現在沒有開',big:'照片太大，請重拍一張',busy:'現在讀不了，等一下再試，或先用「貼報告文字」'};
+async function shotRead(files){if(!SHOT()||SB)return;const code=$('#shC').value.trim();if(!code)return toast('請先填使用碼');const F=[...files].slice(0,6);if(!F.length)return;const say=t=>{const m=$('#shM');if(m)m.textContent=t};SB=true;const out=[];
+  try{for(let i=0;i<F.length;i++){say(F.length>1?'正在讀第 '+(i+1)+' 張，共 '+F.length+' 張':'正在讀，請等一下');const img=await shotJpg(F[i]);let r;try{r=await fetch(CONF.shot.url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({code,img})})}catch(e){throw new Error('連不上，請看一下網路')}
+      const j=await r.json().catch(()=>({}));if(!r.ok||typeof j.text!=='string')throw new Error(SHERR[j.err]||SHERR.busy);out.push(j.text.slice(0,20000))}
+    LS.set('shot',code);if(!$('#shM'))return;pasteRead(out.join('\n'),F)}catch(e){say(e.message);toast(e.message)}finally{SB=false}}
+/* 存好以後，把原圖附在那一筆 */
+async function shotPics(id,F){const L=[];for(const f of F){try{L.push(await picAdd(f))}catch(e){toast(e.message)}}const e=S.entries.find(x=>x.id===id);if(!e||!L.length)return;const c=JSON.parse(JSON.stringify(e));c.pics=(c.pics||[]).concat(L);if(commit(c)===false)return;save();soonSync();render()}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-sh]');if(!b)return;if(b.dataset.sh==='open')return shotOpen();closeSheet()});
+document.addEventListener('change',ev=>{const i=ev.target;if(i.id==='shF'&&i.files.length){const f=[...i.files];i.value='';shotRead(f)}});
+
 /* ================= 回診摘要：一頁，給醫生看 ================= */
 function lastVisit(){const T=ymd(new Date()),v=medList().find(e=>e.type==='vet'&&e.date<T);return v?v.date:''}
 function visitRange(){const T=ymd(new Date()),k=S.vr||(lastVisit()?'last':'30');return [k,k==='last'?lastVisit():addD(T,-(+k)+1),T]}
@@ -3274,6 +3385,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.13','2026/12/30','報告可以用貼的',[['新','「健康」最上面多了「貼報告文字」：用手機複製報告上的字，貼進來會幫你分成一格一格，核對過才存'],['新','同一天已經有血檢的話，會併在一起。兩邊數字不一樣時，留著原本的並告訴你是哪一項']]],
 ['測試版 0.12','2026/12/30','三位小數照打的顯示',[['修','尿比重這種三位小數的數字，存的是對的，但「今日」和統計會少一位，例如 1.035 顯示成 1.03。現在每一頁都跟打的一樣']]],
 ['測試版 0.11','2026/12/30','健康頁可以記在家自己驗的',[['新','「健康」最上面多了「＋ 自行檢驗」：血糖、血壓、體溫、睡著時呼吸、尿液試紙，清單沒有的可以自己加，也能放照片'],['新','檢驗表、趨勢和回診摘要會列出在家驗的，跟醫院驗的分開'],['改','在家量的血糖、血壓、呼吸，跟「記一筆」記的接在同一條趨勢線']]],
 ['測試版 0.10','2026/12/30','邀請家人的字，改成像人在說話',[['改','邀請會寫是誰想跟你一起照顧哪隻貓，加入以後會怎樣也用白話說'],['改','按「複製邀請」貼給家人的那段話，也改得像你自己傳的']]],
