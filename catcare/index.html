@@ -6,9 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="貓咪照護日誌">
+<meta name="apple-mobile-web-app-title" content="貓起居注">
 <meta name="theme-color" content="#c2e1ff">
-<title>貓咪照護日誌</title>
+<title>貓起居注｜貓咪照護日誌</title>
 <meta name="description" content="記錄貓咪的吃喝、便便尿尿、血檢和看診，回診前整理成一頁。資料存在自己的手機或 Google 雲端。">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
@@ -1408,6 +1408,9 @@ html.pv #pGoal{display:none}
 .tiles:has(>.meals)>.tile.w:nth-child(odd):last-child{grid-column:auto}
 .tiles:has(>.meals)>.tile.w:nth-child(even):last-child{grid-column:1/-1}
 
+/* 名字：主名大、副名小 */
+#brand b small{display:block;font-family:var(--sans,inherit);font-size:12px;font-weight:400;letter-spacing:.04em;opacity:.75;margin-top:2px}
+
 </style>
 </head>
 <body>
@@ -1430,17 +1433,17 @@ html.pv #pGoal{display:none}
   <button id="mic" aria-label="用說的記"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button id="fab" aria-label="記一筆"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabT">記一筆</span></button>
 </main>
-<aside id="side"><div id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.500 12.500V5l6 3.700h7l6-3.700v7.500c1.300 1.800 2 3.700 2 5.800 0 5.300-5 8.700-11.500 8.700S4.500 23.600 4.500 18.300c0-2.100.7-4 2-5.800z"/><path d="M11.500 16.800h.01M20.500 16.800h.01" stroke-width="2.800"/><path d="M14.500 20.500c.5.700 1 .7 1.500 0 .5.700 1 .7 1.500 0"/></svg><b>貓咪照護日誌</b></div><nav id="nav"><button data-v="today" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.300V12l3.200 2"/></svg><span>今日</span></button><button data-v="cal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>月曆</span></button><button data-v="goal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4.500h11.500l-2.600 4 2.600 4H6"/></svg><span>目標</span></button><button data-v="stat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>統計</span></button><button data-v="food" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500h18a9 9 0 0 1-4.600 7.500H7.600A9 9 0 0 1 3 11.500zM8 8h.01M12 6.300h.01M16 8h.01"/></svg><span>食物</span></button><button data-v="med" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.300 3.800h5.400v5.500h5.500v5.400h-5.500v5.500H9.300v-5.500H3.800V9.300h5.500z"/></svg><span>健康</span></button><button data-v="more" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/></svg><span>更多</span></button></nav><footer id="foot"></footer></aside>
+<aside id="side"><div id="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.500 12.500V5l6 3.700h7l6-3.700v7.500c1.300 1.800 2 3.700 2 5.800 0 5.300-5 8.700-11.500 8.700S4.500 23.600 4.500 18.300c0-2.100.7-4 2-5.800z"/><path d="M11.500 16.800h.01M20.500 16.800h.01" stroke-width="2.800"/><path d="M14.500 20.500c.5.700 1 .7 1.500 0 .5.700 1 .7 1.500 0"/></svg><b>貓起居注<small>貓咪照護日誌</small></b></div><nav id="nav"><button data-v="today" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.300V12l3.200 2"/></svg><span>今日</span></button><button data-v="cal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg><span>月曆</span></button><button data-v="goal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4M6 4.500h11.500l-2.600 4 2.600 4H6"/></svg><span>目標</span></button><button data-v="stat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>統計</span></button><button data-v="food" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.500h18a9 9 0 0 1-4.600 7.500H7.600A9 9 0 0 1 3 11.500zM8 8h.01M12 6.300h.01M16 8h.01"/></svg><span>食物</span></button><button data-v="med" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.300 3.800h5.400v5.500h5.500v5.400h-5.500v5.500H9.300v-5.500H3.800V9.300h5.500z"/></svg><span>健康</span></button><button data-v="more" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/></svg><span>更多</span></button></nav><footer id="foot"></footer></aside>
 </div>
 <div class="scrim" id="scrim"><div class="sheet" id="sheet"></div></div>
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612311123"></script>
+<script src="config.js?v=202612311139"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
-const APPNAME='貓咪照護日誌';
+const APPNAME='貓起居注',APPSUB='貓咪照護日誌';/* 2026/12/31 前叫「貓咪照護日誌」，那時候建立的雲端檔案名稱不動 */
 const ROOT='catcare.';
 const DEMO=()=>{try{return localStorage.getItem(ROOT+'mode')==='demo'}catch(e){return false}};
 const PRE=DEMO()?ROOT+'demo.':ROOT+'me.';
@@ -1600,7 +1603,7 @@ function napSvg(fur){const [,m,d,w,l]=FUR[fur]||FUR.gray;return '<svg class="nap
   '<path d="M18 40l3-15 12 7c6-2 14-2 20 0l12-7 3 15c3 5 4 9 3 14-2 11-13 17-28 17s-27-6-28-17c0-5 0-9 3-14z" fill="'+m+'" stroke="'+d+'" stroke-width="1.500"/><path d="M23 31l1.500 7 5-3.500zM63 31l-1.500 7-5-3.500z" fill="#e9a9a1"/><ellipse cx="43" cy="58" rx="12" ry="8" fill="'+w+'"/><path d="M27 50c2.500 3 6.500 3 9 0M50 50c2.500 3 6.500 3 9 0" stroke="#33404c" stroke-width="2" fill="none"/><path d="M41 54.500h4l-2 2.500z" fill="#d98880"/><path d="M43 57.500c0 2.500-3 3-4.500 1.500M43 57.500c0 2.500 3 3 4.500 1.500" stroke="#33404c" stroke-width="1.300" fill="none"/><g fill="none" stroke="'+d+'" stroke-width="2" opacity=".55"><path d="M92 8h7l-7 8h7M108-1h5l-5 6h5"/></g></svg>'}
 const bowlSvg='<svg viewBox="0 0 44 26" aria-hidden="true"><path class="kb" d="M9 12C11 5 16 5 18 6 20 2 25 2 27 5 31 4 34 7 35 12z"/><g class="kd"><circle cx="15" cy="9" r="1.200"/><circle cx="22" cy="6" r="1.200"/><circle cx="29" cy="9" r="1.200"/></g><path class="bw" d="M3 12H41C41 19 37 25 31 25H13C7 25 3 19 3 12z"/><path class="bl" d="M8 16C9 19 11 21 13 22"/></svg>';
 
-const APPVER='測試版 0.26', BUILD='2026-12-31 11:23';
+const APPVER='測試版 0.27', BUILD='2026-12-31 11:39';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -3444,7 +3447,7 @@ function drawFirst(){const f=F1,d=$('#first');d.hidden=false;document.documentEl
   '<span class="fl">醫生說過的狀況（可以選好幾個，沒有就跳過）</span><div class="pills">'+Object.keys(CONDS).map(k=>'<button data-fc="'+k+'" class="'+(f.conds.includes(k)?'on':'')+'">'+CONDS[k].n+'</button>').join('')+'</div></section>'+
   '<section><h2>現在吃什麼</h2>'+f.foods.map((x,i)=>'<div class="ffd"><select class="sel" data-ff="kind" data-i="'+i+'" aria-label="種類">'+KIND.map(k=>'<option'+(x.kind===k?' selected':'')+'>'+k+'</option>').join('')+'</select><input class="inp" data-ff="n" data-i="'+i+'" placeholder="牌子和口味" value="'+esc(x.n)+'"><label class="ffg"><input class="inp" inputmode="decimal" data-ff="g" data-i="'+i+'" placeholder="一天" value="'+esc(x.g)+'"><i>g</i></label></div>').join('')+(f.foods.length<5?'<button class="lnk" data-ffa="1">＋ 再加一種</button>':'')+'<div class="small">填了一天大概吃幾克，之後就能按一下「跟平常一樣」記完。</div></section>'+
   '<section><h2>最近一次血檢</h2><label class="fld"><span>哪一天驗的</span><input class="inp" type="date" id="f1d" value="'+esc(f.lab.date)+'" max="'+ymd(new Date())+'"></label><div class="fgr">'+[['crea','肌酸酐 CREA'],['sdma','SDMA'],['bun','尿素氮 BUN'],['phos','血磷 PHOS'],['kg','體重 kg']].map(([k,n])=>'<label class="fld"><span>'+n+'</span><input class="inp" inputmode="decimal" data-fl1="'+k+'" value="'+esc(f.lab[k]||'')+'"></label>').join('')+'</div><div class="phb"><label class="btn">'+ICO.cam+' 拍報告，一頁一張<input type="file" accept="image/*" multiple id="f1p" hidden></label></div>'+picHtml(f.pics,1)+'<div class="small">照片先存原圖，不會自動讀數字。其他項目之後在「健康」補。</div></section>'+
-  '<button class="btn p fgo" data-fgo="1">開始用</button><div class="falt"><button class="lnk" data-fimp="1">我有以前的 Excel 要搬</button><button class="lnk" data-fdemo="1">先看範例</button>'+(CONF.clientId&&!PREVIEW?'<button class="lnk" data-cl="in">我用過了，登入 Google</button><button class="lnk" data-jn="paste">我收到家人的邀請</button>':'')+'</div><p class="small fpv">記貓咪的吃喝、便便尿尿、體重、血檢和看診，看變化，整理給醫生看。資料存在這台手機或電腦，登入後存在你自己的 Google 雲端，我們看不到。</p>'+LEGAL()+'<p class="small fpv">'+APPNAME+' '+APPVER+'（'+BUILD+'）</p></div>';d.scrollTop=y;d.dataset.on=1}
+  '<button class="btn p fgo" data-fgo="1">開始用</button><div class="falt"><button class="lnk" data-fimp="1">我有以前的 Excel 要搬</button><button class="lnk" data-fdemo="1">先看範例</button>'+(CONF.clientId&&!PREVIEW?'<button class="lnk" data-cl="in">我用過了，登入 Google</button><button class="lnk" data-jn="paste">我收到家人的邀請</button>':'')+'</div><p class="small fpv">古代記皇帝每天起居的冊子叫「起居注」，這一本記的是你家的貓。</p><p class="small fpv">記貓咪的吃喝、便便尿尿、體重、血檢和看診，看變化，整理給醫生看。資料存在這台手機或電腦，登入後存在你自己的 Google 雲端，我們看不到。</p>'+LEGAL()+'<p class="small fpv">'+APPNAME+' '+APPVER+'（'+BUILD+'）</p></div>';d.scrollTop=y;d.dataset.on=1}
 function readFirst(){const f=F1;if(!$('#f1n'))return;f.name=$('#f1n').value.trim();f.lab.date=$('#f1d').value||f.lab.date;document.querySelectorAll('[data-fl1]').forEach(i=>f.lab[i.dataset.fl1]=i.value.trim());document.querySelectorAll('[data-ff]').forEach(i=>f.foods[+i.dataset.i][i.dataset.ff]=i.value.trim())}
 function closeFirst(){$('#first').hidden=true;$('#first').innerHTML='';document.documentElement.classList.remove('fst');F1=null}
 function firstCat(){const f=F1,c=S.meta.cats[0];if(c.id==='c1'){const id=uid('c');S.entries.forEach(e=>{if(e.cat==='c1')e.cat=id});c.id=id;S.cat=id}c.name=f.name||'我的貓';c.fur=f.fur;c.conds=f.conds.slice();if(f.conds.includes('ckd')&&c.stage===undefined)c.stage='';return c}
@@ -3491,6 +3494,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.27','2026/12/31','有正式名字了，叫「貓起居注」',[['改','名字從「貓咪照護日誌」改成「貓起居注」：古代記皇帝每天起居的冊子叫起居注，這一本記的是你家的貓'],['改','以前記的都在原來的地方。雲端已經有的資料夾和試算表，名字不會動'],['改','邀請家人時，會寫出對方在 Google 畫面要點的檔案叫什麼名字']]],
 ['測試版 0.26','2026/12/31','今日頁最上面換成錦緞',[['改','今日頁最上面換成一塊錦緞：花樣跟著季節換，春天櫻花、夏天海浪、秋天銀杏、冬天梅花，中間繡今天的節氣和貓咪名字的印，下面繫一條繩結'],['改','點一下中間，或存好一筆吃的、喝的，繩結會晃一晃']]],
 ['測試版 0.23','2026/12/31','今日頁多了一幅會跟著季節和時間變的窗景',[['新','今日頁最上面是一幅窗景：天色跟著早晚變，窗外和花瓶跟著季節換，左邊寫今天的節氣，蓋一方貓咪名字的印'],['改','貓重新畫過，六種毛色都有光影、眼睛的顏色和花紋'],['改','第幾餐改成小碗，吃過的那一碗是滿的；沒有記錄的時候有一隻睡覺的貓'],['修','今日頁的「藥物」和「異常」並排，旁邊不再空一格'],['新','第一次登入 Google 以前，先說明為什麼要登入、會看到什麼、要按哪裡']]],
 ['測試版 0.20','2026/12/30','每一餐都照乾乾、罐罐、水排好',[['改','「今天的記錄」每一餐固定排成乾乾、罐罐、水，不管先記哪一個，點開也一樣']]],
@@ -3595,7 +3599,7 @@ const TELLP={who:'<svg viewBox="0 0 92 64" aria-hidden="true"><rect class="w" x=
  file:'<svg viewBox="0 0 92 64" aria-hidden="true"><rect class="w" x="6" y="5" width="80" height="54" rx="9"/><rect class="a" x="15" y="14" width="28" height="26" rx="5"/><path class="c" d="M23 27l4 4 8-9"/><rect class="g" x="49" y="14" width="28" height="26" rx="5"/><path class="l" d="M19 48h20M53 48h16"/></svg>',
  back:'<svg viewBox="0 0 92 64" aria-hidden="true"><rect class="w" x="26" y="3" width="40" height="58" rx="8"/><path class="a" d="M35 25l2-9 6 4h6l6-4 2 9c2 9-3 14-11 14s-13-5-11-14z"/><path class="c" d="M41 27.500h.01M51 27.500h.01M44 33l2 1.500 2-1.500"/><rect class="b" x="33" y="46" width="26" height="8" rx="4"/></svg>'};
 function tellOpen(o,look){tellO=look?null:o||{};const p=o&&o.pick,S1=[['who','選你的 Google 帳號',p?'用家人邀請的那個信箱。':'平常用哪一個都可以，之後都用同一個。'],['ok','允許存取','Google 會問能不能讓「'+APPNAME+'」使用你的雲端硬碟。有勾選框的話要打勾，再按「繼續」。沒打勾就存不進去。']];
-  if(p)S1.push(['file','點一下「'+FOLD+'」','Google 會列出家人分享的檔案，點它，再按選取。']);S1.push(['back','自動回到這裡',p?'家人記的就會出現。':'之前記的會一起存上去。']);
+  if(p)S1.push(['file','點一下'+esc(invFile()),'Google 會列出家人分享的檔案，點它，再按選取。']);S1.push(['back','自動回到這裡',p?'家人記的就會出現。':'之前記的會一起存上去。']);
   openSheet('<div class="etb"><button class="etx" data-tl="x">'+(look?'關閉':'先不要')+'</button><h2>登入以前先看</h2><span></span></div><div class="tel"><h3>'+(p?'要跟家人看同一份，得先登入 Google':'登入，是為了把記錄存進你自己的雲端')+'</h3>'+
   '<ul class="twy"><li>'+GI.ok+'<span><b>換手機也在</b>這台壞了、清掉了，記錄都找得回來</span></li><li>'+GI.ok+'<span><b>家人可以一起記</b>誰餵了、吃多少，大家都看得到</span></li><li>'+GI.ok+'<span><b>東西是你的</b>存在你的 Google 雲端硬碟，我們看不到</span></li></ul>'+
   '<h4>等一下會看到 '+S1.length+' 個畫面</h4><ol class="tst">'+S1.map(([k,t,x],i)=>'<li>'+TELLP[k]+'<div><b>'+(i+1)+'. '+t+'</b><span>'+x+'</span></div></li>').join('')+'</ol>'+
@@ -3610,7 +3614,7 @@ function tellPeekGrp(){return PREVIEW?grp('tellp','看登入以前的說明','�
  * 沒有中間伺服器：瀏覽器直接跟 Google 說話。我們看不到任何人的資料。
  * 權限只有 drive.file：只碰得到「這個 APP 建立的檔案」和「使用者親手選給它的檔案」，看不到硬碟裡其他東西。
  *
- * 使用者的雲端會多一個資料夾「貓咪照護日誌」：裡面一份試算表（記錄、食物、設定三個分頁）＋報告照片。
+ * 使用者的雲端會多一個資料夾「貓起居注」：裡面一份試算表（記錄、食物、設定三個分頁）＋報告照片。
  * 家人一起記：把這個資料夾分享給對方的 Google 帳號，可以選「一起記」或「只能看」。擋人的是 Google 的檔案權限。
  *
  * 多人同時記的安全做法：列只會增加或原地更新，從不刪列（刪除＝那一列標成已刪除），所以不會改到別人的列。
@@ -3697,7 +3701,7 @@ async function openBook0(){await whoAmI();let f=null;
   const ap=f.appProperties||{};
   if(f.ownedByMe!==false&&+(ap.schema||0)===0){const m=await g('GET',SHT+f.id+'?fields=sheets.properties(sheetId,title)',null,'tabs'),have=(m.sheets||[]).map(s=>s.properties.sheetId);if(!have.includes(TAB.rec)){const rq=setupReqs();have.filter(x=>x!==TAB.rec&&x!==TAB.food&&x!==TAB.conf).forEach(x=>rq.push({deleteSheet:{sheetId:x}}));await g('POST',SHT+f.id+':batchUpdate',{requests:rq},'setup')}await g('PATCH',DRV+'files/'+f.id+'?fields=id',{appProperties:{schema:String(SCHEMA)}},'schema')}
   else if(+(ap.schema||0)>SCHEMA)throw new CErr('newer','雲端的日誌是較新的版本，請重新整理更新 APP');
-  const first=!S.book||!S.book.v;S.book={id:f.id,url:f.webViewLink||'https://docs.google.com/spreadsheets/d/'+f.id+'/edit',folder:ap.folder||(S.book||{}).folder||'',mine:f.ownedByMe!==false,ro:!!(f.capabilities&&f.capabilities.canEdit===false),v:(S.book||{}).v||'',by:(S.book||{}).by||'',ver:f.version||'',born:((c,s)=>isD(s)&&(!c||s<c)?s:c)(f.createdTime?ymd(new Date(f.createdTime)):(S.book||{}).born||'',ap.since),pk:ap.pk||''};if(first)S.book.first=1;LS.set('book',S.book);document.documentElement.classList.toggle('ro',S.book.ro||!feat('rec'));return S.book}
+  const first=!S.book||!S.book.v;S.book={id:f.id,url:f.webViewLink||'https://docs.google.com/spreadsheets/d/'+f.id+'/edit',folder:ap.folder||(S.book||{}).folder||'',mine:f.ownedByMe!==false,ro:!!(f.capabilities&&f.capabilities.canEdit===false),v:(S.book||{}).v||'',by:(S.book||{}).by||'',ver:f.version||'',nm:String(f.name||'').slice(0,40),born:((c,s)=>isD(s)&&(!c||s<c)?s:c)(f.createdTime?ymd(new Date(f.createdTime)):(S.book||{}).born||'',ap.since),pk:ap.pk||''};if(first)S.book.first=1;LS.set('book',S.book);document.documentElement.classList.toggle('ro',S.book.ro||!feat('rec'));return S.book}
 async function readBook(id){const r=await g('GET',SHT+id+'/values:batchGet?'+['記錄!A1:L','食物!A1:J','設定!A1:B'].map(x=>'ranges='+encodeURIComponent(x)).join('&')+'&valueRenderOption=UNFORMATTED_VALUE',null,'read');const v=(r.valueRanges||[]).map(x=>x.values||[]);
   if(((v[0]||[])[0]||[])[10]!=='ID'||((v[1]||[])[0]||[])[8]!=='ID')throw new CErr('tab','雲端試算表第一列的欄位名稱被改過，請改回來，資料先存在這台');
   const parse=(rows,c)=>{const at={};rows.slice(1).forEach((a,k)=>{const id=String(a[c-1]||'');if(!id)return;let o=null;try{o=JSON.parse(a[c])}catch(e){}if(!o||o.id!==id)o=null;const x=at[id];if(!x||(o&&(!x.o||(o.upd||0)>=(x.o.upd||0))))at[id]={i:k+1,o,dup:x?(x.dup||[]).concat(x.i):undefined}});return at};
@@ -3772,7 +3776,9 @@ async function famAdd(n,email,rv){email=email.trim();if(!feat('fam'))throw new E
 function famRV(rv){return rv==='parent'?{r:'parent'}:{r:'member',v:rv==='view'?1:0}}
 async function famRole(i,rv){const m=S.fam[i],bk=await openBook();if(!bk.mine)throw new Error('只有主要負責人可以改身分');const x=Object.assign({},m,{v:0},famRV(rv));if(famG(x)!==famG(m))await g('PATCH',DRV+'files/'+bk.folder+'/permissions/'+encodeURIComponent(m.pid)+'?fields=id',{role:famG(x)},'role');S.fam=S.fam.map(y=>y===m?x:y);LS.set('fam',S.fam);metaChanged()}
 async function famDel(i){const m=S.fam[i],bk=await openBook();if(!bk.mine)throw new Error('只有主要負責人可以移除人');try{await g('DELETE',DRV+'files/'+bk.folder+'/permissions/'+encodeURIComponent(m.pid),null,'unshare')}catch(e){if(e.code!=='gone')throw e}S.fam=S.fam.filter(x=>x!==m);LS.set('fam',S.fam);metaChanged()}
-function famLink(m){return HOME+'?openExternalBrowser=1#join='+b64e({id:S.book.id,e:S.acct.email,to:m.e,n:S.meta.cats.map(c=>c.name).join('、').slice(0,40),w:String(S.cfg.who||S.acct.name||'').slice(0,12)})}
+function famLink(m){return HOME+'?openExternalBrowser=1#join='+b64e({id:S.book.id,e:S.acct.email,to:m.e,n:S.meta.cats.map(c=>c.name).join('、').slice(0,40),w:String(S.cfg.who||S.acct.name||'').slice(0,12),f:S.book.nm||''})}
+/* 對方在 Google 的畫面看到的是檔案真正的名字：邀請有帶就照寫，舊的邀請沒帶，兩個名字都寫 */
+function invFile(j){j=j||LS.get('inv',null)||{};return j.f?'「'+j.f+'」':'「'+FOLD+'」或「'+APPSUB+'」'}
 /* 這台清成空的（雲端的不動） */
 function localZero(){Object.assign(S,{fam:[],base:null,wid:'',pendM:null,seen:[],entries:[],queue:[],foods:defFoods(),dirtyFoods:[],delFoods:[],meta:defMeta(),metaUpd:0,metaDirty:false,fbase:{},sv:{}});[SY,SF].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));S.cat=S.meta.cats[0].id;['fam','base','wid','pendM','queue','metaUpd','metaDirty','dirtyFoods'].forEach(k=>LS.set(k,S[k]))}
 /* 加入家人的日誌。這台已經有自己的記錄時先問，不要默默帶進全家看得到的地方 */
@@ -3787,10 +3793,10 @@ function invBar(){const j=invGet();if(j)showBar(invT(j),'加入',invOpen)}
 function invOpen(){const j=invGet();if(!j)return;
   if(S.book&&S.book.id===j.id&&S.book.mine!==false){LS.set('inv',null);hideBar();return toast('這是你要給家人的邀請，傳過去，請對方點開就可以')}
   invBar();const me=S.acct&&S.acct.email,own=cloudOn()&&S.book&&S.book.mine!==false;
-  openSheet('<div class="etb"><button class="etx" data-jn="n">先不要</button><h2>一起照顧</h2><span></span></div><p class="jnp jnt">'+esc(invT(j))+'</p><p class="jnb">加入以後，誰餵了、吃多少、有沒有不舒服，你們兩邊都看得到。'+(own?'你原本記的都還在，想看的時候到「設定」切回去就好。':'')+'</p>'+(me&&low(me)!==low(j.to)?'<div class="pwarn">'+GI.warn+'這份邀請是給 '+esc(j.to)+' 的，你現在用的是 '+esc(me)+'，等一下記得換過來。</div>':'')+'<button class="btn p" data-jn="go" style="width:100%;margin:6px 0 12px">好，一起照顧</button><div class="small">按下去會到 Google，請用 '+esc(j.to)+' 登入，再點一下「'+FOLD+'」就完成了。<br>邀請你的人：'+esc(j.e)+'</div>')}
+  openSheet('<div class="etb"><button class="etx" data-jn="n">先不要</button><h2>一起照顧</h2><span></span></div><p class="jnp jnt">'+esc(invT(j))+'</p><p class="jnb">加入以後，誰餵了、吃多少、有沒有不舒服，你們兩邊都看得到。'+(own?'你原本記的都還在，想看的時候到「設定」切回去就好。':'')+'</p>'+(me&&low(me)!==low(j.to)?'<div class="pwarn">'+GI.warn+'這份邀請是給 '+esc(j.to)+' 的，你現在用的是 '+esc(me)+'，等一下記得換過來。</div>':'')+'<button class="btn p" data-jn="go" style="width:100%;margin:6px 0 12px">好，一起照顧</button><div class="small">按下去會到 Google，請用 '+esc(j.to)+' 登入，再點一下'+esc(invFile(j))+'就完成了。<br>邀請你的人：'+esc(j.e)+'</div>')}
 /* 連結在別的瀏覽器打開、或 APP 是從主畫面圖示打開的：把邀請貼進來 */
 function invPaste(){openSheet('<div class="etb"><button class="etx" data-jn="q">取消</button><h2>加入家人的日誌</h2><span></span></div><label class="fld"><span>把家人傳給你的那段話，整段貼進來</span><textarea class="inp" id="jnT" rows="4" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://"></textarea></label><button class="btn p" data-jn="p" style="width:100%;margin-top:10px">下一步</button>')}
-function invRead(t){let j=null;try{j=b64d(t)}catch(e){}return j&&FID.test(j.id||'')&&EMAIL.test(j.to||'')&&EMAIL.test(j.e||'')&&String(j.n||'').length<=40&&String(j.w||'').length<=12?j:null}
+function invRead(t){let j=null;try{j=b64d(t)}catch(e){}return j&&FID.test(j.id||'')&&EMAIL.test(j.to||'')&&EMAIL.test(j.e||'')&&String(j.n||'').length<=40&&String(j.w||'').length<=12&&(j.f===undefined||typeof j.f==='string'&&j.f.length<=40)?j:null}
 window.addEventListener('hashchange',()=>{if(/^#join=/.test(location.hash)&&!DEMO()){flushEdit();readHash();invOpen()}});
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-jn]');if(!b)return;const v=b.dataset.jn;if(v==='x')return closeSheet();
   if(v==='q'){closeSheet();if(firstNeed()&&!cloudOn())openFirst();return}
@@ -3800,7 +3806,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
   if(v==='paste'){if(F1)closeFirst();return invPaste()}
   if(v==='p'){const m=$('#jnT').value.match(/#join=([\w-]+)/),j=m&&invRead(m[1]);if(!j)return toast('好像少貼了一段，請家人再按一次「複製邀請」傳給你');LS.set('inv',j);closeSheet();return invOpen()}
   if(v==='b')return exportJson();if(v==='0'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='確定不帶？這台的會清掉';return}closeSheet();joinGo(v==='1')});
-function joinDone(res){const j=LS.get('inv',null);if(!j||!res||!res.ok||!res.pick)return;if(!res.picked.includes(j.id)){logErr('join','picked '+res.picked.length);toast('剛剛沒有選到「'+FOLD+'」，再按一次，在 Google 的畫面點它就可以');return}
+function joinDone(res){const j=LS.get('inv',null);if(!j||!res||!res.ok||!res.pick)return;if(!res.picked.includes(j.id)){logErr('join','picked '+res.picked.length);toast('剛剛沒有選到'+invFile(j)+'，再按一次，在 Google 的畫面點它就可以');return}
   if(!j.keep){localZero();S.acct={};S.acctOk=false;S.wrong='';S.cfg.pdir='';S.cfg.pshare={};LS.set('acct',S.acct)}S.base=null;S.wid='';S.pendM=null;S.fam=[];['base','wid','pendM','fam'].forEach(k=>LS.set(k,S[k]));S.book={id:j.id,mine:false,by:j.e};LS.set('book',S.book);LS.set('inv',null);S.cfg.ready=1;S.metaDirty=false;save();toast('加入了，正在把記錄拿過來')}
 function invBox(){return '<button class="lnk" data-jn="'+(invGet()?'open':'paste')+'">'+(invGet()?'家人想跟你一起照顧貓咪，打開看看':'我收到家人的邀請')+'</button>'}
 function cloudHtml2(){const e='<div class="err">'+esc(S.lastErr||'')+'</div>';
