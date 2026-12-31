@@ -1269,7 +1269,7 @@ html.ro #fab,html.ro #mic{display:none!important}#bSync[hidden]{display:none}
 .mealb .tx{flex:1;min-width:0}.mealb b{display:block;font-size:16px;font-weight:700}.mealb b u{text-decoration:none;font-weight:400;font-size:14px;color:var(--mute);margin-inline-start:8px;font-variant-numeric:tabular-nums}.mealb em{display:block;font-style:normal;font-size:13.5px;color:var(--mute);margin-top:2px;line-height:1.4}
 .mealb .am{flex:none;font-size:16px;font-weight:600;white-space:nowrap}.mealb .am small{font-size:12px;font-weight:400;color:var(--mute)}.mealb>svg{flex:none;transition:transform .25s}.mealb[aria-expanded=true]>svg{transform:rotate(90deg)}
 .meali{background:color-mix(in srgb,var(--tint) 38%,var(--card));border-top:1px solid var(--line)}.meali .itw:last-child{border-bottom:0}
-.mrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:0 0 14px}.mrow .fld{margin:0;min-width:0}.mrow .sel{margin:0;width:100%}
+.mrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 8px;margin:0 0 14px}.mlx{position:relative;min-width:0}.mlx button{position:absolute;top:-10px;right:-4px;width:38px;height:36px;display:grid;place-items:center;border:0;background:none;padding:0;color:var(--mute);cursor:pointer}.mlx svg{width:19px;height:19px;padding:2px;border-radius:50%;background:var(--soft);fill:none;stroke:currentColor;stroke-width:2.600;stroke-linecap:round;box-sizing:border-box}.mrow .fld{margin:0;min-width:0}.mrow .sel{margin:0;width:100%}
 .c .md{display:flex;justify-content:center;gap:2px;text-decoration:none;margin-top:2px}.c .md s{width:4px;height:4px;border-radius:50%;background:var(--line)}.c .md s.ok{background:var(--inc)}
 .mealb em span{white-space:nowrap}
 
@@ -1355,7 +1355,8 @@ html.pv #pGoal{display:none}
 
 
 .scn .cd1{stroke:var(--cd)}.scn .cd1f{fill:var(--cd)}.scn .cd2{stroke:var(--cd2)}.scn .cd3{stroke:var(--cd3)}
-.trm text{font-family:var(--kai)}.trm .tb{font-size:44px;fill:var(--tx)}.trm .ts{font-size:13px;fill:#fff8f0}
+.trm text{font-family:var(--kai)}.trm .tb{font-size:44px;fill:var(--tx)}.trm .ts{font-size:13px;fill:#fff8f0}.trm .td{font-size:58px;fill:var(--tx)}.trm .tu{font-size:28px}
+.trm .wx,.trm .wx text{font-family:var(--sans,system-ui,sans-serif);font-weight:600;fill:var(--tx)}.trm .wx .dp{fill:#3f86c0}
 /* 打開時繩結輕輕晃兩下就停；點一下、存好一筆也會晃 */
 .omt{position:absolute;left:36%;top:8%;width:28%;height:90%;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fnap .nap{width:112px;height:69px;margin:10px 0 0}
@@ -1439,7 +1440,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612311139"></script>
+<script src="config.js?v=202612311338"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1542,7 +1543,7 @@ function catSvg(k){const [,m,d,w,l,e1,e2,p]=FUR[k]||FUR.gray,n='c'+(++catN),u=x=
   '<path d="M232 356C180 340 120 338 62 350M234 376c-54-2-110 12-158 34M412 356c52-16 112-18 170-6M410 376c54-2 110 12 158 34" fill="none" stroke="'+(pale?'#a9afb8':'#fff')+'" stroke-width="5" opacity=".95"/>'+
   '</svg>'}
 
-/* ================= 最上面那塊錦緞：花樣跟著季節，中間繡節氣 =================
+/* ================= 最上面那塊錦緞：花樣跟著季節，中間是日期和天氣 =================
  * 全部是程式畫的向量圖，不連網、不用圖檔。看以前的日子一律是白天 */
 /* 節氣：用太陽黃經算（低精度公式，誤差約幾分鐘），以台灣時間的日期為準 */
 const TERMS=['春分','清明','穀雨','立夏','小滿','芒種','夏至','小暑','大暑','立秋','處暑','白露','秋分','寒露','霜降','立冬','小雪','大雪','冬至','小寒','大寒','立春','雨水','驚蟄'];
@@ -1585,25 +1586,27 @@ const cord=(d,w)=>'<path d="'+d+'" class="cd2" stroke-width="'+(w+1.600)+'"/><pa
 /* 橫過去的一條繩，中間打一個二重叶結 */
 const knot='<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(240 190)">'+cord('M-260 0H-10',3.600)+cord('M260 0H10',3.600)+'<g class="omm">'+cord('M-3 5C-9 11-8 20 0 20 8 20 9 11 3 5',4)+cord('M-4-4C-15-18-37-19-38-6-39 8-18 11-4 3',4)+cord('M4-4C15-18 37-19 38-6 39 8 18 11 4 3',4)+'<rect x="-9" y="-9" width="18" height="17" rx="5" class="cd1f"/>'+cord('M-6-5L6 5',3.400)+cord('M6-5L-6 5',3.400)+'</g></g></g>';
 /* 整塊錦緞。左右置中，窄的時候兩邊一起裁。早晚看中間那個圓：白天是日，晚上是月，布也跟著暗下來 */
-function sceneSvg(ph,s,a,b,c){const n=ph==='night',id='s'+(++catN),u=x=>'url(#'+id+x+')';
+function sceneSvg(ph,s,inn){const n=ph==='night',id='s'+(++catN),u=x=>'url(#'+id+x+')';
   return '<svg class="scn" viewBox="0 0 480 214" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>'+weave(id+'w',s,'var(--m2)','var(--m0)',1.700)+
   '<pattern id="'+id+'r" width="4" height="3" patternUnits="userSpaceOnUse"><path d="M0 .5H4" stroke="#fff" stroke-width=".7" opacity=".16"/><path d="M0 2H4" stroke="#1a1020" stroke-width=".7" opacity=".08"/></pattern>'+
   '<linearGradient id="'+id+'d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="d1"/><stop offset="1" class="d2"/></linearGradient></defs>'+
   '<rect width="480" height="214" class="k0"/><rect width="480" height="214" fill="'+u('w')+'" opacity=".34"/>'+motif(s)+'<rect width="480" height="214" fill="'+u('r')+'"/>'+(n?'<rect width="480" height="214" fill="#141a45" opacity=".42"/>':'')+
-  '<circle cx="240" cy="90" r="70" class="k0"/><circle cx="240" cy="90" r="66" fill="'+(n?'#f6ecc9':ph==='day'?'':u('d'))+'"'+(ph==='day'?' class="k5"':'')+'/><circle cx="240" cy="90" r="66" class="g" fill="none" stroke-width="1.600"/><circle cx="240" cy="90" r="61.500" class="g" fill="none" stroke-width=".8" stroke-dasharray="4 2.400"/>'+
-  '<g class="trm" text-anchor="middle"><text class="tb" x="240" y="83">'+a+'</text><text class="tb" x="240" y="129">'+b+'</text><rect x="270" y="98" width="19" height="19" rx="3" fill="#b3392f"/><rect x="271.700" y="99.700" width="15.600" height="15.600" rx="2" fill="none" stroke="#fff8f0" stroke-width=".8" opacity=".75"/><text class="ts" x="279.500" y="112.200">'+c+'</text></g>'+knot+'</svg>'}
+  '<circle cx="240" cy="89" r="75" class="k0"/><circle cx="240" cy="89" r="71" fill="'+(n?'#f6ecc9':ph==='day'?'':u('d'))+'"'+(ph==='day'?' class="k5"':'')+'/><circle cx="240" cy="89" r="71" class="g" fill="none" stroke-width="1.600"/><circle cx="240" cy="89" r="66.500" class="g" fill="none" stroke-width=".8" stroke-dasharray="4 2.400"/>'+
+  '<g class="trm" text-anchor="middle">'+inn+'</g>'+knot+'</svg>'}
 
+/* 還不知道是哪隻貓的時候（第一天的封面）：中間繡「平安」 */
+const peaceTrm=n=>'<text class="tb" x="240" y="83">平</text><text class="tb" x="240" y="129">安</text><rect x="270" y="98" width="19" height="19" rx="3" fill="#b3392f"/><rect x="271.700" y="99.700" width="15.600" height="15.600" rx="2" fill="none" stroke="#fff8f0" stroke-width=".8" opacity=".75"/><text class="ts" x="279.500" y="112.200">'+esc(seal(n))+'</text>';
 /* 一幅完整的畫：她說「上面 不一定要有貓」，要的是「御守 一樣的設計風格」，不是畫一個御守。印是貓名字的第一個字 */
 function seal(n){const c=[...String(n||'').trim()][0]||'貓';return /[a-z]/.test(c)?c.toUpperCase():c}
 function petals(s){const D={spring:['#f7c3cf','M0-6C4-3 4 3 0 6-4 3-4-3 0-6z'],summer:['#8fc3a0','M0-7C3-3 3 3 0 7-3 3-3-3 0-7z'],autumn:['#e8b23c','M0 7L0 1C-6 0-8-5-7-7-4-8-1-7 0-4 1-7 4-8 7-7 8-5 6 0 0 1z'],winter:['#d8606d','M0-5C4-3 4 3 0 5-4 3-4-3 0-5z']}[s];return [0,1,2].map(i=>'<i class="ptl p'+i+'"><svg viewBox="-9 -9 18 18"><path d="'+D[1]+'" fill="'+D[0]+'"/></svg></i>').join('')}
 function artPic(o){const t=termOf(o.day),s=seasonOf(t.i);let p=o.ph||'day';if(styleNow()==='gold'&&(p==='day'||p==='dawn'))p='dusk';
-  const w=o.term?t.n:'平安';return '<div class="apic'+(p==='night'?' ngt':'')+(o.fresh?' in':'')+'" role="group" aria-label="'+(o.term?(t.start?'今天':'節氣')+t.n:'平安')+'">'+sceneSvg(p,s,w[0],w[1],esc(seal(o.name)))+'<div class="stg">'+(o.fresh?petals(s):'')+'<div class="omt"></div></div></div>'}
+  return '<div class="apic'+(p==='night'?' ngt':'')+(o.fresh?' in':'')+'" role="group" aria-label="'+(o.term?dayAria(o):'平安')+'">'+sceneSvg(p,s,o.term?dayTrm(o):peaceTrm(o.name))+'<div class="stg">'+(o.fresh?petals(s):'')+'<div class="omt"></div></div></div>'}
 /* 還沒有東西的時候：一隻捲起來睡覺的貓 */
 function napSvg(fur){const [,m,d,w,l]=FUR[fur]||FUR.gray;return '<svg class="nap" viewBox="0 -8 150 92" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="76" cy="76" rx="62" ry="6" fill="#23303c" opacity=".12"/><path d="M20 58C20 28 48 14 82 16s52 24 50 44c-1 12-12 16-26 16H44C30 76 20 72 20 58z" fill="'+m+'"/><path d="M84 16c32 3 50 24 48 44-1 12-12 16-26 16H76c30-4 40-30 8-60z" fill="'+d+'" opacity=".4"/><path d="M30 40C40 26 56 20 74 21" stroke="'+l+'" stroke-width="4" fill="none" opacity=".8"/><path d="M126 58c2 14-18 18-40 17-20 0-36 0-48-5" stroke="'+d+'" stroke-width="13" fill="none"/><path d="M125 57c1 12-18 16-39 15-20 0-36 0-48-5" stroke="'+m+'" stroke-width="10" fill="none"/>'+
   '<path d="M18 40l3-15 12 7c6-2 14-2 20 0l12-7 3 15c3 5 4 9 3 14-2 11-13 17-28 17s-27-6-28-17c0-5 0-9 3-14z" fill="'+m+'" stroke="'+d+'" stroke-width="1.500"/><path d="M23 31l1.500 7 5-3.500zM63 31l-1.500 7-5-3.500z" fill="#e9a9a1"/><ellipse cx="43" cy="58" rx="12" ry="8" fill="'+w+'"/><path d="M27 50c2.500 3 6.500 3 9 0M50 50c2.500 3 6.500 3 9 0" stroke="#33404c" stroke-width="2" fill="none"/><path d="M41 54.500h4l-2 2.500z" fill="#d98880"/><path d="M43 57.500c0 2.500-3 3-4.500 1.500M43 57.500c0 2.500 3 3 4.500 1.500" stroke="#33404c" stroke-width="1.300" fill="none"/><g fill="none" stroke="'+d+'" stroke-width="2" opacity=".55"><path d="M92 8h7l-7 8h7M108-1h5l-5 6h5"/></g></svg>'}
 const bowlSvg='<svg viewBox="0 0 44 26" aria-hidden="true"><path class="kb" d="M9 12C11 5 16 5 18 6 20 2 25 2 27 5 31 4 34 7 35 12z"/><g class="kd"><circle cx="15" cy="9" r="1.200"/><circle cx="22" cy="6" r="1.200"/><circle cx="29" cy="9" r="1.200"/></g><path class="bw" d="M3 12H41C41 19 37 25 31 25H13C7 25 3 19 3 12z"/><path class="bl" d="M8 16C9 19 11 21 13 22"/></svg>';
 
-const APPVER='測試版 0.27', BUILD='2026-12-31 11:39';
+const APPVER='測試版 0.30', BUILD='2026-12-31 13:38';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -1812,7 +1815,7 @@ function fxParty(){if(fxOff())return;const L=document.createElement('div');L.cla
 /* 繩結晃一晃。點它、存好一筆都會 */
 function omSwing(k){const w=document.querySelector('#pToday .omt'),g=document.querySelector('#pToday .omm');if(!w||!g||omSwing.busy||fxOff()||!g.animate)return;omSwing.busy=true;
   g.animate([0,8,-6.500,5,-3.500,2,-1,0].map(r=>({transform:'rotate('+r+'deg)',easing:'ease-in-out'})),{duration:2000});if(k)fxHearts(w,4,200);setTimeout(()=>{omSwing.busy=false},2040)}
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pToday .omt'))omSwing(1)});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pToday .omt')){if(S.day===ymd(new Date())&&!wxCity()&&LS.get('city',null)===null)return openSettings('wx');omSwing(1)}});
 /* 存好一筆之後：繩結晃一下；當天熱量剛好達標就灑彩帶 */
 function savedFx(es,p0){if(S.view!=='today'||fxOff()||!es.length||S.day!==ymd(new Date()))return;setTimeout(()=>{const s=dayStats(S.day);const P=$('#pToday');if(P&&P.scrollTop>40)P.scrollTo({top:0,behavior:'smooth'});
   const m=es.some(x=>x.type==='food'||x.type==='water');if(m)omSwing(1);if(s.target&&p0<100&&s.pct>=100)setTimeout(fxParty,m?900:0)},380)}
@@ -2506,6 +2509,39 @@ let ptrAt=0;document.addEventListener('pointerdown',()=>{ptrAt=Date.now()},{capt
 function afterTap(fn){if(omSwing.busy||Date.now()-ptrAt<3000)setTimeout(()=>afterTap(fn),150);else fn()}
 function typingNow(){const a=document.activeElement;return !!(a&&a.closest&&a.closest('main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(checkbox|file)$/.test(a.type))}
 
+/* ================= 天氣：今日頁中間那個圓，日期下面一排溫度和降雨機率 =================
+ * 資料是中央氣象署的「三十六小時天氣預報」，每個縣市分三段。抓的是全台灣那一份，不會送出你選了哪裡。
+ * 她說「XX日 下一排 溫度 降雨機率」。選了縣市才連線；縣市只存在這台。抓不到就只有日期和星期。 */
+const WXU='https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Forecast/F-C0032-001.json';
+const WXC=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
+let wxBusy=0,wxFail=0;
+function wxCity(){const c=LS.get('city',null);return WXC.includes(c)?c:c===null&&PREVIEW?'臺北市':''}
+/* 整理成 {縣市:[[開始,結束,最低,最高,降雨]…]}。數字怪怪的那一段不要 */
+function wxParse(j){const o={},N=v=>/^-?\d{1,3}$/.test(String(v))?+v:null;for(const l of j.cwaopendata.dataset.location){if(!WXC.includes(l.locationName))continue;const E={};l.weatherElement.forEach(e=>E[e.elementName]=e.time);
+    o[l.locationName]=(E.MinT||[]).map(t=>{const f=k=>{const x=(E[k]||[]).find(y=>y.startTime===t.startTime);return x?N(x.parameter.parameterName):null};return [Date.parse(t.startTime),Date.parse(t.endTime),f('MinT'),f('MaxT'),f('PoP')]}).filter(x=>x[0]<x[1]&&x[2]!==null&&x[3]!==null&&x[2]<=x[3]&&x[2]>-30&&x[3]<50&&x[4]!==null&&x[4]>=0&&x[4]<=100)}
+  if(!Object.values(o).some(x=>x.length))throw new Error('wx');return o}
+/* 現在這一段；剛發布、還沒開始的那一段也可以（最多早一個半小時） */
+function wxNow(){const c=wxCity();if(!c)return null;if(PREVIEW)return {lo:18,hi:23,pop:10};const L=(LS.get('wx',{}).d||{})[c]||[],t=Date.now(),x=L.find(p=>p[0]<=t&&t<p[1])||L.find(p=>p[0]>t&&p[0]-t<54e5);return x?{lo:x[2],hi:x[3],pop:x[4]}:null}
+async function wxLoad(){if(PREVIEW||!wxCity()||wxBusy||typeof fetch!=='function'||Date.now()-wxFail<6e5)return;const w=LS.get('wx',{});if(wxNow()&&Date.now()-(w.at||0)<72e5)return;
+  wxBusy=1;const a=new AbortController(),k=setTimeout(()=>a.abort(),12000);
+  try{const r=await fetch(WXU,{signal:a.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!r.ok)throw new Error('wx');LS.set('wx',{at:Date.now(),d:wxParse(await r.json())});wxFail=0}catch(e){wxFail=Date.now()}
+  clearTimeout(k);wxBusy=0;wxPaint()}
+/* 只換圓裡面的字，不重畫整頁，才不會打斷正在打的字 */
+function wxPaint(){const g=document.querySelector('#pToday .trm');if(!g||S.view!=='today')return;const o={day:S.day,name:curCat().name};g.innerHTML=dayTrm(o);const p=g.closest('.apic');if(p)p.setAttribute('aria-label',dayAria(o))}
+const WKD='日一二三四五六',wkOf=d=>'星期'+WKD[pd(d).getDay()];
+function dayAria(o){const x=o.day===ymd(new Date())?wxNow():null;return +o.day.slice(8)+'日，'+wkOf(o.day)+(x?'，'+wxCity()+' '+x.lo+' 到 '+x.hi+' 度，降雨機率 '+x.pop+'%':'')}
+/* 圓裡面：幾日、溫度和降雨。節氣和名字的印拿掉了，她說「不要 冬至好了 資訊又太多」 */
+function dayTrm(o){const now=o.day===ymd(new Date()),x=now?wxNow():null;let r;
+  if(x){const a=x.lo===x.hi?x.lo+'°':x.lo+'–'+x.hi+'°',b=x.pop+'%',em=s=>[...s].reduce((n,c)=>n+(c==='%'?.88:c==='°'?.4:c==='–'?.55:c==='-'?.36:.57),0);let z=15.5;const W=()=>(em(a)+em(b))*z+20;if(W()>104)z=14;const L=240-W()/2,m=L+em(a)*z;
+    r='<g class="wx" font-size="'+z+'" text-anchor="start"><text x="'+L.toFixed(1)+'" y="124">'+a+'</text><path class="dp" transform="translate('+(m+12).toFixed(1)+' 118.500)" d="M0-7C3-3 4.500-.8 4.500 1.500A4.500 4.500 0 0 1-4.500 1.500C-4.500-.8-3-3 0-7z"/><text x="'+(m+19).toFixed(1)+'" y="124">'+b+'</text></g>'}
+  else r='<text class="wx" font-size="14.5" x="240" y="124">'+(now&&!wxCity()&&LS.get('city',null)===null?'選縣市看天氣':wkOf(o.day))+'</text>';
+  return '<text class="td" x="240" y="95">'+(+o.day.slice(8))+'<tspan class="tu" dx="2">日</tspan></text>'+r}
+function wxGrp(){const c=wxCity(),v=LS.get('city',null);return grp('wx','今日頁的天氣',PREVIEW?'試看頁連不到氣象署，溫度和降雨機率是範例數字。放上網址以後才會是真的。':'選了以後，今日頁最上面會看到今天的溫度和降雨機率。只存在這台，家人各選各的。',
+  '<select class="sel" data-wxc="1" aria-label="縣市"><option value="">'+(v===null&&!c?'還沒選':'不看天氣')+'</option>'+WXC.map(x=>'<option'+(x===c?' selected':'')+'>'+x+'</option>').join('')+'</select><p class="small">資料來源：中央氣象署「三十六小時天氣預報」</p>')}
+document.addEventListener('change',e=>{const s=e.target;if(!s.dataset||!s.dataset.wxc)return;LS.set('city',WXC.includes(s.value)?s.value:'');wxFail=0;wxPaint();wxLoad()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wxPaint();wxLoad()}});
+setInterval(()=>{if(document.visibilityState==='visible'){wxPaint();wxLoad()}},6e5);
+
 /* ================= 照片：存清楚的原圖，不縮小、不自動辨識 =================
  * 原檔放在瀏覽器的 IndexedDB（localStorage 放不下）；登入 Google 後再傳一份到使用者自己的雲端。
  * 記錄裡只放 {p:照片編號, w,h, s:大小, d:雲端檔案編號} */
@@ -2696,7 +2732,11 @@ function mealStat(st){const M=st.map(s=>[s,mealGoal(s.d).length,mealDay(s.d).len
 /* 設定：每隻貓自己的餐數 */
 function mealRow(c){const T=mealsOf(c,ymd(new Date())),op=[];for(let i=0;i<48;i++)op.push(pad(i>>1)+':'+(i%2?'30':'00'));
   return '<div class="mrow"><label class="fld"><span>一天目標</span><select class="sel" data-mn="'+c.id+'">'+[0,1,2,3,4,5,6,7,8].map(n=>'<option value="'+n+'"'+(n===T.length?' selected':'')+'>'+(n?n+' 餐':'不設定')+'</option>').join('')+'</select></label>'+
-    T.map((t,i)=>'<label class="fld"><span>第 '+(i+1)+' 餐大約</span><select class="sel" data-mt="'+c.id+'" data-i="'+i+'">'+(op.includes(t)?op:op.concat(t).sort()).map(o=>'<option'+(o===t?' selected':'')+'>'+o+'</option>').join('')+'</select></label>').join('')+'</div>'}
+    T.map((t,i)=>'<div class="mlx"><label class="fld"><span>第 '+(i+1)+' 餐大約</span><select class="sel" data-mt="'+c.id+'" data-i="'+i+'">'+(op.includes(t)?op:op.concat(t).sort()).map(o=>'<option'+(o===t?' selected':'')+'>'+o+'</option>').join('')+'</select></label><button type="button" data-mx="'+c.id+'" data-t="'+t+'" aria-label="拿掉第 '+(i+1)+' 餐，'+t+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>').join('')+'</div>'}
+/* 每一餐右上角的叉叉：她說「當初 亂填餐數 希望可以打叉」。連點兩下只算一次；全部拿掉就是不設定 */
+let mxAt=0;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mx]');if(!b)return;if(Date.now()-mxAt<450)return;mxAt=Date.now();const c=S.meta.cats.find(x=>x.id===b.dataset.mx);if(!c)return;const T=mealsOf(c,ymd(new Date())),L=T.filter(t=>t!==b.dataset.t);
+  if(L.length===T.length||mealsSet(c,L)){const r=b.closest('.mrow');if(r)r.outerHTML=mealRow(c);toast(L.length?'拿掉了，現在一天 '+L.length+' 餐':'都拿掉了，不設定餐數');render()}});
 function mealSet(){return S.meta.cats.map(c=>(S.meta.cats.length>1?'<span class="fl"><b>'+esc(c.name)+'</b></span>':'')+mealRow(c)).join('')}
 document.addEventListener('change',e=>{const i=e.target,D=i.dataset;if(!D||!(D.mn||D.mt))return;const c=S.meta.cats.find(x=>x.id===(D.mn||D.mt));if(!c)return;let T=mealsOf(c,ymd(new Date())).slice();
   if(D.mn){const n=+i.value;if(n===0)T=[];else if(!T.length)T=MSET[n].slice();else{while(T.length>n)T.pop();while(T.length<n){T.sort();let g=-1,at=0;T.forEach((t,k)=>{const a=mMin(t),b=k+1<T.length?mMin(T[k+1]):mMin(T[0])+1440;if(b-a>g){g=b-a;at=a+Math.round((b-a)/60)*30}});at=at%1440;T.push(pad(at/60|0)+':'+pad(at%60))}}}
@@ -3494,6 +3534,9 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
+['測試版 0.30','2026/12/31','餐數填多了，可以打叉拿掉',[['新','設定的「一天吃幾餐」，每一餐旁邊多了叉叉，按一下就少一餐。已經記的東西不會動']]],
+['測試版 0.29','2026/12/31','中間的圓只留日期和天氣',[['改','節氣和紅印拿掉，日期放大，看起來清爽一點']]],
+['測試版 0.28','2026/12/31','今日頁最上面看得到日期和天氣',[['改','錦緞中間的圓換成今天幾日，每天都會變。節氣和貓咪名字的紅印移到日期上面'],['新','日期下面一排是溫度和降雨機率，用中央氣象署的預報。第一次要在設定選縣市，不選就顯示星期幾']]],
 ['測試版 0.27','2026/12/31','有正式名字了，叫「貓起居注」',[['改','名字從「貓咪照護日誌」改成「貓起居注」：古代記皇帝每天起居的冊子叫起居注，這一本記的是你家的貓'],['改','以前記的都在原來的地方。雲端已經有的資料夾和試算表，名字不會動'],['改','邀請家人時，會寫出對方在 Google 畫面要點的檔案叫什麼名字']]],
 ['測試版 0.26','2026/12/31','今日頁最上面換成錦緞',[['改','今日頁最上面換成一塊錦緞：花樣跟著季節換，春天櫻花、夏天海浪、秋天銀杏、冬天梅花，中間繡今天的節氣和貓咪名字的印，下面繫一條繩結'],['改','點一下中間，或存好一筆吃的、喝的，繩結會晃一晃']]],
 ['測試版 0.23','2026/12/31','今日頁多了一幅會跟著季節和時間變的窗景',[['新','今日頁最上面是一幅窗景：天色跟著早晚變，窗外和花瓶跟著季節換，左邊寫今天的節氣，蓋一方貓咪名字的印'],['改','貓重新畫過，六種毛色都有光影、眼睛的顏色和花紋'],['改','第幾餐改成小碗，吃過的那一碗是滿的；沒有記錄的時候有一隻睡覺的貓'],['修','今日頁的「藥物」和「異常」並排，旁邊不再空一格'],['新','第一次登入 Google 以前，先說明為什麼要登入、會看到什麼、要按哪裡']]],
@@ -3549,7 +3592,7 @@ function refRows(){return '<div class="fgr">'+[['sdma','SDMA'],['crea','肌酸�
 function openSettings(focus){const f=S.foods.filter(f=>!f.off).length;let h='<div class="etb"><button class="etx" id="sx">關閉</button><h2>設定</h2><span></span></div>';const own=canSet();if(!own)h+='<div class="draft">'+GI.note+'<span>'+(locked()?lockMsg():'你是其他家庭成員，貓咪、食物和品項由主要負責人或家長改')+'。</span></div>';
   if(DEMO())h+='<div class="draft">'+GI.note+'<span>現在是範例。改什麼都不會影響你自己的資料。</span><button class="btn" data-dmo="1">離開範例</button></div>';
   if(own)h+=grp('cats','貓咪','每隻貓的記錄分開算。','<div id="catBox">'+catRows()+'</div><button class="add" id="catAdd">＋ 新增一隻貓</button>');
-  if(own)h+=grp('meals','一天吃幾餐','有記到乾乾或罐罐就算一餐，一小時內的算同一餐。時間只是參考，改了從今天開始算。','<div id="mlBox">'+mealSet()+'</div>');
+  if(own)h+=grp('meals','一天吃幾餐','有記到乾乾或罐罐就算一餐，一小時內的算同一餐。時間只是參考，填多了按叉叉拿掉。改了從今天開始算。','<div id="mlBox">'+mealSet()+'</div>');
   if(own)h+=grp('cf','要記的項目','吃、喝、便便尿尿、體重一直都有。這裡打勾的會多出現在「記一筆」，'+esc(curCat().name)+'專用。','<div id="cfBox">'+cfRows()+'</div>');
   h+=planGrp();h+=grp('cloud',CONF.clientId?'存到 Google、家人一起記':'資料存在哪裡','','<div id="clBox">'+cloudHtml2()+'</div>');
   h+=grp('move','搬資料','','<button class="frow" data-gomv="1"><span>匯入以前的 Excel、匯出全部</span><i>›</i></button>');
@@ -3557,7 +3600,7 @@ function openSettings(focus){const f=S.foods.filter(f=>!f.off).length;let h='<di
   if(own)h+=grp('unit','記錄單位與熱量','1 g 的熱量只在食物沒填熱量時使用。',unitGrid());
   if(own)h+=grp('lists','品項清單','記錄時可以選的保健品、藥品和異常狀況。',[['sup','保健品'],['med','藥品'],['abn','異常狀況']].map(([k,n])=>'<span class="fl">'+n+'</span><div class="ilist">'+S.meta[k].map((v,i)=>'<span>'+esc(v)+'<button data-idel="'+k+'" data-v="'+esc(v)+'" aria-label="移除">×</button></span>').join('')+'<input data-iadd="'+k+'" placeholder="＋ 新增"></div>').join(''));
   if(own)h+=grp('refs','血檢參考區間','每家醫院的機器不一樣，照你手上那張單子改。只影響紅字，不影響記的數字。',refRows());
-  h+=grp('style','外觀','','<div class="stl" id="stSeg" style="grid-template-columns:repeat(5,1fr)">'+STY.map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>');
+  h+=wxGrp();h+=grp('style','外觀','','<div class="stl" id="stSeg" style="grid-template-columns:repeat(5,1fr)">'+STY.map(([k,t,c])=>'<button data-st="'+k+'" aria-pressed="'+(styleNow()===k)+'"><i class="'+c+'"></i>'+t+'</button>').join('')+'</div>');
   if(!DEMO())h+=grp('demo','範例','','<button class="btn" data-dmo="0">看範例（不會動到你的資料）</button>');
   
   h+=planPeekGrp();h+=tellPeekGrp();h+=grp('ver','版本紀錄','每一版改了什麼，點一版可以展開。','<div>'+verHtml()+'</div>');
@@ -3876,6 +3919,7 @@ else if(DEMO())showBar('這是範例，都是編的資料','用我自己的',dem
 else if(firstNeed()&&!cloudOn())openFirst();
 else if(cloudOn()){if(silentOk())silent();else sync(false)}
 if(!DEMO())setTimeout(fbNews,1500);
+setTimeout(wxLoad,600);
 if(PAY()){planBar();planBack()}
 /* 沒有網路也打得開 */
 if(!PREVIEW&&location.protocol==='https:'&&navigator.serviceWorker)navigator.serviceWorker.register('sw.js').catch(()=>{});
