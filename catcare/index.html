@@ -1395,6 +1395,9 @@ html.pv #pGoal{display:none}
 .tcn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.tcn p{margin:0;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.65;color:var(--mute)}.tcn b{display:block;font-size:15px;margin-bottom:2px}.tcn .y{background:color-mix(in srgb,var(--inc) 11%,transparent)}.tcn .y b{color:var(--inc)}.tcn .n{background:var(--soft)}.tcn .n b{color:var(--ink)}
 .tel .small{margin-bottom:16px}
 .ring .fg.z{display:none}
+/* 「吃了幾餐」占一整排，後面兩個兩個排，不留空格 */
+.tiles:has(>.meals)>.tile.w:nth-child(odd):last-child{grid-column:auto}
+.tiles:has(>.meals)>.tile.w:nth-child(even):last-child{grid-column:1/-1}
 
 </style>
 </head>
@@ -1424,7 +1427,7 @@ html.pv #pGoal{display:none}
 <div id="first" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="fileIn" accept="image/*" hidden>
-<script src="config.js?v=202612311045"></script>
+<script src="config.js?v=202612311053"></script>
 <script>
 'use strict';
 /* 共用設定。PRE 是這個 APP 自己的儲存名稱，和其他 APP（含舊的貓咪版、記帳）完全分開 */
@@ -1578,7 +1581,7 @@ function napSvg(fur){const [,m,d,w,l]=FUR[fur]||FUR.gray;return '<svg class="nap
   '<path d="M18 40l3-15 12 7c6-2 14-2 20 0l12-7 3 15c3 5 4 9 3 14-2 11-13 17-28 17s-27-6-28-17c0-5 0-9 3-14z" fill="'+m+'" stroke="'+d+'" stroke-width="1.500"/><path d="M23 31l1.500 7 5-3.500zM63 31l-1.500 7-5-3.500z" fill="#e9a9a1"/><ellipse cx="43" cy="58" rx="12" ry="8" fill="'+w+'"/><path d="M27 50c2.500 3 6.500 3 9 0M50 50c2.500 3 6.500 3 9 0" stroke="#33404c" stroke-width="2" fill="none"/><path d="M41 54.500h4l-2 2.500z" fill="#d98880"/><path d="M43 57.500c0 2.500-3 3-4.500 1.500M43 57.500c0 2.500 3 3 4.500 1.500" stroke="#33404c" stroke-width="1.300" fill="none"/><g fill="none" stroke="'+d+'" stroke-width="2" opacity=".55"><path d="M92 8h7l-7 8h7M108-1h5l-5 6h5"/></g></svg>'}
 const bowlSvg='<svg viewBox="0 0 44 26" aria-hidden="true"><path class="kb" d="M9 12C11 5 16 5 18 6 20 2 25 2 27 5 31 4 34 7 35 12z"/><g class="kd"><circle cx="15" cy="9" r="1.200"/><circle cx="22" cy="6" r="1.200"/><circle cx="29" cy="9" r="1.200"/></g><path class="bw" d="M3 12H41C41 19 37 25 31 25H13C7 25 3 19 3 12z"/><path class="bl" d="M8 16C9 19 11 21 13 22"/></svg>';
 
-const APPVER='測試版 0.23', BUILD='2026-12-31 10:45';
+const APPVER='測試版 0.23', BUILD='2026-12-31 10:53';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -3486,7 +3489,7 @@ function demoSeed(){const T=ymd(new Date());if(LS.get('seed','')===T)return;let 
 /* ================= 版本紀錄：給使用的人看。每次出版一定要在最上面加一筆（make.py 會檢查） =================
    [版本, 日期, 一句話, [[種類, 具體改了什麼]…]]　種類：新＝新增、改＝調整、修＝修好 */
 const VLOG=[
-['測試版 0.23','2026/12/31','今日頁多了一幅會跟著季節和時間變的窗景',[['新','今日頁最上面是一幅窗景：天色跟著早晚變，窗外和花瓶跟著季節換，左邊寫今天的節氣，蓋一方貓咪名字的印'],['改','貓重新畫過，六種毛色都有光影、眼睛的顏色和花紋'],['改','第幾餐改成小碗，吃過的那一碗是滿的；沒有記錄的時候有一隻睡覺的貓'],['新','第一次登入 Google 以前，先說明為什麼要登入、會看到什麼、要按哪裡']]],
+['測試版 0.23','2026/12/31','今日頁多了一幅會跟著季節和時間變的窗景',[['新','今日頁最上面是一幅窗景：天色跟著早晚變，窗外和花瓶跟著季節換，左邊寫今天的節氣，蓋一方貓咪名字的印'],['改','貓重新畫過，六種毛色都有光影、眼睛的顏色和花紋'],['改','第幾餐改成小碗，吃過的那一碗是滿的；沒有記錄的時候有一隻睡覺的貓'],['修','今日頁的「藥物」和「異常」並排，旁邊不再空一格'],['新','第一次登入 Google 以前，先說明為什麼要登入、會看到什麼、要按哪裡']]],
 ['測試版 0.20','2026/12/30','每一餐都照乾乾、罐罐、水排好',[['改','「今天的記錄」每一餐固定排成乾乾、罐罐、水，不管先記哪一個，點開也一樣']]],
 ['測試版 0.19','2026/12/30','沒有網路也打得開',[['新','在同一台打開過一次，之後沒有網路也打得開、能記，有網路時自己補傳'],['新','「設定」最下面多了「怎麼用」，第一次用的人和家人可以看這一頁']]],
 ['測試版 0.18','2026/12/30','可以自己設回診提醒',[['新','「設定」的每隻貓多了「回診提醒」：自己選幾個月一次，從最近一次看診或血檢往後算。預設不提醒'],['新','日子快到時「今日」會說一次，按「知道了」就收起來'],['改','還沒吃的那幾餐只畫一條線，不寫「還沒」']]],
